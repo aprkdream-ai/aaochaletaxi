@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Demo data removed from production
+- Demo businesses removed (backup `db-before-demo-remove-*`). While no demo is installed the site shows "Start free trial" instead
+  of demo buttons, leaves `/demo` out of the menu and sitemap, and sends old `/demo` links to the video.
+- Videos, PDF guide and marketing plan no longer mention a live demo. Public contact email: aaochale.official@gmail.com.
+
 ## 2027-01-01 — Growth release: demo, guide, video, Android app, full Hindi, SEO, speed
 - One-click live demo (`/demo`) as owner or driver without an account (read-only); `demo:data refresh`
   rebuilds fresh demo data (optional nightly refresh with `DEMO_AUTO_REFRESH=true`).

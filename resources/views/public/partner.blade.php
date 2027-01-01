@@ -121,7 +121,7 @@
                 <div class="col-lg-7">
                     <div class="card shadow-soft rounded-xl"><div class="card-body p-4 p-lg-5">
                         <h2 class="h4 mb-1">{{ __('Talk to our team') }}</h2>
-                        <p class="text-muted-2 mb-4">{{ __('Want a demo or have questions? We will call you back.') }}</p>
+                        <p class="text-muted-2 mb-4">{{ __('Want to know more or have questions? We will call you back.') }}</p>
                         @include('public.partials.contact-form', ['type' => 'partner'])
                     </div></div>
                 </div>

@@ -27,6 +27,7 @@ use App\Services\Booking\CustomerNotifier;
 use App\Services\Finance\DriverEarningsService;
 use App\Services\Finance\InvoiceService;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -39,6 +40,8 @@ use RuntimeException;
 class DemoDataService
 {
     public const MARKER = 'demo_data';
+
+    private const AVAILABLE_KEY = 'demo:available';
 
     public const ACTIVE_EMAIL = 'owner@shivtravels.test';
 
@@ -69,6 +72,7 @@ class DemoDataService
         if ($this->exists()) {
             throw new RuntimeException('Demo data already exists. Remove it first.');
         }
+        Cache::forget(self::AVAILABLE_KEY);
         foreach (['9876500001', '9876500002', '9811122233', '9811122244'] as $phone) {
             if (User::withTrashed()->where('phone', $phone)->exists()) {
                 throw new RuntimeException("Phone $phone is already used by a real account; demo data not installed.");
@@ -190,6 +194,12 @@ class DemoDataService
         return $user?->isActive() ? $user : null;
     }
 
+    /** Whether the public site should offer the live demo (installed and its subscription still usable). Cached: every public page asks. */
+    public function available(): bool
+    {
+        return (bool) Cache::remember(self::AVAILABLE_KEY, now()->addMinutes(10), fn () => $this->user('owner') !== null);
+    }
+
     /** Permanently removes the demo tenants and everything that belongs to them. */
     public function remove(): int
     {
@@ -228,6 +238,8 @@ class DemoDataService
             ContactMessage::whereIn('id', $marker['enquiries'] ?? [])->delete();
             PlatformSetting::setValue(self::MARKER, null);
         });
+
+        Cache::forget(self::AVAILABLE_KEY);
 
         return $tenantIds->count();
     }

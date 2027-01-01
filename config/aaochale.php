@@ -7,7 +7,7 @@ return [
     'demo_auto_refresh' => (bool) env('DEMO_AUTO_REFRESH', false),
 
     // Shown publicly next to the support email; also receives new enquiry / sign-up alerts.
-    'owner_email' => env('OWNER_EMAIL', 'aprk.dream@gmail.com'),
+    'owner_email' => env('OWNER_EMAIL', 'aaochale.official@gmail.com'),
     'support_phone' => env('SUPPORT_PHONE'),
     // E.164 for tel:/wa.me links, derived from SUPPORT_PHONE (last 10 digits).
     'support_phone_e164' => ($p = preg_replace('/\D/', '', (string) env('SUPPORT_PHONE'))) && strlen($p) >= 10 ? '+91'.substr($p, -10) : null,

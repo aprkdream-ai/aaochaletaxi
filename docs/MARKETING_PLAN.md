@@ -2,8 +2,8 @@
 
 Sirf online. Koi poster, pamphlet ya field visit nahi.
 
-**Ek hi kaam:** taxi malik ko live demo tak lana → https://aaochaletaxi.com/demo
-Demo khulta hai ek button se, bina account banaye. Demo dekhne ke baad hi trial aur paisa aata hai.
+**Ek hi kaam:** taxi malik ko 2 minute ka video dikhana, phir free trial shuru karwana → https://aaochaletaxi.com
+Video home page par hi hai. Video dekhne ke baad hi trial aur paisa aata hai.
 
 ## 1. Kisko bechna hai
 
@@ -20,13 +20,13 @@ Demo khulta hai ek button se, bina account banaye. Demo dekhne ke baad hi trial 
 1. **Google Search Console** (search.google.com/search-console)
    - "Add property" → Domain → `aaochaletaxi.com`. Google jo TXT code de, use Hostinger → DNS mein daalein.
    - Sitemaps → `https://aaochaletaxi.com/sitemap.xml` → Submit.
-   - "URL inspection" mein ye pages daal kar "Request indexing" dabayein: `/`, `/demo`, `/taxi-booking-software`, `/fleet-management-software`, `/taxi-driver-app`, `/help`.
+   - "URL inspection" mein ye pages daal kar "Request indexing" dabayein: `/`, `/taxi-booking-software`, `/fleet-management-software`, `/taxi-driver-app`, `/help`.
 2. **Bing Webmaster Tools**: "Import from Google Search Console" dabayein. 2 minute.
 3. **Google Business Profile** (business.google.com)
    - Pehle dekh lein ki aapka business iske niyam mein aata hai: Google sirf un business ko deta hai jo grahak se aamne-saamne milte hain. Poori tarah online business ko nahi. Agar aap grahak se milte hain tabhi banayein, category "Software company". Jhootha pata na daalein, profile band ho jaati hai.
 4. **YouTube channel** "AaoChaleTaxi": dono video daalein (text section 5 mein).
 5. **WhatsApp Business app**: naam, logo, website, aur section 6 ke jawab "Quick replies" mein save karein.
-6. **Facebook Page, Instagram, LinkedIn Page**: teeno par ek hi naam, logo aur `/demo` ka link.
+6. **Facebook Page, Instagram, LinkedIn Page**: teeno par ek hi naam, logo aur website ka link.
 
 ## 3. Har hafte ka kaam (roz 45 minute)
 
@@ -37,7 +37,7 @@ Demo khulta hai ek button se, bina account banaye. Demo dekhne ke baad hi trial 
 | Budhvar | Taxi/travel Facebook group mein kisi ke sawaal ka sachcha jawab. Link tabhi dein jab koi poochhe ya group allow kare |
 | Guruvar | 1 photo post: software ka screenshot + ek line |
 | Shukravar | 10 naye logon ko message, purane logon ko ek follow-up |
-| Shanivar | Jisne demo dekha ya trial liya, unse baat: "kahan atke?" |
+| Shanivar | Jisne trial liya ya sawaal poochha, unse baat: "kahan atke?" |
 | Ravivar | 15 minute: number likhein (section 8) |
 
 **Message ke niyam (zaroori):**
@@ -56,7 +56,7 @@ Website par ye pages pehle se bane hain, Hindi aur English dono mein. Har mahine
 5. Gaadi ke kaun se kagaz kab renew hote hain
 6. Diesel ka kharcha kaise kam karein
 
-Tareeka: sawaal heading mein, pehli 2 line mein seedha jawab, phir udaharan, ant mein "Live demo dekhein".
+Tareeka: sawaal heading mein, pehli 2 line mein seedha jawab, phir udaharan, ant mein "Free trial shuru karein".
 GST wala lekh chhapne se pehle apne CA ko dikha lein.
 
 **Free listing:** SoftwareSuggest, Techjockey, Capterra/G2, IndiaMART, Justdial. Har jagah ek hi naam aur wahi description rakhein. Paid plan abhi na lein.
@@ -77,7 +77,7 @@ Description:
 ✅ GST बिल कैसे बनाएं
 ✅ अपना मुनाफ़ा कैसे देखें
 
-▶ लाइव डेमो (अकाउंट की ज़रूरत नहीं): https://aaochaletaxi.com/demo
+▶ फ्री ट्रायल (कार्ड की ज़रूरत नहीं): https://aaochaletaxi.com
 📖 यूज़र गाइड: https://aaochaletaxi.com/help
 📱 Android ऐप: https://aaochaletaxi.com/download-app
 
@@ -95,7 +95,7 @@ Description:
 ```
 Simple software for taxi owners. See how to take a booking, send a car and driver, make a GST bill and check your profit.
 
-▶ Live demo (no account needed): https://aaochaletaxi.com/demo
+▶ Free trial (no card needed): https://aaochaletaxi.com
 📖 User guide: https://aaochaletaxi.com/help
 📱 Android app: https://aaochaletaxi.com/download-app
 ```
@@ -108,13 +108,13 @@ Thumbnail: `poster-hi.webp` / `poster-en.webp` (JPG mein badal kar).
 नमस्ते [नाम] जी 🙏
 आपका [बिज़नेस नाम] Google पर देखा।
 हमने टैक्सी मालिकों के लिए एक आसान सॉफ्टवेयर बनाया है: बुकिंग, ड्राइवर, GST बिल और हिसाब एक ही जगह।
-1 मिनट का लाइव डेमो यहां है, अकाउंट बनाने की ज़रूरत नहीं:
-https://aaochaletaxi.com/demo
+2 मिनट का वीडियो यहां है:
+https://aaochaletaxi.com/#video
 काम का न लगे तो बता दीजिए, दोबारा मैसेज नहीं करूंगा।
 ```
 **3 din baad**
 ```
-[नाम] जी, डेमो देख पाए क्या? आपके पास कितनी गाड़ियां हैं बता दीजिए, मैं वही हिस्सा दिखा दूंगा जो आपके काम का है।
+[नाम] जी, वीडियो देख पाए क्या? आपके पास कितनी गाड़ियां हैं बता दीजिए, मैं वही हिस्सा दिखा दूंगा जो आपके काम का है।
 ```
 **"Kitne ka hai?"**
 ```
@@ -123,7 +123,7 @@ https://aaochaletaxi.com/demo
 ```
 **"Mujhe computer nahi aata"**
 ```
-कोई बात नहीं। WhatsApp चला लेते हैं तो यह भी चला लेंगे। सब हिन्दी में है, 2 मिनट का वीडियो भी है: https://aaochaletaxi.com/demo
+कोई बात नहीं। WhatsApp चला लेते हैं तो यह भी चला लेंगे। सब हिन्दी में है, 2 मिनट का वीडियो भी है: https://aaochaletaxi.com/#video
 ```
 **Trial ke dusre din**
 ```
@@ -132,7 +132,7 @@ https://aaochaletaxi.com/demo
 
 ## 7. Social post (pehle 10, copy-paste)
 
-1. `एक ही गाड़ी दो ग्राहकों को दे दी? अब नहीं होगा। जो गाड़ी बुक है, वह दोबारा चुनी ही नहीं जा सकती। डेमो: aaochaletaxi.com/demo`
+1. `एक ही गाड़ी दो ग्राहकों को दे दी? अब नहीं होगा। जो गाड़ी बुक है, वह दोबारा चुनी ही नहीं जा सकती। देखें: aaochaletaxi.com`
 2. `बीमा कब ख़त्म हो रहा है, याद है? सॉफ्टवेयर 30, 15, 7 और 1 दिन पहले याद दिलाता है।`
 3. `GST बिल, 2 क्लिक में। PDF सीधे ग्राहक को भेजिए।`
 4. `महीने के आख़िर में पता ही नहीं कितना बचा? हर गाड़ी का खर्च और मुनाफ़ा एक रिपोर्ट में।`
@@ -143,9 +143,9 @@ https://aaochaletaxi.com/demo
 9. `हिन्दी में चलता है, अंग्रेज़ी में भी। एक बटन से भाषा बदलिए।`
 10. `आपकी टैक्सी का सबसे बड़ा सिरदर्द क्या है? कमेंट में लिखिए।`
 
-Har post ke saath `public/media/shots/` ka matching screenshot lagayein. Screenshot demo data ke hain, unhe asli grahak na batayein.
+Har post ke saath `public/media/shots/` ka matching screenshot lagayein. Screenshot sample data ke hain, unhe asli grahak na batayein.
 
-**30 second video ka format:** 0-3 sec dikkat bolein → 3-20 sec screen par hal → 20-30 sec "Live demo link bio mein hai".
+**30 second video ka format:** 0-3 sec dikkat bolein → 3-20 sec screen par hal → 20-30 sec "Free trial ka link bio mein hai".
 
 ## 8. Paid ads (tabhi jab 10 log trial le chuke hon)
 
@@ -158,7 +158,7 @@ Shuruaat ₹300 roz, 14 din = **₹4,200**. Isse zyada tab tak nahi jab tak tria
 - **Band karne ka niyam**: ₹2,000 kharch ho jaye aur ek bhi trial na aaye to ad rok kar message badlein.
 
 Har link ke peeche nishan lagayein taaki pata chale kaun kahan se aaya:
-`https://aaochaletaxi.com/demo?utm_source=whatsapp&utm_medium=message&utm_campaign=jan`
+`https://aaochaletaxi.com/?utm_source=whatsapp&utm_medium=message&utm_campaign=jan`
 
 ## 9. Grahak se grahak (sabse sasta tareeka)
 
@@ -178,7 +178,7 @@ Har link ke peeche nishan lagayein taaki pata chale kaun kahan se aaya:
 Ye **lakshya** hain, guarantee nahi. Pehle mahine ke asli number aane par inhe badal dein.
 
 Kahan atak raha hai, aise samjhein:
-- Log aa rahe hain, trial nahi → demo ke baad turant baat karein, message badlein.
+- Log aa rahe hain, trial nahi → turant baat karein, message badlein.
 - Trial hai, paisa nahi → roz ek trial wale ko phone/WhatsApp, 15 minute mein pehli booking unke saath banayein.
 - Log hi nahi aa rahe → section 3 ke message aur video dugne karein.
 

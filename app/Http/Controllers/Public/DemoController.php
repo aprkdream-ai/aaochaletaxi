@@ -13,9 +13,10 @@ use Illuminate\View\View;
 /** Public live demo: one click opens the demo operator's panel or driver app in read-only mode. */
 class DemoController extends Controller
 {
-    public function show(DemoDataService $demo): View
+    public function show(DemoDataService $demo): View|RedirectResponse
     {
-        return view('public.demo', ['available' => $demo->user('owner') !== null]);
+        // Without demo data old links (posts, messages) lead to the video instead of a dead page.
+        return $demo->available() ? view('public.demo') : $this->toVideo();
     }
 
     public function start(Request $request, DemoDataService $demo, string $role): RedirectResponse
@@ -27,7 +28,7 @@ class DemoController extends Controller
 
         $user = $demo->user($role);
         if (! $user) {
-            return redirect()->route('demo')->with('warning', __('The live demo is being updated. Please watch the video or ask us for a call.'));
+            return $this->toVideo();
         }
 
         Auth::login($user);
@@ -35,5 +36,10 @@ class DemoController extends Controller
         $request->session()->put(DemoReadOnly::SESSION_KEY, true);
 
         return redirect()->route($user->homeRoute());
+    }
+
+    private function toVideo(): RedirectResponse
+    {
+        return redirect()->to(route('home').'#video');
     }
 }

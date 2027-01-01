@@ -2,7 +2,7 @@
 @php
     $siteName = config('app.name');
     $fullTitle = $title ? $title.' | '.$siteName : $siteName.' — '.__('Taxi Booking & Fleet Software in Hindi and English');
-    $description = $description ?? __('Easy taxi software for Indian owners: take bookings, manage cars and drivers, make GST bills and see profit. Hindi and English. Free live demo and free trial.');
+    $description = $description ?? __('Easy taxi software for Indian owners: take bookings, manage cars and drivers, make GST bills and see profit. Hindi and English. Free trial.');
     $base = $canonical ?? url()->current();
     // Hindi pages live at ?lang=hi so search engines can index both languages.
     $inLang = fn (string $l) => $l === 'hi' ? $base.(str_contains($base, '?') ? '&' : '?').'lang=hi' : $base;

@@ -5,6 +5,7 @@
     $initialTrip = array_key_exists((string) $initialTrip, ContactController::TRIP_TYPES) ? $initialTrip : 'outstation_oneway';
     $prefill = fn (string $key) => \Illuminate\Support\Str::limit((string) request()->string($key), 150, '');
 
+    $demo = app(\App\Services\DemoDataService::class)->available();
     $services = [
         ['signpost-split', __('Outstation one-way'), __('Pay only for the distance you travel. Perfect for intercity drops.'), 'outstation_oneway'],
         ['arrow-repeat', __('Outstation round trip'), __('Keep the car for the whole journey with an experienced driver.'), 'outstation_round'],
@@ -53,11 +54,11 @@
         <div class="container">
             <div class="row align-items-center g-5">
                 <div class="col-lg-6 col-xl-5">
-                    <span class="pill mb-4"><span class="pill-dot">{{ __('FREE') }}</span>{{ __('Live demo, no sign-up needed') }}</span>
+                    <span class="pill mb-4"><span class="pill-dot">{{ __('FREE') }}</span>{{ $demo ? __('Live demo, no sign-up needed') : __('Free trial, no card needed') }}</span>
                     <h1 class="mb-4">{{ __('Your whole taxi business,') }} <span class="text-gradient">{{ __('on one phone.') }}</span></h1>
                     <p class="lead mb-4">{{ __('Bookings, cars, drivers, GST bills and profit in one easy app. Made for Indian taxi owners, in Hindi and English.') }}</p>
                     <div class="d-flex flex-wrap gap-2 mb-4">
-                        <x-demo-button />
+                        @if ($demo)<x-demo-button />@else<a href="{{ route('register.operator') }}" class="btn btn-primary btn-lg">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>@endif
                         <a href="#video" class="btn btn-glass btn-lg"><x-icon name="camera-video" />{{ __('Watch video') }}</a>
                     </div>
                     <div class="hero-points">
@@ -113,7 +114,7 @@
         <div class="container" style="max-width: 1000px">
             <x-section-head :eyebrow="__('Watch video')" :title="__('See how it works')" :text="__('From the first booking to the GST bill, explained in simple words.')" />
             <x-product-video />
-            <div class="text-center mt-4"><x-demo-button>{{ __('Now try it yourself') }}</x-demo-button></div>
+            <div class="text-center mt-4">@if ($demo)<x-demo-button>{{ __('Now try it yourself') }}</x-demo-button>@else<a href="{{ route('register.operator') }}" class="btn btn-primary btn-lg">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>@endif</div>
         </div>
     </section>
 

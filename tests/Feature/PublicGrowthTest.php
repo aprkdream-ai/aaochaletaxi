@@ -23,7 +23,7 @@ class PublicGrowthTest extends TestCase
 
     public function test_new_pages_render_in_both_languages(): void
     {
-        foreach (['demo', 'app.download', 'help', 'solutions.taxi', 'solutions.fleet', 'solutions.driver', 'legal.privacy', 'legal.terms', 'legal.refund', 'legal.shipping'] as $route) {
+        foreach (['app.download', 'help', 'solutions.taxi', 'solutions.fleet', 'solutions.driver', 'legal.privacy', 'legal.terms', 'legal.refund', 'legal.shipping'] as $route) {
             $this->get(route($route, ['lang' => 'en']))->assertOk()->assertSee('<html lang="en"', false);
             $this->get(route($route, ['lang' => 'hi']))->assertOk()->assertSee('<html lang="hi"', false)->assertSee('hreflang="en"', false);
         }
@@ -56,10 +56,8 @@ class PublicGrowthTest extends TestCase
 
     public function test_demo_opens_with_one_click_and_is_read_only(): void
     {
-        $this->get(route('demo'))->assertOk();
-        $this->post(route('demo.start', 'owner'))->assertRedirect(route('demo'));
-
         $this->installDemo();
+        $this->get(route('demo', ['lang' => 'hi']))->assertOk()->assertSee('<html lang="hi"', false);
         $this->post(route('demo.start', 'owner'))->assertRedirect(route('operator.dashboard'));
         $this->get(route('operator.dashboard'))->assertOk();
         $this->get(route('operator.leads.index'))->assertOk()->assertSee('Udaipur');
@@ -111,7 +109,7 @@ class PublicGrowthTest extends TestCase
 
     public function test_sitemap_lists_new_pages_in_hindi_too(): void
     {
-        $this->get(route('sitemap'))->assertOk()->assertSee(route('help.show', 'bookings'))->assertSee(route('demo'))->assertSee('lang=hi', false)->assertSee('hreflang="hi', false);
+        $this->get(route('sitemap'))->assertOk()->assertSee(route('help.show', 'bookings'))->assertDontSee(route('demo'))->assertSee('lang=hi', false)->assertSee('hreflang="hi', false);
     }
 
     public function test_app_start_url_opens_the_right_screen(): void
@@ -145,7 +143,23 @@ class PublicGrowthTest extends TestCase
 
     public function test_demo_page_asks_for_no_details(): void
     {
+        $this->installDemo();
         config(['aaochale.support_phone_e164' => '+919000000001']);
         $this->get(route('demo'))->assertOk()->assertDontSee('name="phone"', false)->assertDontSee('action="'.route('contact.store').'"', false)->assertSee('https://wa.me/919000000001', false);
+    }
+
+    public function test_site_offers_no_demo_when_none_is_installed(): void
+    {
+        foreach (['home', 'app.download', 'help', 'solutions.taxi', 'partner', 'contact'] as $route) {
+            $this->get(route($route))->assertOk()->assertDontSee('/demo', false)->assertDontSee('ive demo')->assertSee(route('register.operator'), false);
+        }
+        $this->get(route('demo'))->assertRedirect(route('home').'#video');
+        $this->post(route('demo.start', 'owner'))->assertRedirect(route('home').'#video');
+        $this->assertGuest();
+
+        $this->installDemo();
+        $this->get(route('home'))->assertSee(route('demo'), false);
+        $this->artisan('demo:data', ['action' => 'remove'])->assertSuccessful();
+        $this->get(route('home'))->assertDontSee('/demo', false);
     }
 }

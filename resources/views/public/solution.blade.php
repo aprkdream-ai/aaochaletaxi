@@ -9,7 +9,7 @@
                     <p class="lead mb-4">{{ $c['lead'] }}</p>
                     <div class="d-flex flex-wrap gap-2">
                         <x-demo-button :role="$page === 'driver' ? 'driver' : 'owner'" />
-                        <a href="{{ route('register.operator') }}" class="btn btn-glass btn-lg">{{ __('Start free trial') }}</a>
+                        <a href="{{ route('register.operator') }}" class="btn {{ app(\App\Services\DemoDataService::class)->available() ? 'btn-glass' : 'btn-primary' }} btn-lg">{{ __('Start free trial') }}</a>
                     </div>
                     @if ($startingPrice)<p class="small mt-3 mb-0 text-white-50">{{ __('Plans from :price/month · No credit card needed', ['price' => $startingPrice]) }}</p>@endif
                 </div>

@@ -1,14 +1,15 @@
 @props(['title' => null, 'description' => null, 'noindex' => false, 'mobileCta' => true])
 @php
-    $nav = [
+    $demo = app(\App\Services\DemoDataService::class)->available();
+    $nav = array_filter([
         'home' => __('Home'),
         'partner' => __('Features & price'),
-        'demo' => __('Live demo'),
+        'demo' => $demo ? __('Live demo') : null,
         'help' => __('User guide'),
         'app.download' => __('Mobile app'),
         'services' => __('Book a cab'),
         'contact' => __('Contact'),
-    ];
+    ]);
     $taxiPage = request()->routeIs('services', 'marketplace.*');
     $langUrl = fn (string $code) => request()->fullUrlWithQuery(['lang' => $code]);
     $whatsapp = ($e164 = config('aaochale.support_phone_e164')) ? 'https://wa.me/'.ltrim($e164, '+').'?text='.rawurlencode(__('Hello, I want to know more about AaoChaleTaxi.')) : null;
@@ -115,7 +116,7 @@
                     <li><a href="{{ route('solutions.taxi') }}">{{ __('Taxi booking software') }}</a></li>
                     <li><a href="{{ route('solutions.fleet') }}">{{ __('Company fleet software') }}</a></li>
                     <li><a href="{{ route('solutions.driver') }}">{{ __('Driver app') }}</a></li>
-                    <li><a href="{{ route('demo') }}">{{ __('Live demo') }}</a></li>
+                    @if ($demo)<li><a href="{{ route('demo') }}">{{ __('Live demo') }}</a></li>@endif
                 </ul>
                 <h2>{{ __('Rides') }}</h2>
                 <ul class="list-unstyled d-grid gap-2 mb-0">
@@ -162,8 +163,10 @@
         @if ($phone)<a href="tel:{{ config('aaochale.support_phone_e164') }}" class="btn btn-light border"><x-icon name="telephone-fill" />{{ __('Call') }}</a>@endif
         @if ($taxiPage)
             <a href="{{ route('home') }}#quote" class="btn btn-primary"><x-icon name="lightning-charge-fill" />{{ __('Get fare quote') }}</a>
-        @else
+        @elseif ($demo)
             <a href="{{ route('demo') }}" class="btn btn-primary"><x-icon name="play-circle-fill" />{{ __('Live demo') }}</a>
+        @else
+            <a href="{{ route('register.operator') }}" class="btn btn-primary">{{ __('Start free trial') }}</a>
         @endif
     </div>
 @endif

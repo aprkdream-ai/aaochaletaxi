@@ -5,14 +5,16 @@
     $poster = asset("media/video/poster-$loc.webp");
     $file = public_path("media/video/aaochaletaxi-$loc.mp4");
     $uploaded = is_file($file) ? \Illuminate\Support\Carbon::createFromTimestamp(filemtime($file))->toIso8601String() : null;
-    $src = fn (string $l) => asset("media/video/aaochaletaxi-$l.mp4");
+    // The files keep their names and are cached for days, so a changed file gets a new ?v=.
+    $ver = fn (string $f) => asset("media/video/$f").'?v='.substr((string) @md5_file(public_path("media/video/$f")), 0, 8);
+    $src = fn (string $l) => asset("media/video/aaochaletaxi-$l.mp4").'?v='.substr((string) @md5_file(public_path("media/video/captions-$l.vtt")), 0, 8);
 @endphp
 @if ($uploaded)
     <div x-data="{ lang: '{{ $loc }}' }" {{ $attributes }}>
         @foreach ([$loc, $other] as $l)
             <video x-show="lang === '{{ $l }}'" @if ($l !== $loc) x-cloak @endif x-effect="if (lang !== '{{ $l }}') $el.pause()" class="video-box" controls playsinline preload="none" width="1280" height="720" @if ($l === $loc) poster="{{ asset("media/video/poster-$l.webp") }}" @else :poster="lang === '{{ $l }}' ? '{{ asset("media/video/poster-$l.webp") }}' : null" @endif aria-label="{{ __('How AaoChaleTaxi works') }}">
                 <source src="{{ $src($l) }}" type="video/mp4">
-                <track kind="captions" src="{{ asset("media/video/captions-$l.vtt") }}" srclang="{{ $l }}" label="{{ $l === 'hi' ? 'हिन्दी' : 'English' }}">
+                <track kind="captions" src="{{ $ver("captions-$l.vtt") }}" srclang="{{ $l }}" label="{{ $l === 'hi' ? 'हिन्दी' : 'English' }}">
                 <a href="{{ $src($l) }}">{{ __('Download the video') }}</a>
             </video>
         @endforeach

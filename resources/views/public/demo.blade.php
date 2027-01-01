@@ -2,9 +2,6 @@
     <x-page-hero :eyebrow="__('Live demo')" :title="__('Try it now. No sign-up needed.')" :lead="__('Press a button and the real software opens with sample data. Look around freely: nothing can break.')" :crumbs="[__('Live demo') => null]" />
     <section class="section">
         <div class="container">
-            @unless ($available)
-                <div class="alert alert-warning rounded-4">{{ __('The live demo is being updated. Please watch the video or ask us for a call.') }}</div>
-            @endunless
             <div class="row g-4">
                 @foreach ([
                     ['owner', 'dashboard', false, 'speedometer2', __('Owner panel'), __('For taxi owners and managers'), [__('Take a booking and see the fare'), __('Cars, papers and expiry dates'), __('Payments, GST bills and profit')]],
@@ -15,7 +12,7 @@
                             <span class="icon-tile mb-3"><x-icon :name="$ico" /></span>
                             <h2 class="h3 mb-1">{{ $title }}</h2><p class="text-muted-2">{{ $text }}</p>
                             <ul class="check-list mb-4">@foreach ($points as $p)<li><x-icon name="check-circle-fill" />{{ $p }}</li>@endforeach</ul>
-                            @if ($available)<div class="mb-4"><x-demo-button :role="$role">{{ $role === 'owner' ? __('Open owner panel') : __('Open driver app') }}</x-demo-button></div>@else<div class="mb-4"><a href="#video" class="btn btn-primary btn-lg"><x-icon name="play-circle-fill" />{{ __('Watch the video') }}</a></div>@endif
+                            <div class="mb-4"><x-demo-button :role="$role">{{ $role === 'owner' ? __('Open owner panel') : __('Open driver app') }}</x-demo-button></div>
                             <div class="mt-auto text-center">@if ($portrait)<x-shot :name="$shot" :alt="$title" portrait class="phone-shot phone-shot-sm" />@else<x-browser-frame :name="$shot" :alt="$title" />@endif</div>
                         </div></div>
                     </div>

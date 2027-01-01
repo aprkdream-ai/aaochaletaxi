@@ -146,7 +146,7 @@ Original release steps:
 
 ## Growth release — 2027-01-01
 - [x] Live demo, user guide (web + PDF), video (hi/en), Android app, full Hindi, SEO pages, speed, `docs/MARKETING_PLAN.md`
-- [x] 259 tests green on SQLite + MariaDB
-- [ ] Owner, on server: `php artisan demo:data refresh --force`; optional `DEMO_AUTO_REFRESH=true` in `.env` + `php artisan config:cache`
+- [x] 260 tests green on SQLite + MariaDB
+- [x] Owner decision (2027-01-01): no demo data on production; removed. `demo:data install` brings demo pages back automatically
 - [ ] Owner: back up `~/aaochaletaxi-keys`, upload videos to YouTube, Google Search Console
 - Known limit: Hindi typed by users (names, notes) does not render in dompdf PDFs; on-screen Print works.

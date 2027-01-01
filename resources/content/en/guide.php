@@ -12,7 +12,7 @@ return [
             ['Add your first driver', 'Go to “Drivers” → “Add driver”. Set a password in “Driver app access” so the driver can use the app.'],
             ['Take a booking', 'Press “New booking”. The fare is calculated on its own.'],
         ],
-        'tips' => ['Want to look first? Open the live demo. You do not need an account.', 'Use the EN / हिन्दी button to change the language at any time.'],
+        'tips' => ['Want to look first? Watch the 2-minute video on the home page.', 'Use the EN / हिन्दी button to change the language at any time.'],
     ],
     'vehicles' => [
         'icon' => 'car-front', 'title' => 'Add cars and their papers', 'shot' => 'vehicles',
