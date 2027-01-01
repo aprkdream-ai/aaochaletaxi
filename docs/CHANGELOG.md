@@ -10,6 +10,7 @@
 - SEO: titles/descriptions per page, hreflang, structured data (software, video, FAQ), sitemap in both languages.
 - Owner email shown on contact page and guide; new leads are emailed to it.
 - Demo businesses never appear in the public marketplace in production.
+- Demo page asks for no details: the contact form is replaced by WhatsApp and call buttons.
 - Speed: Hindi web font loads only on Hindi pages, second video poster only when chosen.
 - Fix: short database refusals by the hosting under load no longer show an error page; the connection is retried.
 - Fixes: cut-off amounts on dashboard cards, crowded menu on small laptops, sideways scroll on phones, English fare labels in Hindi.

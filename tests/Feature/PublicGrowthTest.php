@@ -142,4 +142,10 @@ class PublicGrowthTest extends TestCase
         $this->withUnencryptedCookie('lang', 'hi')->get('/no-such-page')->assertNotFound()->assertSee('यह पेज नहीं मिला');
         $this->get('/locale/hi')->assertPlainCookie('lang', 'hi');
     }
+
+    public function test_demo_page_asks_for_no_details(): void
+    {
+        config(['aaochale.support_phone_e164' => '+919000000001']);
+        $this->get(route('demo'))->assertOk()->assertDontSee('name="phone"', false)->assertDontSee('action="'.route('contact.store').'"', false)->assertSee('https://wa.me/919000000001', false);
+    }
 }

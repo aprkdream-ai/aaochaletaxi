@@ -15,7 +15,7 @@
                             <span class="icon-tile mb-3"><x-icon :name="$ico" /></span>
                             <h2 class="h3 mb-1">{{ $title }}</h2><p class="text-muted-2">{{ $text }}</p>
                             <ul class="check-list mb-4">@foreach ($points as $p)<li><x-icon name="check-circle-fill" />{{ $p }}</li>@endforeach</ul>
-                            @if ($available)<div class="mb-4"><x-demo-button :role="$role">{{ $role === 'owner' ? __('Open owner panel') : __('Open driver app') }}</x-demo-button></div>@endif
+                            @if ($available)<div class="mb-4"><x-demo-button :role="$role">{{ $role === 'owner' ? __('Open owner panel') : __('Open driver app') }}</x-demo-button></div>@else<div class="mb-4"><a href="#video" class="btn btn-primary btn-lg"><x-icon name="play-circle-fill" />{{ __('Watch the video') }}</a></div>@endif
                             <div class="mt-auto text-center">@if ($portrait)<x-shot :name="$shot" :alt="$title" portrait class="phone-shot phone-shot-sm" />@else<x-browser-frame :name="$shot" :alt="$title" />@endif</div>
                         </div></div>
                     </div>
@@ -24,8 +24,13 @@
         </div>
     </section>
     <section class="section bg-surface-2" id="video"><div class="container" style="max-width: 980px"><x-section-head :eyebrow="__('Video')" :title="__('Prefer to watch first?')" /><x-product-video /></div></section>
-    <section class="section"><div class="container" style="max-width: 820px">
-        <x-section-head :title="__('Want us to show you on a call?')" :text="__('Leave your number. We will explain everything in your language.')" />
-        <div class="card shadow-soft rounded-xl"><div class="card-body p-4 p-lg-5">@include('public.partials.contact-form', ['type' => 'partner'])</div></div>
-    </div></section>
+    @if ($e164 = config('aaochale.support_phone_e164'))
+        <section class="section"><div class="container text-center" style="max-width: 820px">
+            <x-section-head :title="__('Have a question?')" :text="__('Message or call us. No form to fill. We explain in Hindi or English.')" />
+            <div class="d-flex flex-wrap gap-3 justify-content-center">
+                <a href="https://wa.me/{{ ltrim($e164, '+') }}?text={{ rawurlencode(__('Hello, I want to know more about AaoChaleTaxi.')) }}" target="_blank" rel="noopener" class="btn btn-success btn-lg"><x-icon name="whatsapp" />{{ __('Chat on WhatsApp') }}</a>
+                <a href="tel:{{ $e164 }}" class="btn btn-light border btn-lg"><x-icon name="telephone-fill" />{{ __('Call') }}</a>
+            </div>
+        </div></section>
+    @endif
 </x-layouts.public>
