@@ -13,7 +13,7 @@
         <div class="col-lg-8">
             <div class="card panel-card mb-3"><div class="card-body">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">@include('operator.fleet-trips._status', ['status' => $trip->status])
-                    <span class="small text-muted-2">{{ $trip->start_at->format('D, d M Y · h:i A') }} → {{ $trip->end_at->format($trip->end_at->isSameDay($trip->start_at) ? 'h:i A' : 'd M, h:i A') }}</span></div>
+                    <span class="small text-muted-2">{{ $trip->start_at->translatedFormat('D, d M Y · h:i A') }} → {{ $trip->end_at->format($trip->end_at->isSameDay($trip->start_at) ? 'h:i A' : 'd M, h:i A') }}</span></div>
                 @if ($trip->pickup_point || $trip->drop_point)
                     <div class="route-line mb-3">
                         @if ($trip->pickup_point)<div><x-icon name="circle-fill" class="text-success" /><span>{{ $trip->pickup_point }}</span></div>@endif
@@ -34,9 +34,9 @@
         <div class="col-lg-4">
             <div class="card panel-card mb-3"><div class="card-header">{{ __('Odometer') }}</div>
                 <div class="list-group list-group-flush list-modern small">
-                    <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Start') }}</span><span>{{ $trip->start_km !== null ? number_format($trip->start_km).' km' : '—' }}@if ($trip->started_at)<span class="text-muted-2"> · {{ $trip->started_at->format('d M h:i A') }}</span>@endif</span></div>
-                    <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('End') }}</span><span>{{ $trip->end_km !== null ? number_format($trip->end_km).' km' : '—' }}@if ($trip->completed_at)<span class="text-muted-2"> · {{ $trip->completed_at->format('d M h:i A') }}</span>@endif</span></div>
-                    <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Distance') }}</span><span class="fw-bold">{{ $trip->km() !== null ? number_format($trip->km()).' km' : '—' }}</span></div>
+                    <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Start') }}</span><span>{{ $trip->start_km !== null ? number_format($trip->start_km).' '.__('km') : '—' }}@if ($trip->started_at)<span class="text-muted-2"> · {{ $trip->started_at->translatedFormat('d M h:i A') }}</span>@endif</span></div>
+                    <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('End') }}</span><span>{{ $trip->end_km !== null ? number_format($trip->end_km).' '.__('km') : '—' }}@if ($trip->completed_at)<span class="text-muted-2"> · {{ $trip->completed_at->translatedFormat('d M h:i A') }}</span>@endif</span></div>
+                    <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Distance') }}</span><span class="fw-bold">{{ $trip->km() !== null ? number_format($trip->km()).' '.__('km') : '—' }}</span></div>
                     @if ($trip->hours() !== null)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Duration') }}</span><span>{{ __(':h h', ['h' => $trip->hours()]) }}</span></div>@endif
                 </div>
                 @if ($canManage && $trip->status === 'assigned')

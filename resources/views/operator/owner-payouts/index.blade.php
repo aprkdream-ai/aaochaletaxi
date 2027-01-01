@@ -29,7 +29,7 @@
         <div class="card panel-card"><div class="card-header">{{ __('Recent payouts') }}</div>
             <div class="list-group list-group-flush list-modern small">
                 @foreach ($recent as $p)
-                    <div class="list-group-item d-flex justify-content-between gap-2"><span><span class="fw-semibold">{{ $p->vehicle?->displayRegistration() }}</span> · {{ $p->vehicle?->owner_name }} · {{ $p->period_from->format('d M') }}–{{ $p->period_to->format('d M Y') }}</span><span class="fw-bold">{{ Money::format($p->amount) }}</span></div>
+                    <div class="list-group-item d-flex justify-content-between gap-2"><span><span class="fw-semibold">{{ $p->vehicle?->displayRegistration() }}</span> · {{ $p->vehicle?->owner_name }} · {{ $p->period_from->translatedFormat('d M') }}–{{ $p->period_to->translatedFormat('d M Y') }}</span><span class="fw-bold">{{ Money::format($p->amount) }}</span></div>
                 @endforeach
             </div>
         </div>

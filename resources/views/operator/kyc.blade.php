@@ -37,7 +37,7 @@
                             <span class="stat-ico tone-secondary"><x-icon :name="$doc->isImage() ? 'file-earmark-image' : 'file-earmark-pdf'" /></span>
                             <div class="me-auto min-w-0">
                                 <div class="fw-semibold">{{ $doc->type->label() }}</div>
-                                <div class="small text-muted-2 text-truncate">{{ $doc->original_name }} · {{ $doc->humanSize() }} · {{ $doc->created_at->format('d M Y') }}</div>
+                                <div class="small text-muted-2 text-truncate">{{ $doc->original_name }} · {{ $doc->humanSize() }} · {{ $doc->created_at->translatedFormat('d M Y') }}</div>
                                 @if ($doc->review_notes)<div class="small {{ $doc->status->value === 'rejected' ? 'text-danger' : 'text-muted-2' }}"><x-icon name="chat-left-text" /> {{ $doc->review_notes }}</div>@endif
                             </div>
                             <x-status-badge :status="$doc->status" />

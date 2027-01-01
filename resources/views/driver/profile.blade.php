@@ -8,14 +8,14 @@
         <div class="list-group list-group-flush list-modern small">
             <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Mobile') }}</span><span>{{ $driver->phone }}</span></div>
             <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Licence') }}</span><span>{{ $driver->licence_number }} @if ($driver->licence_type)({{ $driver->licence_type }})@endif</span></div>
-            <div class="list-group-item d-flex justify-content-between align-items-center"><span class="text-muted-2">{{ __('Licence valid till') }}</span><span>{{ $driver->licence_expiry?->format('d M Y') ?? '—' }} @if ($driver->licence_expiry)<x-expiry-badge :expiry="\App\Support\Expiry::of($driver->licence_expiry)" />@endif</span></div>
+            <div class="list-group-item d-flex justify-content-between align-items-center"><span class="text-muted-2">{{ __('Licence valid till') }}</span><span>{{ $driver->licence_expiry?->translatedFormat('d M Y') ?? '—' }} @if ($driver->licence_expiry)<x-expiry-badge :expiry="\App\Support\Expiry::of($driver->licence_expiry)" />@endif</span></div>
         </div>
     </div>
     <div class="card panel-card mb-3">
         <div class="card-header">{{ __('My documents') }}</div>
         <div class="list-group list-group-flush list-modern small">
             @forelse ($driver->documents as $doc)
-                <div class="list-group-item d-flex justify-content-between align-items-center"><span><x-icon name="file-earmark-text" class="text-muted-2" /> {{ $docTypes[$doc->type] ?? $doc->type }}</span><span>@if ($doc->expires_on){{ $doc->expires_on->format('d M Y') }} <x-expiry-badge :expiry="$doc->expiry()" />@else — @endif</span></div>
+                <div class="list-group-item d-flex justify-content-between align-items-center"><span><x-icon name="file-earmark-text" class="text-muted-2" /> {{ $docTypes[$doc->type] ?? $doc->type }}</span><span>@if ($doc->expires_on){{ $doc->expires_on->translatedFormat('d M Y') }} <x-expiry-badge :expiry="$doc->expiry()" />@else — @endif</span></div>
             @empty
                 <x-empty-state icon="file-earmark-text" :title="__('No documents uploaded')" :text="__('Ask your operator to upload your licence and ID.')" />
             @endforelse

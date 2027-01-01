@@ -1,6 +1,6 @@
 @php use App\Support\Money; @endphp
 <x-layouts.panel :title="__('Payout · :n', ['n' => $driver->name])" panel="operator">
-    <x-page-header :title="$driver->name" :subtitle="__('Statement :a – :b', ['a' => $from->format('d M Y'), 'b' => $to->format('d M Y')])">
+    <x-page-header :title="$driver->name" :subtitle="__('Statement :a – :b', ['a' => $from->translatedFormat('d M Y'), 'b' => $to->translatedFormat('d M Y')])">
         <a href="{{ route('operator.payouts.index', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}" class="btn btn-light"><x-icon name="arrow-left" />{{ __('Back') }}</a>
     </x-page-header>
     <div class="row g-3">
@@ -14,7 +14,7 @@
             <div class="card panel-card"><div class="card-header">{{ __('Trips in period') }}</div><div class="table-responsive"><table class="table table-modern small">
                 <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Booking') }}</th><th class="text-end">{{ __('Fare (excl. GST)') }}</th><th class="text-end">{{ __('Driver allowance') }}</th></tr></thead>
                 <tbody>
-                    @forelse ($calc['lines'] as $l)<tr><td>{{ \Illuminate\Support\Carbon::parse($l['date'])->format('d M') }}</td><td>{{ $l['booking'] }}</td><td class="text-end">{{ Money::format($l['fare']) }}</td><td class="text-end">{{ Money::format($l['allowance']) }}</td></tr>
+                    @forelse ($calc['lines'] as $l)<tr><td>{{ \Illuminate\Support\Carbon::parse($l['date'])->translatedFormat('d M') }}</td><td>{{ $l['booking'] }}</td><td class="text-end">{{ Money::format($l['fare']) }}</td><td class="text-end">{{ Money::format($l['allowance']) }}</td></tr>
                     @empty<tr><td colspan="4"><x-empty-state icon="sign-turn-right" :title="__('No completed trips in this period')" /></td></tr>@endforelse
                 </tbody>
             </table></div>
@@ -36,7 +36,7 @@
             <div class="card panel-card"><div class="card-header">{{ __('Payout history') }}</div>
                 <div class="list-group list-group-flush list-modern small">
                     @forelse ($history as $s)
-                        <div class="list-group-item"><div class="d-flex justify-content-between"><b>{{ Money::format($s->amount) }}</b><span class="text-muted-2">{{ $s->paid_on->format('d M Y') }}</span></div><div class="text-muted-2">{{ $s->period_from->format('d M') }}–{{ $s->period_to->format('d M Y') }} · {{ $s->trips }} {{ __('trips') }} · {{ strtoupper($s->method) }} {{ $s->reference }}</div></div>
+                        <div class="list-group-item"><div class="d-flex justify-content-between"><b>{{ Money::format($s->amount) }}</b><span class="text-muted-2">{{ $s->paid_on->translatedFormat('d M Y') }}</span></div><div class="text-muted-2">{{ $s->period_from->translatedFormat('d M') }}–{{ $s->period_to->translatedFormat('d M Y') }} · {{ $s->trips }} {{ __('trips') }} · {{ strtoupper($s->method) }} {{ $s->reference }}</div></div>
                     @empty
                         <x-empty-state icon="cash-coin" :title="__('No payouts yet')" />
                     @endforelse

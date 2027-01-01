@@ -31,7 +31,7 @@
                     @forelse ($trips as $t)
                         <tr>
                             <td><a href="{{ route('operator.fleet-trips.show', $t) }}" class="fw-semibold">{{ $t->trip_number }}</a><div class="text-muted-2 text-truncate" style="max-width:260px">{{ $t->purpose }}</div></td>
-                            <td class="text-nowrap">{{ $t->start_at->format('d M, h:i A') }}<div class="text-muted-2">{{ __('to :t', ['t' => $t->end_at->format($t->end_at->isSameDay($t->start_at) ? 'h:i A' : 'd M, h:i A')]) }}</div></td>
+                            <td class="text-nowrap">{{ $t->start_at->translatedFormat('d M, h:i A') }}<div class="text-muted-2">{{ __('to :t', ['t' => $t->end_at->format($t->end_at->isSameDay($t->start_at) ? 'h:i A' : 'd M, h:i A')]) }}</div></td>
                             <td>{{ $t->vehicle?->displayRegistration() }}<div class="text-muted-2">{{ $t->driver?->name }}</div></td>
                             <td>{{ $t->department?->name ?? '—' }}@if ($t->requested_by)<div class="text-muted-2">{{ $t->requested_by }}</div>@endif</td>
                             <td>{{ $t->km() !== null ? number_format($t->km()) : '—' }}</td>

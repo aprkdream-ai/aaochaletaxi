@@ -15,7 +15,7 @@
                 @forelse ($invoices as $i)
                     <tr>
                         <td><a href="{{ route('operator.invoices.show', $i) }}" class="fw-semibold">{{ $i->number }}</a><div>@if ($i->isCreditNote())<span class="badge-soft danger">{{ __('Credit note') }}</span>@elseif ($i->status === 'credited')<span class="badge-soft muted">{{ __('Credited') }}</span>@else<span class="badge-soft ok">{{ __('Issued') }}</span>@endif</div></td>
-                        <td class="text-nowrap">{{ $i->invoice_date->format('d M Y') }}</td>
+                        <td class="text-nowrap">{{ $i->invoice_date->translatedFormat('d M Y') }}</td>
                         <td>{{ $i->buyer['name'] ?? '' }}@if (! empty($i->buyer['gstin']))<div class="small text-muted-2">{{ $i->buyer['gstin'] }}</div>@endif</td>
                         <td><a href="{{ route('operator.bookings.show', $i->booking) }}">{{ $i->booking->booking_number }}</a></td>
                         <td class="text-end fw-bold text-nowrap {{ $i->isCreditNote() ? 'text-danger' : '' }}">{{ $i->isCreditNote() ? '− ' : '' }}{{ Money::format($i->total) }}</td>

@@ -14,6 +14,7 @@
 </head>
 <body class="bg-surface-2">
 <div class="driver-shell d-flex flex-column" x-data="driverApp(@js(['poll' => route('driver.poll'), 'sw' => route('driver.sw'), 'token' => route('driver.push-token'), 'push' => $push]))">
+    <x-demo-bar />
     <header class="driver-top bg-ink text-white px-3 d-flex align-items-center gap-2 sticky-top">
         @if ($back)
             <a href="{{ $back }}" class="btn btn-sm btn-glass px-2" aria-label="{{ __('Back') }}"><x-icon name="arrow-left" /></a>

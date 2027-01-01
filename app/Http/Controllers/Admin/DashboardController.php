@@ -40,7 +40,7 @@ class DashboardController extends Controller
         $from = now()->subDays(29)->startOfDay();
         $signups = Tenant::query()->where('created_at', '>=', $from)->pluck('created_at')->countBy(fn ($d) => $d->toDateString());
         $chart = collect(range(29, 0))->map(fn ($i) => now()->subDays($i))
-            ->map(fn ($d) => ['label' => $d->format('d M'), 'value' => (int) ($signups[$d->toDateString()] ?? 0)])->values()->all();
+            ->map(fn ($d) => ['label' => $d->translatedFormat('d M'), 'value' => (int) ($signups[$d->toDateString()] ?? 0)])->values()->all();
         $stats['bookings_month'] = Booking::withoutGlobalScopes()->where('created_at', '>=', now()->startOfMonth())->count();
 
         return view('admin.dashboard', [

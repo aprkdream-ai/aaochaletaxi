@@ -2,12 +2,16 @@
 @php
     $nav = [
         'home' => __('Home'),
-        'services' => __('Services'),
-        'marketplace.search' => __('Compare cabs'),
-        'about' => __('About'),
-        'partner' => __('For operators'),
+        'partner' => __('Features & price'),
+        'demo' => __('Live demo'),
+        'help' => __('User guide'),
+        'app.download' => __('Mobile app'),
+        'services' => __('Book a cab'),
         'contact' => __('Contact'),
     ];
+    $taxiPage = request()->routeIs('services', 'marketplace.*');
+    $langUrl = fn (string $code) => request()->fullUrlWithQuery(['lang' => $code]);
+    $whatsapp = ($e164 = config('aaochale.support_phone_e164')) ? 'https://wa.me/'.ltrim($e164, '+').'?text='.rawurlencode(__('Hello, I want to know more about AaoChaleTaxi.')) : null;
     $phone = config('aaochale.support_phone');
 @endphp
 <!DOCTYPE html>
@@ -23,6 +27,7 @@
         'logo' => asset('apple-touch-icon.png'),
         'email' => config('aaochale.support_email'),
         'slogan' => 'Reliable Taxi Booking & Fleet Management',
+        'contactPoint' => array_filter(['@type' => 'ContactPoint', 'contactType' => 'customer support', 'telephone' => config('aaochale.support_phone_e164'), 'email' => config('aaochale.owner_email'), 'areaServed' => 'IN', 'availableLanguage' => ['Hindi', 'English']]),
     ]" />
     {{ $head ?? '' }}
 </head>
@@ -33,19 +38,19 @@
     <nav class="navbar navbar-dark py-2 py-lg-3" aria-label="{{ __('Main navigation') }}">
         <div class="container">
             <x-brand />
-            <ul class="navbar-nav flex-row d-none d-lg-flex mx-auto gap-1">
+            <ul class="navbar-nav flex-row d-none d-xl-flex mx-auto gap-1">
                 @foreach ($nav as $route => $label)
                     <li class="nav-item"><a class="nav-link @if (request()->routeIs($route)) active @endif" href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a></li>
                 @endforeach
             </ul>
             <div class="d-flex align-items-center gap-2">
-                <div class="dropdown d-none d-sm-block">
+                <div class="dropdown">
                     <button class="btn btn-glass btn-sm px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Language') }}">
                         <x-icon name="translate" /><span class="text-uppercase small">{{ app()->getLocale() }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         @foreach (\App\Http\Middleware\SetLocale::SUPPORTED as $code => $name)
-                            <li><a class="dropdown-item @if (app()->getLocale() === $code) active @endif" href="{{ route('locale', $code) }}" hreflang="{{ $code }}">{{ $name }}</a></li>
+                            <li><a class="dropdown-item @if (app()->getLocale() === $code) active @endif" href="{{ $langUrl($code) }}" hreflang="{{ $code }}">{{ $name }}</a></li>
                         @endforeach
                     </ul>
                 </div>
@@ -53,9 +58,9 @@
                     <a href="{{ route(auth()->user()->homeRoute()) }}" class="btn btn-primary btn-sm d-none d-sm-inline-flex"><x-icon name="grid-1x2-fill" />{{ __('Dashboard') }}</a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-glass btn-sm d-none d-md-inline-flex">{{ __('Login') }}</a>
-                    <a href="{{ route('home') }}#quote" class="btn btn-primary btn-sm d-none d-sm-inline-flex">{{ __('Book a taxi') }}</a>
+                    <a href="{{ route('register.operator') }}" class="btn btn-primary btn-sm d-none d-sm-inline-flex">{{ __('Free trial') }}</a>
                 @endauth
-                <button class="btn btn-glass btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="{{ __('Open menu') }}">
+                <button class="btn btn-glass btn-icon d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="{{ __('Open menu') }}">
                     <x-icon name="list" class="icon-lg" />
                 </button>
             </div>
@@ -73,18 +78,17 @@
             @foreach ($nav as $route => $label)
                 <a class="nav-link @if (request()->routeIs($route)) active @endif" href="{{ route($route) }}">{{ $label }}<x-icon name="chevron-right" class="opacity-50" /></a>
             @endforeach
-            <a class="nav-link" href="{{ route('register.operator') }}">{{ __('Register your business') }}<x-icon name="chevron-right" class="opacity-50" /></a>
         </nav>
         <div class="d-flex gap-2 my-4">
             @foreach (\App\Http\Middleware\SetLocale::SUPPORTED as $code => $name)
-                <a href="{{ route('locale', $code) }}" class="btn btn-sm {{ app()->getLocale() === $code ? 'btn-primary' : 'btn-glass' }}">{{ $name }}</a>
+                <a href="{{ $langUrl($code) }}" class="btn btn-sm {{ app()->getLocale() === $code ? 'btn-primary' : 'btn-glass' }}">{{ $name }}</a>
             @endforeach
         </div>
         <div class="mt-auto d-grid gap-2">
             @auth
                 <a href="{{ route(auth()->user()->homeRoute()) }}" class="btn btn-primary btn-lg">{{ __('Dashboard') }}</a>
             @else
-                <a href="{{ route('home') }}#quote" class="btn btn-primary btn-lg" data-bs-dismiss="offcanvas">{{ __('Book a taxi') }}</a>
+                <a href="{{ route('register.operator') }}" class="btn btn-primary btn-lg">{{ __('Start free trial') }}</a>
                 <a href="{{ route('login') }}" class="btn btn-glass btn-lg">{{ __('Login') }}</a>
             @endauth
         </div>
@@ -102,11 +106,20 @@
                 <x-brand />
                 <p class="mt-3 mb-4" style="max-width: 340px">{{ __('Reliable taxi booking for travellers and smart fleet management for taxi operators across India.') }}</p>
                 <a href="mailto:{{ config('aaochale.support_email') }}" class="d-inline-flex align-items-center gap-2"><x-icon name="envelope" />{{ config('aaochale.support_email') }}</a>
+                @if (config('aaochale.owner_email'))<div class="mt-2"><a href="mailto:{{ config('aaochale.owner_email') }}" class="d-inline-flex align-items-center gap-2"><x-icon name="envelope" />{{ config('aaochale.owner_email') }}</a></div>@endif
                 @if ($phone)<div class="mt-2"><a href="tel:{{ config('aaochale.support_phone_e164') }}" class="d-inline-flex align-items-center gap-2"><x-icon name="telephone" />{{ $phone }}</a></div>@endif
             </div>
             <div class="col-6 col-md-4 col-lg-2">
+                <h2>{{ __('Software') }}</h2>
+                <ul class="list-unstyled d-grid gap-2 mb-4">
+                    <li><a href="{{ route('solutions.taxi') }}">{{ __('Taxi booking software') }}</a></li>
+                    <li><a href="{{ route('solutions.fleet') }}">{{ __('Company fleet software') }}</a></li>
+                    <li><a href="{{ route('solutions.driver') }}">{{ __('Driver app') }}</a></li>
+                    <li><a href="{{ route('demo') }}">{{ __('Live demo') }}</a></li>
+                </ul>
                 <h2>{{ __('Rides') }}</h2>
                 <ul class="list-unstyled d-grid gap-2 mb-0">
+                    <li><a href="{{ route('marketplace.search') }}">{{ __('Compare cabs') }}</a></li>
                     <li><a href="{{ route('services') }}#outstation">{{ __('Outstation taxi') }}</a></li>
                     <li><a href="{{ route('services') }}#airport">{{ __('Airport transfer') }}</a></li>
                     <li><a href="{{ route('services') }}#rental">{{ __('Hourly rental') }}</a></li>
@@ -119,6 +132,8 @@
                     <li><a href="{{ route('about') }}">{{ __('About us') }}</a></li>
                     <li><a href="{{ route('contact') }}">{{ __('Contact') }}</a></li>
                     <li><a href="{{ route('partner') }}">{{ __('Pricing') }}</a></li>
+                    <li><a href="{{ route('help') }}">{{ __('User guide') }}</a></li>
+                    <li><a href="{{ route('app.download') }}">{{ __('Mobile app') }}</a></li>
                     <li><a href="{{ route('login') }}">{{ __('Login') }}</a></li>
                 </ul>
             </div>
@@ -145,8 +160,15 @@
 @if ($mobileCta)
     <div class="mobile-cta">
         @if ($phone)<a href="tel:{{ config('aaochale.support_phone_e164') }}" class="btn btn-light border"><x-icon name="telephone-fill" />{{ __('Call') }}</a>@endif
-        <a href="{{ route('home') }}#quote" class="btn btn-primary"><x-icon name="lightning-charge-fill" />{{ __('Get fare quote') }}</a>
+        @if ($taxiPage)
+            <a href="{{ route('home') }}#quote" class="btn btn-primary"><x-icon name="lightning-charge-fill" />{{ __('Get fare quote') }}</a>
+        @else
+            <a href="{{ route('demo') }}" class="btn btn-primary"><x-icon name="play-circle-fill" />{{ __('Live demo') }}</a>
+        @endif
     </div>
+@endif
+@if ($whatsapp)
+    <a href="{{ $whatsapp }}" @class(['wa-float', 'above-cta' => $mobileCta]) target="_blank" rel="noopener" aria-label="{{ __('Chat on WhatsApp') }}" title="{{ __('Chat on WhatsApp') }}"><x-icon name="whatsapp" /></a>
 @endif
 <x-flash />
 {{ $scripts ?? '' }}

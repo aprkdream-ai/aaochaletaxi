@@ -20,7 +20,7 @@
                 <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Category') }}</th><th>{{ __('Notes') }}</th><th>{{ __('By') }}</th><th class="text-end">{{ __('Amount') }}</th><th></th></tr></thead>
                 <tbody>
                     @forelse ($expenses as $e)
-                        <tr><td class="text-nowrap">{{ $e->expense_date->format('d M') }}</td><td>{{ __(EC::CATEGORIES[$e->category] ?? $e->category) }}</td><td>{{ $e->notes ?: '—' }}</td><td>{{ $e->recorder?->name }}</td><td class="text-end fw-semibold text-nowrap">{{ Money::format($e->amount) }}</td>
+                        <tr><td class="text-nowrap">{{ $e->expense_date->translatedFormat('d M') }}</td><td>{{ __(EC::CATEGORIES[$e->category] ?? $e->category) }}</td><td>{{ $e->notes ?: '—' }}</td><td>{{ $e->recorder?->name }}</td><td class="text-end fw-semibold text-nowrap">{{ Money::format($e->amount) }}</td>
                             <td class="text-end"><form method="POST" action="{{ route('operator.expenses.destroy', $e) }}" data-confirm="{{ __('Delete this expense?') }}">@csrf @method('DELETE')<button class="btn btn-sm btn-light text-danger" aria-label="{{ __('Delete') }}"><x-icon name="trash" /></button></form></td></tr>
                     @empty
                         <tr><td colspan="6"><x-empty-state icon="wallet2" :title="__('No expenses this month')" /></td></tr>

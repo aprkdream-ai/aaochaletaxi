@@ -23,12 +23,12 @@
                 <a href="{{ route('operator.bookings.show', $b) }}" class="list-group-item list-group-item-action py-3">
                     <div class="row g-2 align-items-center">
                         <div class="col-md-2 col-5">
-                            <div class="fw-800">{{ $b->pickup_at->format('d M') }}</div>
-                            <div class="small text-muted-2">{{ $b->pickup_at->format('h:i A') }}</div>
+                            <div class="fw-800">{{ $b->pickup_at->translatedFormat('d M') }}</div>
+                            <div class="small text-muted-2">{{ $b->pickup_at->translatedFormat('h:i A') }}</div>
                         </div>
                         <div class="col-md-4 col-7 min-w-0">
                             <div class="fw-semibold text-truncate">{{ $b->pickup_address }}@if ($b->drop_address) → {{ $b->drop_address }}@endif</div>
-                            <div class="small text-muted-2 text-truncate">{{ $b->booking_number }} · {{ $b->type->label() }} · {{ $b->category->name }}</div>
+                            <div class="small text-muted-2 text-truncate">{{ $b->booking_number }} · {{ $b->type->label() }} · {{ __($b->category->name) }}</div>
                         </div>
                         <div class="col-md-2 col-6 small min-w-0">
                             <div class="fw-semibold text-truncate">{{ $b->customer_name }}</div><div class="text-muted-2">{{ $b->customer_phone }}</div>

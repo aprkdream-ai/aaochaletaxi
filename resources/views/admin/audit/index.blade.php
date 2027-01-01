@@ -16,7 +16,7 @@
                 <tbody>
                     @forelse ($logs as $log)
                         <tr>
-                            <td class="text-nowrap">{{ $log->created_at->format('d M Y') }}<div class="text-muted-2">{{ $log->created_at->format('h:i:s A') }}</div></td>
+                            <td class="text-nowrap">{{ $log->created_at->translatedFormat('d M Y') }}<div class="text-muted-2">{{ $log->created_at->format('h:i:s A') }}</div></td>
                             <td><code>{{ $log->event }}</code>@if ($log->auditable_type)<div class="text-muted-2">{{ class_basename($log->auditable_type) }} #{{ $log->auditable_id }}</div>@endif</td>
                             <td>{{ $log->user?->name ?? __('System') }}</td>
                             <td>@if ($log->tenant)<a href="{{ route('admin.tenants.show', $log->tenant) }}">{{ $log->tenant->name }}</a>@else — @endif</td>

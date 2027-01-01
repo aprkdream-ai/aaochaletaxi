@@ -1,7 +1,7 @@
 @php use App\Support\FleetOptions; use App\Support\Money; $can = auth()->user()->hasPermission('vehicles.manage'); @endphp
 <div class="list-group-item" x-data="{ open: false }">
     <div class="d-flex flex-wrap align-items-center gap-3">
-        <span class="date-tile"><b>{{ $i->occurred_on->format('d') }}</b><small>{{ $i->occurred_on->format('M') }}</small></span>
+        <span class="date-tile"><b>{{ $i->occurred_on->format('d') }}</b><small>{{ $i->occurred_on->translatedFormat('M') }}</small></span>
         <div class="me-auto min-w-0">
             <div class="fw-semibold">{{ FleetOptions::incidentTypes()[$i->type] ?? $i->type }}@if ($showVehicle) · <a href="{{ route('operator.vehicles.show', [$i->vehicle_id, 'tab' => 'incidents']) }}">{{ $i->vehicle?->displayRegistration() }}</a>@endif
                 @if ($i->reference)<span class="text-muted-2 fw-normal">· {{ $i->reference }}</span>@endif</div>

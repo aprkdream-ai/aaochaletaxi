@@ -17,7 +17,7 @@
                 @foreach ($roles as $role)
                     <div class="form-check p-3 border rounded-3 mb-2 ps-5">
                         <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $role->id }}" id="r{{ $role->id }}" @checked(in_array($role->id, old('roles', $assigned)))>
-                        <label class="form-check-label" for="r{{ $role->id }}"><span class="fw-semibold">{{ $role->name }}</span> <span class="small text-muted-2">· {{ trans_choice('{1} :n permission|[2,*] :n permissions', $role->permissions_count, ['n' => $role->permissions_count]) }}</span>@if ($role->description)<span class="d-block small text-muted-2">{{ $role->description }}</span>@endif</label>
+                        <label class="form-check-label" for="r{{ $role->id }}"><span class="fw-semibold">{{ __($role->name) }}</span> <span class="small text-muted-2">· {{ trans_choice('{1} :n permission|[2,*] :n permissions', $role->permissions_count, ['n' => $role->permissions_count]) }}</span>@if ($role->description)<span class="d-block small text-muted-2">{{ __($role->description) }}</span>@endif</label>
                     </div>
                 @endforeach
                 @error('roles')<div class="text-danger small mb-2">{{ $message }}</div>@enderror

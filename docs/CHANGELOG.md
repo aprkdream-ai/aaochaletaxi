@@ -1,5 +1,18 @@
 # Changelog
 
+## 2027-01-01 — Growth release: demo, guide, video, Android app, full Hindi, SEO, speed
+- One-click live demo (`/demo`) as owner or driver without an account (read-only); `demo:data refresh`
+  rebuilds fresh demo data (optional nightly refresh with `DEMO_AUTO_REFRESH=true`).
+- New home page led by the software, product pages (`/taxi-booking-software`, `/fleet-management-software`, `/taxi-driver-app`),
+  user guide (`/help` + PDF), explainer video in Hindi and English with captions, app page (`/download-app`).
+- Android app (`mobile/android`), downloadable from the website.
+- Hindi: every screen, message, permission, policy page, date and notification translated in simple words. GST invoices stay English.
+- SEO: titles/descriptions per page, hreflang, structured data (software, video, FAQ), sitemap in both languages.
+- Owner email shown on contact page and guide; new leads are emailed to it.
+- Demo businesses never appear in the public marketplace in production.
+- Speed: Hindi web font loads only on Hindi pages, second video poster only when chosen.
+- Fixes: cut-off amounts on dashboard cards, crowded menu on small laptops, sideways scroll on phones, English fare labels in Hindi.
+
 ## 2026-11-24 — No page reloads in panels (Turbo) + two fixes
 - Operator and admin panels: forms and links work without full page reloads (Hotwire Turbo Drive) — progress bar, scroll
   position kept after saving, confirm dialogs, modals, toasts and Alpine work as before. Public site and driver app unchanged.

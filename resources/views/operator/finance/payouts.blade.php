@@ -13,7 +13,7 @@
                     <td class="text-end">{{ $r->trips }}</td><td class="text-end">{{ Money::format($r->pay, 0) }}</td><td class="text-end">{{ Money::format($r->allowances, 0) }}</td>
                     <td class="text-end fw-semibold">{{ Money::format($r->earned, 0) }}</td><td class="text-end text-success">{{ Money::format($r->paid, 0) }}</td>
                     <td class="text-end fw-800 {{ (float) $r->due > 0 ? 'text-danger' : '' }}">{{ Money::format($r->due, 0) }}</td>
-                    <td class="text-end"><a href="{{ route('operator.payouts.show', [$r->driver, 'from' => $from->toDateString(), 'to' => $to->toDateString()]) }}" class="btn btn-sm btn-light">{{ __('Pay') }}</a></td>
+                    <td class="text-end"><a href="{{ route('operator.payouts.show', [$r->driver, 'from' => $from->toDateString(), 'to' => $to->toDateString()]) }}" class="btn btn-sm btn-light">{{ __('Pay now') }}</a></td>
                 </tr>
             @empty
                 <tr><td colspan="9"><x-empty-state icon="person-badge" :title="__('No drivers yet')" /></td></tr>
@@ -23,7 +23,7 @@
     <div class="card panel-card"><div class="card-header">{{ __('Recent payouts') }}</div>
         <div class="list-group list-group-flush list-modern small">
             @forelse ($recent as $s)
-                <div class="list-group-item d-flex justify-content-between"><span><b>{{ $s->driver->name }}</b> · {{ $s->period_from->format('d M') }}–{{ $s->period_to->format('d M Y') }} · {{ strtoupper($s->method) }} {{ $s->reference }}</span><span class="fw-bold">{{ Money::format($s->amount) }}</span></div>
+                <div class="list-group-item d-flex justify-content-between"><span><b>{{ $s->driver->name }}</b> · {{ $s->period_from->translatedFormat('d M') }}–{{ $s->period_to->translatedFormat('d M Y') }} · {{ strtoupper($s->method) }} {{ $s->reference }}</span><span class="fw-bold">{{ Money::format($s->amount) }}</span></div>
             @empty
                 <x-empty-state icon="cash-coin" :title="__('No payouts recorded')" />
             @endforelse

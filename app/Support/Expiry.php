@@ -22,7 +22,7 @@ class Expiry
             $days < 0 => ['state' => 'expired', 'days' => $days, 'label' => __('Expired :n d ago', ['n' => abs($days)]), 'tone' => 'danger'],
             $days === 0 => ['state' => 'due', 'days' => 0, 'label' => __('Expires today'), 'tone' => 'danger'],
             $days <= self::DUE_DAYS => ['state' => 'due', 'days' => $days, 'label' => __('In :n days', ['n' => $days]), 'tone' => 'warn'],
-            default => ['state' => 'ok', 'days' => $days, 'label' => $date->format('d M Y'), 'tone' => 'ok'],
+            default => ['state' => 'ok', 'days' => $days, 'label' => $date->translatedFormat('d M Y'), 'tone' => 'ok'],
         };
     }
 }

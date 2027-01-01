@@ -1,0 +1,44 @@
+// AaoChaleTaxi Android app: a Trusted Web Activity that opens https://aaochaletaxi.com/open full screen.
+// Web changes need no new APK. Build: see README.md.
+plugins { id 'com.android.application' }
+
+def keyFile = new File(System.getenv('AAOCHALE_KEYS') ?: "${System.getProperty('user.home')}/aaochaletaxi-keys", 'signing.properties')
+def keys = new Properties()
+if (keyFile.exists()) { keyFile.withInputStream { keys.load(it) } }
+
+android {
+    namespace 'com.aaochaletaxi.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.aaochaletaxi.app'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        resValue 'string', 'host', 'aaochaletaxi.com'
+        resValue 'string', 'launch_url', 'https://aaochaletaxi.com/open'
+        manifestPlaceholders = [host: 'aaochaletaxi.com']
+    }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile new File(keyFile.parentFile, keys['storeFile'])
+                storePassword keys['storePassword']
+                keyAlias keys['keyAlias']
+                keyPassword keys['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    dependenciesInfo { includeInApk false }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }

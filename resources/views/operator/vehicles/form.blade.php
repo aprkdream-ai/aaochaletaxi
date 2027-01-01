@@ -1,7 +1,7 @@
 @php
     use App\Support\FleetOptions;
     $editing = $vehicle->exists;
-    $catOptions = $categories->mapWithKeys(fn ($c) => [$c->id => $c->name.' ('.$c->seats.' '.__('seats').')'])->all();
+    $catOptions = $categories->mapWithKeys(fn ($c) => [$c->id => __($c->name).' ('.$c->seats.' '.__('seats').')'])->all();
 @endphp
 <x-layouts.panel :title="$editing ? __('Edit vehicle') : __('Add vehicle')" panel="operator">
     <x-page-header :title="$editing ? $vehicle->displayRegistration() : __('Add vehicle')">

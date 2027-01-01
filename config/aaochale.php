@@ -1,8 +1,13 @@
 <?php
 
 return [
-    'version' => '0.2.0',
+    'version' => '1.0.0',
     'support_email' => env('SUPPORT_EMAIL', 'support@aaochaletaxi.com'),
+    // Rebuild the demo operator every night so the public demo always has current dates.
+    'demo_auto_refresh' => (bool) env('DEMO_AUTO_REFRESH', false),
+
+    // Shown publicly next to the support email; also receives new enquiry / sign-up alerts.
+    'owner_email' => env('OWNER_EMAIL', 'aprk.dream@gmail.com'),
     'support_phone' => env('SUPPORT_PHONE'),
     // E.164 for tel:/wa.me links, derived from SUPPORT_PHONE (last 10 digits).
     'support_phone_e164' => ($p = preg_replace('/\D/', '', (string) env('SUPPORT_PHONE'))) && strlen($p) >= 10 ? '+91'.substr($p, -10) : null,

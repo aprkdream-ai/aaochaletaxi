@@ -7,6 +7,8 @@ import Alpine from 'alpinejs';
 import * as Turbo from '@hotwired/turbo';
 import './suggest.js';
 
+const t = (s) => window.__ui?.t?.[s] || s; // server-side translations (see components/head.blade.php)
+
 window.bootstrap = { Collapse, Dropdown, Modal, Offcanvas, Toast };
 
 // Theme store (initial value is applied by an inline script in <head> to avoid flashes).
@@ -57,7 +59,7 @@ Alpine.data('bookingForm', (previewUrl, distanceUrl, initialType, initialStops) 
             const json = await res.json();
             if (mine !== this.seq) return;
             if (res.ok) { this.fare = json; this.error = ''; } else { this.fare = null; this.error = Object.values(json.errors || {})[0]?.[0] || json.message || ''; }
-        } catch { if (mine === this.seq) this.error = 'Could not calculate fare.'; } finally { if (mine === this.seq) this.busy = false; }
+        } catch { if (mine === this.seq) this.error = t('Could not calculate fare.'); } finally { if (mine === this.seq) this.busy = false; }
     },
     // After picking both pickup and drop from suggestions, calculate the road distance automatically.
     autoDistance(e) {
@@ -66,7 +68,7 @@ Alpine.data('bookingForm', (previewUrl, distanceUrl, initialType, initialStops) 
     },
     async fetchDistance() {
         const from = this.$refs.from?.value, to = this.$refs.to?.value;
-        if (!from || !to) { this.distanceNote = 'Enter pickup and drop first.'; return; }
+        if (!from || !to) { this.distanceNote = t('Enter pickup and drop first.'); return; }
         this.busy = true;
         try {
             const res = await fetch(distanceUrl, { method: 'POST', headers: this.headers(), body: JSON.stringify({ from, to, round: this.type === 'outstation_round' }) });
@@ -160,13 +162,13 @@ Alpine.data('payNow', (url) => ({
     async pay() {
         this.busy = true; this.error = '';
         try {
-            if (!window.Razorpay) await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => fail(new Error('Could not load payment window.')); document.head.appendChild(s); });
+            if (!window.Razorpay) await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => fail(new Error(t('Could not load payment window.'))); document.head.appendChild(s); });
             const res = await fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content } });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.message || Object.values(data.errors || {})[0]?.[0] || 'Payment could not be started.');
+            if (!res.ok) throw new Error(data.message || Object.values(data.errors || {})[0]?.[0] || t('Payment could not be started.'));
             const form = this.$refs.verify; form.action = data.verify_url;
             const rzp = new window.Razorpay({ ...data, handler: (r) => { form.razorpay_order_id.value = r.razorpay_order_id; form.razorpay_payment_id.value = r.razorpay_payment_id; form.razorpay_signature.value = r.razorpay_signature; form.submit(); }, modal: { ondismiss: () => { this.busy = false; } } });
-            rzp.on('payment.failed', (r) => { this.error = r.error?.description || 'Payment failed.'; this.busy = false; });
+            rzp.on('payment.failed', (r) => { this.error = r.error?.description || t('Payment failed.'); this.busy = false; });
             rzp.open();
         } catch (e) { this.error = e.message; this.busy = false; }
     },
@@ -183,7 +185,7 @@ Alpine.data('razorpayCheckout', (orderUrl) => ({
             const s = document.createElement('script');
             s.src = 'https://checkout.razorpay.com/v1/checkout.js';
             s.onload = resolve;
-            s.onerror = () => reject(new Error('Could not load payment window. Check your internet connection.'));
+            s.onerror = () => reject(new Error(t('Could not load payment window. Check your internet connection.')));
             document.head.appendChild(s);
         });
     },
@@ -198,7 +200,7 @@ Alpine.data('razorpayCheckout', (orderUrl) => ({
                 body: JSON.stringify({ plan_id: planId, billing_cycle: this.cycle }),
             });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.message || Object.values(data.errors || {})[0]?.[0] || 'Payment could not be started.');
+            if (!res.ok) throw new Error(data.message || Object.values(data.errors || {})[0]?.[0] || t('Payment could not be started.'));
             const form = this.$refs.verify;
             form.action = data.verify_url;
             const rzp = new window.Razorpay({
@@ -211,7 +213,7 @@ Alpine.data('razorpayCheckout', (orderUrl) => ({
                 },
                 modal: { ondismiss: () => { this.busy = null; } },
             });
-            rzp.on('payment.failed', (r) => { this.error = r.error?.description || 'Payment failed. Please try again.'; this.busy = null; });
+            rzp.on('payment.failed', (r) => { this.error = r.error?.description || t('Payment failed. Please try again.'); this.busy = null; });
             rzp.open();
         } catch (e) {
             this.error = e.message;

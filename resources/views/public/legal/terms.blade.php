@@ -1,7 +1,10 @@
 <x-layouts.public :mobile-cta="false" :title="__('Terms & conditions')" :description="__('Terms governing bookings, operator subscriptions and use of the AaoChaleTaxi platform.')">
-    <x-page-hero :title="__('Terms & conditions')" :lead="__('Last updated').': 17 November 2026'" :crumbs="[__('Terms & conditions') => null]" />
+    <x-page-hero :title="__('Terms & conditions')" :lead="__('Last updated').': '.\Illuminate\Support\Carbon::parse('2026-11-17')->translatedFormat('d F Y')" :crumbs="[__('Terms & conditions') => null]" />
     <section class="section">
         <div class="container"><div class="prose">
+            @if (app()->getLocale() === 'hi')
+            @include('public.legal.hi.terms')
+            @else
             
             <p>These terms govern use of aaochaletaxi.com and related apps operated by {{ config('aaochale.legal_name') }}. By using the platform you agree to them.</p>
             <h2>1. The platform</h2>
@@ -19,7 +22,9 @@
             <h2>7. Governing law</h2>
             <p>These terms are governed by the laws of India. Courts having jurisdiction over the registered address below have exclusive jurisdiction.</p>
             <h2>8. Contact</h2>
+            @endif
             @include('public.partials.business')
+            @if (app()->getLocale() === 'hi')<p class="small text-muted-2">यह आसान हिन्दी अनुवाद है। कोई फ़र्क हो तो अंग्रेज़ी वाला मान्य होगा।</p>@endif
         </div></div>
     </section>
 </x-layouts.public>

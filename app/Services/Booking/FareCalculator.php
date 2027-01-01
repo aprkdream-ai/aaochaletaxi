@@ -46,38 +46,38 @@ class FareCalculator
 
         if ($type->isRental()) {
             $hours = max((int) ($in['rental_hours'] ?? $rule->included_hours), 1);
-            $lines[] = $this->line('package', __('Package :h hrs / :k km', ['h' => $rule->included_hours, 'k' => $rule->included_km]), null, (string) $rule->base_fare);
+            $lines[] = $this->line('package', 'Package '.$rule->included_hours.' hrs / '.$rule->included_km.' km', null, (string) $rule->base_fare);
             $extraKm = max(0, (float) $km - $rule->included_km);
             if ($extraKm > 0) {
-                $lines[] = $this->line('extra_km', __('Extra km'), $this->num($extraKm).' km × ₹'.$rule->extra_km_rate, Money::mul((string) $extraKm, (string) $rule->extra_km_rate));
+                $lines[] = $this->line('extra_km', 'Extra km', $this->num($extraKm).' km × ₹'.$rule->extra_km_rate, Money::mul((string) $extraKm, (string) $rule->extra_km_rate));
             }
             $extraHours = max(0, $hours - $rule->included_hours);
             if ($extraHours > 0) {
-                $lines[] = $this->line('extra_hours', __('Extra hours'), $extraHours.' h × ₹'.$rule->extra_hour_rate, Money::mul((string) $extraHours, (string) $rule->extra_hour_rate));
+                $lines[] = $this->line('extra_hours', 'Extra hours', $extraHours.' h × ₹'.$rule->extra_hour_rate, Money::mul((string) $extraHours, (string) $rule->extra_hour_rate));
             }
             if ($type === BookingType::FullDay && (float) $rule->driver_allowance > 0) {
-                $lines[] = $this->line('driver_allowance', __('Driver allowance'), '1 '.__('day'), (string) $rule->driver_allowance);
+                $lines[] = $this->line('driver_allowance', 'Driver allowance', '1 day', (string) $rule->driver_allowance);
             }
         } else {
             $minKm = $type === BookingType::OutstationRound ? $rule->min_km * $days : $rule->min_km;
             $billableKm = max((float) $km, (float) $minKm);
             if ((float) $rule->base_fare > 0) {
-                $lines[] = $this->line('base', __('Base fare'), null, (string) $rule->base_fare);
+                $lines[] = $this->line('base', 'Base fare', null, (string) $rule->base_fare);
             }
-            $detail = $this->num($billableKm).' km × ₹'.$rule->per_km.($billableKm > (float) $km ? ' ('.__('minimum :n km', ['n' => $minKm]).')' : '');
-            $lines[] = $this->line('distance', __('Distance charge'), $detail, Money::mul((string) $billableKm, (string) $rule->per_km));
+            $detail = $this->num($billableKm).' km × ₹'.$rule->per_km.($billableKm > (float) $km ? ' ('.'minimum '.$minKm.' km'.')' : '');
+            $lines[] = $this->line('distance', 'Distance charge', $detail, Money::mul((string) $billableKm, (string) $rule->per_km));
             if ($type->isOutstation() && (float) $rule->driver_allowance > 0) {
-                $lines[] = $this->line('driver_allowance', __('Driver allowance'), $days.' × ₹'.$rule->driver_allowance, Money::mul((string) $days, (string) $rule->driver_allowance));
+                $lines[] = $this->line('driver_allowance', 'Driver allowance', $days.' × ₹'.$rule->driver_allowance, Money::mul((string) $days, (string) $rule->driver_allowance));
             }
         }
 
         if ((float) $rule->night_charge > 0 && ($this->isNight($pickup, $rule) || ($return && $this->isNight($return, $rule)))) {
-            $lines[] = $this->line('night', __('Night charge'), substr($rule->night_start, 0, 5).'–'.substr($rule->night_end, 0, 5), (string) $rule->night_charge);
+            $lines[] = $this->line('night', 'Night charge', substr($rule->night_start, 0, 5).'–'.substr($rule->night_end, 0, 5), (string) $rule->night_charge);
         }
 
         $waiting = max(0, (int) ($in['waiting_min'] ?? 0) - $rule->waiting_free_min);
         if ($waiting > 0 && (float) $rule->waiting_per_min > 0) {
-            $lines[] = $this->line('waiting', __('Waiting'), $waiting.' min × ₹'.$rule->waiting_per_min, Money::mul((string) $waiting, (string) $rule->waiting_per_min));
+            $lines[] = $this->line('waiting', 'Waiting', $waiting.' min × ₹'.$rule->waiting_per_min, Money::mul((string) $waiting, (string) $rule->waiting_per_min));
         }
 
         $fare = Money::add(...array_column($lines, 'amount'));
@@ -89,10 +89,10 @@ class FareCalculator
         $gst = Money::percent($taxable, (string) $rule->gst_percent);
 
         $passthrough = [];
-        foreach (['tolls' => __('Tolls'), 'parking' => __('Parking'), 'state_tax' => __('State entry tax')] as $key => $label) {
+        foreach (['tolls' => 'Tolls', 'parking' => 'Parking', 'state_tax' => 'State entry tax'] as $key => $label) {
             $amount = $this->dec($in[$key] ?? 0);
             if ((float) $amount > 0) {
-                $passthrough[] = $this->line($key, $label, __('at actuals'), $amount);
+                $passthrough[] = $this->line($key, $label, 'at actuals', $amount);
             }
         }
         $passTotal = $passthrough ? Money::add(...array_column($passthrough, 'amount')) : '0.00';
@@ -119,6 +119,32 @@ class FareCalculator
             'total' => $total,
             'calculated_at' => now()->toIso8601String(),
         ];
+    }
+
+    /**
+     * Snapshots (and the GST invoices built from them) are always stored in English;
+     * this returns a copy with labels in the viewer's language, for screens only.
+     */
+    public static function localize(?array $snapshot): ?array
+    {
+        if (! $snapshot || app()->getLocale() === 'en') {
+            return $snapshot;
+        }
+        foreach (['lines', 'passthrough'] as $group) {
+            $snapshot[$group] = array_map(function (array $line) {
+                $line['label'] = preg_match('/^Package (\d+) hrs \/ (\d+) km$/', $line['label'], $m)
+                    ? __('Package :h hrs / :k km', ['h' => $m[1], 'k' => $m[2]])
+                    : __($line['label']);
+                if ($line['detail'] ?? null) {
+                    $detail = preg_replace_callback('/minimum ([\d.]+) km/', fn ($m) => __('minimum :n km', ['n' => $m[1]]), __($line['detail']));
+                    $line['detail'] = preg_replace_callback('/(?<=\d )(km|min|h|day)\b/', fn ($m) => __($m[1]), $detail);
+                }
+
+                return $line;
+            }, $snapshot[$group] ?? []);
+        }
+
+        return $snapshot;
     }
 
     public function isNight(CarbonInterface $at, FareRule $rule): bool

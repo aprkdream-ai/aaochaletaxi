@@ -65,7 +65,7 @@
                                 <h3 class="h4 mb-0">{{ $plan->name }}</h3>
                                 @if ($featured)<span class="badge-soft warn">{{ __('Most popular') }}</span>@endif
                             </div>
-                            <p class="small mb-4 {{ $featured ? '' : 'text-muted-2' }}">{{ $plan->description }}</p>
+                            <p class="small mb-4 {{ $featured ? '' : 'text-muted-2' }}">{{ $plan->description ? __($plan->description) : '' }}</p>
                             <div class="mb-1">
                                 <span class="price" x-show="!yearly">{{ Money::format($plan->price_monthly, 0) }}</span>
                                 <span class="price" x-show="yearly" x-cloak>{{ Money::format($plan->price_yearly, 0) }}</span>

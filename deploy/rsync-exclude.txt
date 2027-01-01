@@ -26,3 +26,4 @@
 - .gitignore
 - CLAUDE.md
 - docs/
+- mobile/

@@ -234,9 +234,11 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.025em; }
 // =====================================================================
 .site-header {
     position: sticky; top: 0; z-index: 1030; transition: background .2s ease, box-shadow .2s ease;
-    background: rgba($ink, .72); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
+    background: rgba($ink, .97); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
     border-bottom: 1px solid rgba(255, 255, 255, .06);
-    .nav-link { color: rgba(255, 255, 255, .78); font-weight: 600; font-size: .95rem; padding: .5rem .85rem !important; border-radius: .6rem;
+    .navbar > .container { flex-wrap: nowrap; }
+    .nav-link { color: rgba(255, 255, 255, .78); font-weight: 600; font-size: .95rem; padding: .5rem .85rem !important; border-radius: .6rem; white-space: nowrap;
+        @media (max-width: 1399.98px) { font-size: .88rem; padding: .5rem .55rem !important; }
         &:hover { color: #fff; background: rgba(255, 255, 255, .06); }
         &.active { color: var(--brand); }
     }
@@ -500,7 +502,7 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.025em; }
 .stat { border-radius: 1.1rem; padding: 1.2rem; background: var(--surface); border: 1px solid var(--line); height: 100%; position: relative; transition: box-shadow .15s ease;
     &:hover { box-shadow: $box-shadow-sm; }
     .stat-label { color: var(--muted); font-size: .82rem; font-weight: 600; }
-    .stat-value { font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; color: $ink; [data-bs-theme="dark"] & { color: #fff; } }
+    .stat-value { margin-top: .25rem; overflow-wrap: anywhere; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; color: $ink; [data-bs-theme="dark"] & { color: #fff; } }
 }
 .stat-ico { width: 2.6rem; height: 2.6rem; border-radius: .8rem; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; .icon { width: 1.1em; height: 1.1em; vertical-align: 0; } }
 .tone-primary { background: var(--brand-soft); color: #9a6a00; }
@@ -600,7 +602,8 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.025em; }
     .table-responsive:has(> .table-stack) { overflow-x: visible; }
     .table-stack {
         thead { display: none; }
-        tbody, tfoot, tr, td, th { display: block; width: 100%; }
+        tbody, tfoot, tr, td, th { display: block; width: 100%; min-width: 0; }
+        .text-truncate { white-space: normal; overflow-wrap: anywhere; }
         tr { padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
         tr:last-child { border-bottom: 0; }
         td, th { border: 0 !important; padding: .15rem 0 !important; text-align: left !important; background: transparent !important; }
@@ -920,3 +923,69 @@ input.form-control:-webkit-autofill, input.form-control:-webkit-autofill:hover, 
     .suggest-empty { padding: .55rem .6rem; font-size: .82rem; color: var(--bs-secondary-color); }
 }
 .form-control-sm + .suggest-list li[role=option] { padding: .35rem .5rem; }
+
+// =====================================================================
+// Product pages: screenshots, video, guide, live demo
+// =====================================================================
+// Loaded on Hindi pages only (114 KB). English pages show their few Hindi words in the device's own font.
+html[lang^="hi"] { --bs-font-sans-serif: "Plus Jakarta Sans", "ACT Hindi", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; }
+@font-face { font-family: "ACT Hindi"; font-style: normal; font-weight: 400 800; font-display: swap;
+    src: url("../fonts/noto-sans-devanagari.woff2") format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+// Devanagari needs more line height than Latin headings.
+:lang(hi) { h1, h2, h3, .h1, .h2, .h3, .h4, .h5, .h6, .display-6 { line-height: 1.35; letter-spacing: 0; }
+    .eyebrow, .small-caps, .nav-section { letter-spacing: .02em; }
+    .hero-banner-title, .price { letter-spacing: 0; }
+}
+// Wide gutters are wider than the mobile container padding and caused sideways scrolling.
+@include media-breakpoint-down(lg) { .g-5, .gx-5 { --bs-gutter-x: 1.5rem; } }
+
+.shot-frame { border-radius: 1rem; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 30px 70px -20px rgba(11, 18, 32, .35);
+    .shot-bar { display: flex; align-items: center; gap: .35rem; padding: .5rem .8rem; background: #eef1f7;
+        span { width: .6rem; height: .6rem; border-radius: 50%; background: #cdd4e1; }
+        i { font-style: normal; font-size: .7rem; color: #5b6476; margin: 0 auto; padding: .05rem 1.2rem; background: #fff; border-radius: 50rem; }
+    }
+    img { display: block; width: 100%; height: auto; }
+}
+.phone-shot { width: 100%; max-width: 270px; height: auto; border-radius: 2rem; border: 8px solid #1b2438; box-shadow: 0 30px 60px -15px rgba(0, 0, 0, .5); background: #fff;
+    &.phone-shot-sm { max-width: 230px; }
+}
+.phone-pair { display: flex; justify-content: center; gap: 1rem;
+    .phone-shot { width: 46%; max-width: 220px; }
+    .phone-shot:last-child { margin-top: 2.5rem; }
+}
+.device-stage { position: relative; padding-bottom: 2rem;
+    > .phone-shot { position: absolute; right: -.25rem; bottom: 0; width: 24%; min-width: 92px; border-width: 5px; border-radius: 1.4rem; }
+    @include media-breakpoint-up(lg) { padding-right: 2.5rem; }
+}
+.hero-product { @include media-breakpoint-up(lg) { padding: 4.5rem 0 7rem; } }
+
+.compare-card { border-radius: 1.3rem; padding: 1.75rem; border: 1px solid var(--line); background: var(--surface);
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .85rem; }
+    li { display: flex; gap: .7rem; align-items: flex-start; font-weight: 600; .icon { margin-top: .25rem; flex-shrink: 0; } }
+    &.is-before { li { color: var(--muted); } .icon { color: $danger; } }
+    &.is-after { background: linear-gradient(150deg, $ink, $ink-2); color: #fff; border-color: transparent; h3 { color: var(--brand); } .icon { color: #35d07f; } }
+}
+.video-box { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 1.25rem; background: $ink; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .55); }
+.tour-tabs { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; padding: .25rem;
+    @include media-breakpoint-up(md) { justify-content: center; }
+    button { flex-shrink: 0; display: inline-flex; align-items: center; gap: .5rem; border: 1px solid var(--line); background: var(--surface); color: var(--bs-body-color); border-radius: 50rem; padding: .6rem 1.1rem; font-weight: 700;
+        &.active { background: var(--brand); border-color: var(--brand); color: $ink; }
+    }
+}
+.step-list { list-style: none; counter-reset: s; padding: 0; display: grid; gap: 1.15rem;
+    li { counter-increment: s; position: relative; padding-left: 3.1rem; min-height: 2.2rem;
+        &::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2.2rem; height: 2.2rem; border-radius: .7rem; background: var(--brand); color: $ink; font-weight: 800; display: grid; place-items: center; }
+        b { display: block; font-size: 1.08rem; } span { color: var(--muted); }
+    }
+}
+.tip-box { margin-top: 1.75rem; padding: 1.1rem 1.25rem; border-radius: 1rem; background: var(--brand-soft); > b { display: block; margin-bottom: .4rem; } ul { padding-left: 1.1rem; } }
+.help-nav { display: grid; gap: .15rem; @include media-breakpoint-up(lg) { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; }
+    a { display: flex; gap: .65rem; align-items: center; padding: .5rem .75rem; border-radius: .65rem; color: var(--bs-body-color); font-weight: 600; font-size: .92rem; text-decoration: none;
+        &:hover { background: var(--surface-2); } &.active { background: var(--brand-soft); }
+    }
+}
+.wa-float { position: fixed; right: 1rem; bottom: 1.25rem; z-index: 1034; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #1fa855; color: #fff; display: grid; place-items: center; font-size: 1.65rem; box-shadow: 0 10px 25px rgba(0, 0, 0, .28);
+    &:hover { color: #fff; transform: scale(1.06); }
+    &.above-cta { bottom: calc(5.5rem + env(safe-area-inset-bottom)); @include media-breakpoint-up(lg) { bottom: 1.25rem; } }
+}
+.demo-bar { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; justify-content: center; padding: .5rem 1rem; background: var(--brand); color: $ink; font-weight: 700; font-size: .88rem; text-align: center; }

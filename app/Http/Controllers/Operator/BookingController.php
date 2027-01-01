@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\VehicleCategory;
 use App\Services\Booking\BookingService;
+use App\Services\Booking\FareCalculator;
 use App\Services\Maps\GoogleMapsService;
 use App\Support\Money;
 use App\Support\Phone;
@@ -89,7 +90,7 @@ class BookingController extends Controller
             'return_at' => isset($data['return_at']) ? Carbon::parse($data['return_at']) : null, 'rental_hours' => $data['rental_hours'] ?? null,
         ] + $fare);
 
-        return response()->json($snapshot);
+        return response()->json(FareCalculator::localize($snapshot));
     }
 
     /** Road distance via Google Maps (if configured). */

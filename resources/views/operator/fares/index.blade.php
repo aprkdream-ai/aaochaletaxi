@@ -17,7 +17,7 @@
                 @foreach ($categories as $c)
                     @php $r = $rules[$c->id] ?? null; @endphp
                     <tr @class(['opacity-50' => $r && ! $r->is_active])>
-                        <td class="fw-semibold"><x-icon :name="$c->icon" class="text-muted-2" /> {{ $c->name }}</td>
+                        <td class="fw-semibold"><x-icon :name="$c->icon" class="text-muted-2" /> {{ __($c->name) }}</td>
                         @if ($r)
                             @if ($type->isRental())
                                 <td>{{ Money::format($r->base_fare, 0) }} <span class="small text-muted-2">({{ $r->included_hours }}h/{{ $r->included_km }}km)</span></td><td>₹{{ (float) $r->extra_km_rate }}</td><td>₹{{ (float) $r->extra_hour_rate }}</td>

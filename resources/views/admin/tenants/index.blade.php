@@ -54,7 +54,7 @@
                             </td>
                             <td>{{ $t->users_count }}</td>
                             <td><x-status-badge :status="$t->status" /></td>
-                            <td class="small text-muted-2 text-nowrap">{{ $t->created_at->format('d M Y') }}</td>
+                            <td class="small text-muted-2 text-nowrap">{{ $t->created_at->translatedFormat('d M Y') }}</td>
                             <td class="text-end"><a href="{{ route('admin.tenants.show', $t) }}" class="btn btn-sm btn-light">{{ __('Open') }}<x-icon name="chevron-right" /></a></td>
                         </tr>
                     @empty

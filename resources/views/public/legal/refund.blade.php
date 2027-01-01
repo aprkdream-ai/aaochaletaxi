@@ -1,7 +1,10 @@
 <x-layouts.public :mobile-cta="false" :title="__('Cancellation & refund policy')" :description="__('Taxi booking cancellation charges, refund timelines and subscription refund rules.')">
-    <x-page-hero :title="__('Cancellation & refund policy')" :lead="__('Last updated').': 17 November 2026'" :crumbs="[__('Cancellation & refund policy') => null]" />
+    <x-page-hero :title="__('Cancellation & refund policy')" :lead="__('Last updated').': '.\Illuminate\Support\Carbon::parse('2026-11-17')->translatedFormat('d F Y')" :crumbs="[__('Cancellation & refund policy') => null]" />
     <section class="section">
         <div class="container"><div class="prose">
+            @if (app()->getLocale() === 'hi')
+            @include('public.legal.hi.refund')
+            @else
             
             <h2>1. Customer cancellations</h2>
             <ul>
@@ -18,7 +21,9 @@
             <p>Operator subscription fees are non-refundable once a billing period has started. You may cancel auto-renewal anytime; access continues until the end of the paid period.</p>
             <h2>5. Contact</h2>
             <p>For cancellations and refunds, write to us with your booking number or payment ID.</p>
+            @endif
             @include('public.partials.business')
+            @if (app()->getLocale() === 'hi')<p class="small text-muted-2">यह आसान हिन्दी अनुवाद है। कोई फ़र्क हो तो अंग्रेज़ी वाला मान्य होगा।</p>@endif
         </div></div>
     </section>
 </x-layouts.public>

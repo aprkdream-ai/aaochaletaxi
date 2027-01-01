@@ -10,10 +10,10 @@
         <div class="card-body">
             <div class="d-flex align-items-center gap-2 mb-2">
                 <x-status-badge :status="$s" />
-                <span class="small text-muted-2">{{ $booking->type->label() }} · {{ $booking->category?->name }}</span>
+                <span class="small text-muted-2">{{ $booking->type->label() }} · {{ __($booking->category?->name ?? '') }}</span>
             </div>
-            <div class="fs-5 fw-bold">{{ $trip->start_at->format('D, d M · h:i A') }}</div>
-            @if ($booking->return_at)<div class="small text-muted-2">{{ __('Return: :d', ['d' => $booking->return_at->format('d M, h:i A')]) }}</div>@endif
+            <div class="fs-5 fw-bold">{{ $trip->start_at->translatedFormat('D, d M · h:i A') }}</div>
+            @if ($booking->return_at)<div class="small text-muted-2">{{ __('Return: :d', ['d' => $booking->return_at->translatedFormat('d M, h:i A')]) }}</div>@endif
             <div class="route-line mt-3">
                 <div><x-icon name="circle-fill" class="text-success" /><span>{{ $booking->pickup_address }}</span></div>
                 @foreach ($booking->stops as $stop)<div><x-icon name="record-circle" class="text-muted-2" /><span>{{ $stop->address }}</span></div>@endforeach
@@ -35,9 +35,9 @@
             <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Customer') }}</span><span class="fw-semibold">{{ $booking->customer_name }}</span></div>
             <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Passengers') }}</span><span>{{ $booking->passengers ?: '—' }}</span></div>
             <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Vehicle') }}</span><span>{{ $trip->vehicle?->displayRegistration() }} · {{ $trip->vehicle?->make }} {{ $trip->vehicle?->model }}</span></div>
-            @if ($booking->distance_km)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Estimated distance') }}</span><span>{{ $booking->distance_km }} km</span></div>@endif
-            @if ($trip->started_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Started') }}</span><span>{{ $trip->started_at->format('d M, h:i A') }} · {{ number_format($trip->start_km) }} km</span></div>@endif
-            @if ($trip->completed_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Completed') }}</span><span>{{ $trip->completed_at->format('d M, h:i A') }} · {{ number_format($trip->end_km) }} km</span></div>@endif
+            @if ($booking->distance_km)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Estimated distance') }}</span><span>{{ $booking->distance_km }} {{ __('km') }}</span></div>@endif
+            @if ($trip->started_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Started') }}</span><span>{{ $trip->started_at->translatedFormat('d M, h:i A') }} · {{ number_format($trip->start_km) }} {{ __('km') }}</span></div>@endif
+            @if ($trip->completed_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Completed') }}</span><span>{{ $trip->completed_at->translatedFormat('d M, h:i A') }} · {{ number_format($trip->end_km) }} {{ __('km') }}</span></div>@endif
             @if ($s === BookingStatus::Completed)
                 <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Final fare') }}</span><span class="fw-bold">{{ Money::format($booking->final_total, 0) }}</span></div>
                 <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('To collect') }}</span><span class="fw-bold text-success">{{ Money::format($booking->balance(), 0) }}</span></div>

@@ -30,7 +30,7 @@
             <tbody>
                 @forelse ($vehicles as $r)
                     <tr>
-                        <td><a href="{{ route('operator.vehicles.show', $r->vehicle->id) }}" class="fw-semibold">{{ $r->vehicle->displayRegistration() }}</a><div class="text-muted-2">{{ FleetOptions::vehicleTypes()[$r->vehicle->vehicle_type] ?? '' }} · {{ $r->vehicle->category?->name }}</div></td>
+                        <td><a href="{{ route('operator.vehicles.show', $r->vehicle->id) }}" class="fw-semibold">{{ $r->vehicle->displayRegistration() }}</a><div class="text-muted-2">{{ FleetOptions::vehicleTypes()[$r->vehicle->vehicle_type] ?? '' }} · {{ __($r->vehicle->category?->name ?? '') }}</div></td>
                         <td class="text-end">{{ $r->trips }}@if ($r->fleet_trips && $r->fleet_trips !== $r->trips)<div class="text-muted-2">{{ __(':n fleet', ['n' => $r->fleet_trips]) }}</div>@endif</td>
                         <td class="text-end">{{ number_format($r->km) }}</td>
                         <td class="text-end">{{ $r->hours ?: '—' }}</td>

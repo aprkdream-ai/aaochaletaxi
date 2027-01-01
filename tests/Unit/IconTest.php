@@ -16,6 +16,7 @@ class IconTest extends TestCase
             glob(resource_path('views/*/*/*.blade.php')) ?: [],
             glob(resource_path('views/*/*.blade.php')) ?: [],
             [config_path('navigation.php')],
+            glob(resource_path('content/*/*.php')) ?: [],
         );
         $missing = [];
         foreach (array_unique($files) as $file) {

@@ -25,7 +25,7 @@ class DemoDataTest extends TestCase
         $this->assertSame('Shiv Travels (Demo)', $demo->name);
         $this->assertSame('active', $demo->status->value);
         $this->assertSame(0, SubscriptionPayment::withoutGlobalScopes()->count(), 'no invoice numbers consumed');
-        $this->assertSame(3, Vehicle::withoutGlobalScopes()->where('tenant_id', $demo->id)->count());
+        $this->assertSame(5, Vehicle::withoutGlobalScopes()->where('tenant_id', $demo->id)->count());
 
         $this->post(route('login.store'), ['login' => 'owner@shivtravels.test', 'password' => 'Demo@2026'])->assertRedirect(route('operator.dashboard'));
         $this->get(route('operator.vehicles.index'))->assertOk()->assertSee('GJ 01 AB 1234');

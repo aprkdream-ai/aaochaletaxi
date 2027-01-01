@@ -6,7 +6,7 @@
     $methods = \App\Enums\PaymentMethod::manual();
 @endphp
 <x-layouts.panel :title="$tenant->name" panel="admin">
-    <x-page-header :title="$tenant->name" :subtitle="__('Registered :date', ['date' => $tenant->created_at->format('d M Y, h:i A')]).' · /o/'.$tenant->slug">
+    <x-page-header :title="$tenant->name" :subtitle="__('Registered :date', ['date' => $tenant->created_at->translatedFormat('d M Y, h:i A')]).' · /o/'.$tenant->slug">
         <a href="{{ route('admin.tenants.index') }}" class="btn btn-light"><x-icon name="arrow-left" />{{ __('Back') }}</a>
     </x-page-header>
 
@@ -16,7 +16,7 @@
             <span class="avatar" style="width:3rem;height:3rem">@if ($tenant->logoUrl())<img src="{{ $tenant->logoUrl() }}" alt="" class="rounded-circle w-100 h-100" style="object-fit:cover">@else{{ mb_strtoupper(mb_substr($tenant->name, 0, 2)) }}@endif</span>
             <div class="me-auto">
                 <div class="d-flex flex-wrap gap-2 align-items-center"><x-status-badge :status="$tenant->status" /><span class="badge-soft {{ ['verified' => 'ok', 'submitted' => 'warn', 'rejected' => 'danger'][$tenant->kyc_status->value] ?? 'muted' }}">KYC: {{ $tenant->kyc_status->label() }}</span>
-                    @if ($current)<span class="badge-soft info">{{ $current->plan->name }} · {{ __('till :d', ['d' => $current->ends_at->format('d M Y')]) }}</span>@else<span class="badge-soft danger">{{ __('No active subscription') }}</span>@endif
+                    @if ($current)<span class="badge-soft info">{{ $current->plan->name }} · {{ __('till :d', ['d' => $current->ends_at->translatedFormat('d M Y')]) }}</span>@else<span class="badge-soft danger">{{ __('No active subscription') }}</span>@endif
                 </div>
                 @if ($tenant->suspension_reason)<div class="small text-danger mt-1">{{ $tenant->suspension_reason }}</div>@endif
             </div>
@@ -50,8 +50,8 @@
                 @if ($current)
                     <div class="card-body border-bottom">
                         <div class="row g-3 align-items-center">
-                            <div class="col-md-5"><div class="small text-muted-2">{{ __('Current plan') }}</div><div class="fs-5 fw-800">{{ $current->plan->name }} <span class="small fw-normal text-muted-2 text-capitalize">· {{ $current->billing_cycle }}</span></div></div>
-                            <div class="col-6 col-md-3"><div class="small text-muted-2">{{ __('Ends') }}</div><div class="fw-bold">{{ $current->ends_at->format('d M Y') }}</div></div>
+                            <div class="col-md-5"><div class="small text-muted-2">{{ __('Current plan') }}</div><div class="fs-5 fw-800">{{ $current->plan->name }} <span class="small fw-normal text-muted-2 text-capitalize">· {{ __(ucfirst($current->billing_cycle)) }}</span></div></div>
+                            <div class="col-6 col-md-3"><div class="small text-muted-2">{{ __('Ends') }}</div><div class="fw-bold">{{ $current->ends_at->translatedFormat('d M Y') }}</div></div>
                             <div class="col-6 col-md-4"><div class="small text-muted-2">{{ __('Status') }}</div><x-status-badge :status="$current->status" /> <span class="small text-muted-2">{{ trans_choice('{0} ends today|{1} :n day left|[2,*] :n days left', $current->daysLeft(), ['n' => $current->daysLeft()]) }}</span></div>
                         </div>
                         @if ($canBill)
@@ -73,8 +73,8 @@
                         <tbody>
                             @forelse ($tenant->subscriptions as $s)
                                 <tr @class(['opacity-50' => $s->superseded_by])>
-                                    <td class="fw-semibold">{{ $s->plan->name }} <span class="text-muted-2 text-capitalize fw-normal">· {{ $s->billing_cycle }}</span></td>
-                                    <td class="text-nowrap">{{ $s->starts_at->format('d M Y') }} – {{ $s->ends_at->format('d M Y') }}</td>
+                                    <td class="fw-semibold">{{ $s->plan->name }} <span class="text-muted-2 text-capitalize fw-normal">· {{ __(ucfirst($s->billing_cycle)) }}</span></td>
+                                    <td class="text-nowrap">{{ $s->starts_at->translatedFormat('d M Y') }} – {{ $s->ends_at->translatedFormat('d M Y') }}</td>
                                     <td>{{ Money::format($s->price, 0) }}</td>
                                     <td><x-status-badge :status="$s->status" />@if ($s->superseded_by)<span class="text-muted-2"> · {{ __('superseded') }}</span>@endif</td>
                                 </tr>
@@ -96,7 +96,7 @@
                             @forelse ($tenant->subscriptionPayments as $p)
                                 <tr>
                                     <td class="fw-semibold">{{ $p->invoice_number }}</td>
-                                    <td>{{ $p->paid_at?->format('d M Y') }}</td>
+                                    <td>{{ $p->paid_at?->translatedFormat('d M Y') }}</td>
                                     <td>{{ $p->method->label() }}@if ($p->reference)<div class="text-muted-2">{{ $p->reference }}</div>@endif</td>
                                     <td class="text-end fw-bold">{{ Money::format($p->total) }}</td>
                                     <td class="text-end"><a href="{{ route('admin.invoices.show', $p) }}" target="_blank" class="btn btn-sm btn-light"><x-icon name="printer" /></a></td>
@@ -121,7 +121,7 @@
                                 <span class="stat-ico tone-secondary"><x-icon :name="$doc->isImage() ? 'file-earmark-image' : 'file-earmark-pdf'" /></span>
                                 <div class="me-auto min-w-0">
                                     <div class="fw-semibold">{{ $doc->type->label() }} @if ($doc->number)<span class="text-muted-2 fw-normal">· {{ $doc->number }}</span>@endif</div>
-                                    <div class="small text-muted-2 text-truncate">{{ $doc->original_name }} · {{ $doc->humanSize() }} · {{ $doc->created_at->format('d M Y') }}</div>
+                                    <div class="small text-muted-2 text-truncate">{{ $doc->original_name }} · {{ $doc->humanSize() }} · {{ $doc->created_at->translatedFormat('d M Y') }}</div>
                                     @if ($doc->review_notes)<div class="small {{ $doc->status->value === 'rejected' ? 'text-danger' : 'text-muted-2' }}">{{ $doc->review_notes }}</div>@endif
                                 </div>
                                 <x-status-badge :status="$doc->status" />
@@ -180,7 +180,7 @@
                     <dt class="col-5 text-muted-2 fw-semibold">PAN</dt><dd class="col-7">{{ $tenant->pan ?: '—' }}</dd>
                     <dt class="col-5 text-muted-2 fw-semibold">{{ __('Fleet') }}</dt><dd class="col-7">{{ __(':v vehicles · :d drivers', ['v' => $usage['vehicles'], 'd' => $usage['drivers']]) }}</dd>
                     <dt class="col-5 text-muted-2 fw-semibold">{{ __('Team') }}</dt><dd class="col-7">{{ __(':u staff · :b branches', ['u' => $usage['users'], 'b' => $usage['branches']]) }}</dd>
-                    @if ($tenant->approved_at)<dt class="col-5 text-muted-2 fw-semibold">{{ __('Approved') }}</dt><dd class="col-7">{{ $tenant->approved_at->format('d M Y') }}</dd>@endif
+                    @if ($tenant->approved_at)<dt class="col-5 text-muted-2 fw-semibold">{{ __('Approved') }}</dt><dd class="col-7">{{ $tenant->approved_at->translatedFormat('d M Y') }}</dd>@endif
                 </dl>
             </div></div>
             <div class="card panel-card mb-3"><div class="card-header">{{ __('Users') }}</div>
@@ -196,7 +196,7 @@
             <div class="card panel-card"><div class="card-header">{{ __('Activity') }}</div>
                 <div class="list-group list-group-flush list-modern small">
                     @forelse ($activity as $log)
-                        <div class="list-group-item d-flex gap-2"><x-icon :name="\App\Support\AuditPresenter::icon($log->event)" class="text-muted-2 mt-1" /><div><span class="fw-semibold">{{ \App\Support\AuditPresenter::label($log->event) }}</span><div class="text-muted-2">{{ $log->user?->name ?? __('System') }} · {{ $log->created_at->format('d M Y, h:i A') }}</div></div></div>
+                        <div class="list-group-item d-flex gap-2"><x-icon :name="\App\Support\AuditPresenter::icon($log->event)" class="text-muted-2 mt-1" /><div><span class="fw-semibold">{{ \App\Support\AuditPresenter::label($log->event) }}</span><div class="text-muted-2">{{ $log->user?->name ?? __('System') }} · {{ $log->created_at->translatedFormat('d M Y, h:i A') }}</div></div></div>
                     @empty
                         <x-empty-state icon="activity" :title="__('No activity yet')" />
                     @endforelse
@@ -258,7 +258,7 @@
                 <input type="text" name="reason" id="e_reason" class="form-control" maxlength="200" placeholder="{{ __('e.g. goodwill, payment delay') }}">
             </x-modal>
             <x-modal id="planModal" :title="__('Change plan')" :action="route('admin.subscriptions.change-plan', $current)" :submit="__('Change plan')">
-                <p class="small text-muted-2">{{ __('Switches immediately for the rest of the current period (ends :d). No proration is applied.', ['d' => $current->ends_at->format('d M Y')]) }}</p>
+                <p class="small text-muted-2">{{ __('Switches immediately for the rest of the current period (ends :d). No proration is applied.', ['d' => $current->ends_at->translatedFormat('d M Y')]) }}</p>
                 <select name="plan_id" class="form-select" aria-label="{{ __('Plan') }}">@foreach ($plans as $p)<option value="{{ $p->id }}" @disabled($p->id === $current->plan_id)>{{ $p->name }} ({{ __('max :n users', ['n' => $p->max_users]) }})</option>@endforeach</select>
             </x-modal>
             <x-modal id="cancelModal" :title="__('Cancel subscription')" :action="route('admin.subscriptions.cancel', $current)" :submit="__('Cancel subscription')" danger>

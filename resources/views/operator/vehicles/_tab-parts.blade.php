@@ -24,7 +24,7 @@
                 <tr>
                     <td><span class="fw-semibold">{{ FleetOptions::partTypes()[$p->type] }}</span> · {{ $p->label() }}</td>
                     <td>{{ FleetOptions::partPositions()[$p->position] ?? '—' }}</td>
-                    <td class="text-nowrap">{{ $p->fitted_on?->format('d M Y') }}@if ($p->fitted_at_km !== null)<div class="text-muted-2">{{ number_format($p->fitted_at_km) }} km</div>@endif</td>
+                    <td class="text-nowrap">{{ $p->fitted_on?->translatedFormat('d M Y') }}@if ($p->fitted_at_km !== null)<div class="text-muted-2">{{ number_format($p->fitted_at_km) }} {{ __('km') }}</div>@endif</td>
                     <td class="text-end fw-semibold">{{ number_format($p->setRelation('vehicle', $vehicle)->totalKm()) }}</td>
                     <td>@if ($p->warranty_until)<x-expiry-badge :expiry="\App\Support\Expiry::of($p->warranty_until)" />@else — @endif</td>
                     <td class="text-end">@if ($canManage)

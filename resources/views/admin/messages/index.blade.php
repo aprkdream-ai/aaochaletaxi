@@ -17,11 +17,11 @@
                 <tbody>
                     @forelse ($logs as $log)
                         <tr>
-                            <td class="text-nowrap">{{ $log->created_at->format('d M, h:i A') }}</td>
-                            <td><span class="d-inline-flex align-items-center gap-1"><x-icon :name="['mail' => 'envelope', 'sms' => 'chat-left-text', 'whatsapp' => 'whatsapp', 'push' => 'bell'][$log->channel] ?? 'send'" />{{ ucfirst($log->channel) }}</span><div class="text-muted-2">{{ $log->provider }}</div></td>
+                            <td class="text-nowrap">{{ $log->created_at->translatedFormat('d M, h:i A') }}</td>
+                            <td><span class="d-inline-flex align-items-center gap-1"><x-icon :name="['mail' => 'envelope', 'sms' => 'chat-left-text', 'whatsapp' => 'whatsapp', 'push' => 'bell'][$log->channel] ?? 'send'" />{{ __(ucfirst($log->channel)) }}</span><div class="text-muted-2">{{ $log->provider }}</div></td>
                             <td class="text-break" style="max-width: 200px">{{ $log->recipient }}</td>
                             <td style="max-width: 360px"><div class="text-truncate">{{ $log->subject ?: $log->body }}</div>@if ($log->context)<div class="text-muted-2">{{ $log->context }}</div>@endif</td>
-                            <td><span class="badge-soft {{ ['sent' => 'ok', 'failed' => 'danger'][$log->status] ?? 'muted' }}">{{ ucfirst($log->status) }}</span>@if ($log->error)<div class="text-danger mt-1 text-break" style="max-width: 260px">{{ \Illuminate\Support\Str::limit($log->error, 140) }}</div>@endif</td>
+                            <td><span class="badge-soft {{ ['sent' => 'ok', 'failed' => 'danger'][$log->status] ?? 'muted' }}">{{ __(ucfirst($log->status)) }}</span>@if ($log->error)<div class="text-danger mt-1 text-break" style="max-width: 260px">{{ \Illuminate\Support\Str::limit($log->error, 140) }}</div>@endif</td>
                         </tr>
                     @empty
                         <tr><td colspan="5"><x-empty-state icon="send-check" :title="__('No messages yet')" /></td></tr>

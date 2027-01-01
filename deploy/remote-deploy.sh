@@ -52,9 +52,16 @@ log "Caches built"
 # ---------- public assets (additive first; old files removed after switch) ----------
 mkdir -p "$WEB_ROOT/build"
 rsync -a "$R/public/build/" "$WEB_ROOT/build/"
-for f in robots.txt favicon.svg site.webmanifest og-image.png apple-touch-icon.png icon-192.png icon-512.png; do
+for f in robots.txt favicon.ico favicon.svg site.webmanifest og-image.png apple-touch-icon.png icon-192.png icon-512.png; do
     [ -f "$R/public/$f" ] && cp -f "$R/public/$f" "$WEB_ROOT/$f"
 done
+# Screenshots, video, app and PDF guides. Never --delete here: public_html is shared with other apps.
+for d in media downloads; do
+    [ -d "$R/public/$d" ] && mkdir -p "$WEB_ROOT/$d" && rsync -a "$R/public/$d/" "$WEB_ROOT/$d/"
+done
+if [ -f "$R/public/.well-known/assetlinks.json" ]; then
+    mkdir -p "$WEB_ROOT/.well-known" && cp -f "$R/public/.well-known/assetlinks.json" "$WEB_ROOT/.well-known/assetlinks.json"
+fi
 
 # ---------- pre-switch smoke test ----------
 APP_URL=$(grep -E '^APP_URL=' "$S/.env" | cut -d= -f2- | tr -d '"')

@@ -23,7 +23,7 @@
 <x-layouts.panel :title="__('Dashboard')" panel="operator">
     <x-hero-banner
         :title="__('Welcome, :name', ['name' => \Illuminate\Support\Str::before(auth()->user()->name, ' ')])"
-        :subtitle="$tenant->name.' · '.now()->format('l, d M Y')"
+        :subtitle="$tenant->name.' · '.now()->translatedFormat('l, d M Y')"
         :kpis="$kpis">
         @can('bookings.create')<a href="{{ route('operator.bookings.create') }}" class="btn btn-primary"><x-icon name="plus-lg" />{{ __('New booking') }}</a>@endcan
         @can('fleet_trips.manage')<a href="{{ route('operator.fleet-trips.create') }}" class="btn {{ $taxi ? 'btn-glass' : 'btn-primary' }}"><x-icon name="signpost-split" />{{ __('New trip') }}</a>@endcan
@@ -34,11 +34,11 @@
     @if ($subscription && $subscription->status->value === 'trialing')
         <div class="alert border-0 d-flex flex-wrap align-items-center gap-3 rounded-4 mb-4" style="background: var(--brand-soft)">
             <span class="icon-tile tile-ink tile-sm"><x-icon name="gift" /></span>
-            <div class="flex-grow-1"><div class="fw-bold">{{ __('Free trial: :days days left', ['days' => $subscription->daysLeft()]) }}</div><div class="small">{{ __('You are on the :plan plan trial until :date.', ['plan' => $plan->name, 'date' => $subscription->ends_at->format('d M Y')]) }}</div></div>
+            <div class="flex-grow-1"><div class="fw-bold">{{ __('Free trial: :days days left', ['days' => $subscription->daysLeft()]) }}</div><div class="small">{{ __('You are on the :plan plan trial until :date.', ['plan' => $plan->name, 'date' => $subscription->ends_at->translatedFormat('d M Y')]) }}</div></div>
             @can('subscription.manage')<a href="{{ route('operator.subscription') }}" class="btn btn-ink btn-sm">{{ __('Choose a plan') }}</a>@endcan
         </div>
     @elseif ($subscription && $subscription->status->value === 'grace')
-        <div class="alert alert-warning d-flex gap-2 rounded-4"><x-icon name="exclamation-triangle-fill" class="mt-1" />{{ __('Your subscription has ended. Renew before :d to avoid interruption.', ['d' => $subscription->grace_ends_at?->format('d M Y')]) }}</div>
+        <div class="alert alert-warning d-flex gap-2 rounded-4"><x-icon name="exclamation-triangle-fill" class="mt-1" />{{ __('Your subscription has ended. Renew before :d to avoid interruption.', ['d' => $subscription->grace_ends_at?->translatedFormat('d M Y')]) }}</div>
     @endif
 
     <div class="row g-3 mb-4">
@@ -56,7 +56,7 @@
                 <div class="list-group list-group-flush list-modern">
                     @forelse ($fleetToday as $t)
                         <a href="{{ route('operator.fleet-trips.show', $t) }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
-                            <span class="date-tile"><b>{{ $t->start_at->format('H:i') }}</b><small>{{ $t->start_at->isToday() ? __('today') : $t->start_at->format('d M') }}</small></span>
+                            <span class="date-tile"><b>{{ $t->start_at->format('H:i') }}</b><small>{{ $t->start_at->isToday() ? __('today') : $t->start_at->translatedFormat('d M') }}</small></span>
                             <div class="me-auto min-w-0"><div class="fw-semibold text-truncate">{{ $t->purpose }}</div>
                                 <div class="small text-muted-2 text-truncate">{{ $t->vehicle?->displayRegistration() }} · {{ $t->driver?->name }}@if ($t->department) · {{ $t->department->name }}@endif</div></div>
                             @include('operator.fleet-trips._status', ['status' => $t->status])
@@ -73,10 +73,10 @@
                 <div class="list-group list-group-flush list-modern">
                     @forelse ($upcoming as $b)
                         <a href="{{ route('operator.bookings.show', $b) }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
-                            <span class="date-tile"><b>{{ $b->pickup_at->format('d') }}</b><small>{{ $b->pickup_at->format('M') }}</small></span>
+                            <span class="date-tile"><b>{{ $b->pickup_at->format('d') }}</b><small>{{ $b->pickup_at->translatedFormat('M') }}</small></span>
                             <div class="me-auto min-w-0">
                                 <div class="fw-semibold text-truncate">{{ $b->pickup_address }}@if ($b->drop_address) → {{ $b->drop_address }}@endif</div>
-                                <div class="small text-muted-2 text-truncate">{{ $b->pickup_at->format('h:i A') }} · {{ $b->customer_name }}@if ($b->trip?->driver) · {{ $b->trip->driver->name }}@endif</div>
+                                <div class="small text-muted-2 text-truncate">{{ $b->pickup_at->translatedFormat('h:i A') }} · {{ $b->customer_name }}@if ($b->trip?->driver) · {{ $b->trip->driver->name }}@endif</div>
                             </div>
                             <x-status-badge :status="$b->status" />
                         </a>
@@ -129,7 +129,7 @@
                     <div class="list-group list-group-flush list-modern">
                         @foreach ($checkIssues as $ci)
                             <a href="{{ route('operator.vehicles.show', [$ci->vehicle_id, 'tab' => 'inspections']) }}" class="list-group-item list-group-item-action">
-                                <div class="d-flex justify-content-between gap-2"><span class="fw-semibold">{{ $ci->vehicle?->displayRegistration() }}</span><span class="small text-muted-2">{{ $ci->inspected_on->format('d M') }} · {{ $ci->driver?->name }}</span></div>
+                                <div class="d-flex justify-content-between gap-2"><span class="fw-semibold">{{ $ci->vehicle?->displayRegistration() }}</span><span class="small text-muted-2">{{ $ci->inspected_on->translatedFormat('d M') }} · {{ $ci->driver?->name }}</span></div>
                                 <div class="small text-danger text-truncate">{{ implode(', ', $ci->issueLabels()) }}</div>
                             </a>
                         @endforeach

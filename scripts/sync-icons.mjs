@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, statSync, copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const roots = ['resources/views', 'config', 'app'];
+const roots = ['resources/views', 'resources/content', 'config', 'app'];
 const patterns = [/\sicon="([a-z0-9-]+)"/g, /<x-icon\s+name="([a-z0-9-]+)"/g, /'icon'\s*=>\s*'([a-z0-9-]+)'/g, /Icon::svg\('([a-z0-9-]+)'/g, /data-icon="([a-z0-9-]+)"/g];
 const names = new Set();
 

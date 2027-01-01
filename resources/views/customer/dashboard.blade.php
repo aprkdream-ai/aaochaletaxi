@@ -22,7 +22,7 @@
                                 <a href="{{ route('booking.track', $b->public_token) }}" class="list-group-item list-group-item-action py-3">
                                     <div class="d-flex justify-content-between gap-2">
                                         <div class="min-w-0"><div class="fw-semibold text-truncate">{{ $b->pickup_address }}@if ($b->drop_address) → {{ $b->drop_address }}@endif</div>
-                                            <div class="small text-muted-2">{{ $b->pickup_at->format('d M Y, h:i A') }} · {{ $b->tenant->name }} · {{ $b->booking_number }}</div></div>
+                                            <div class="small text-muted-2">{{ $b->pickup_at->translatedFormat('d M Y, h:i A') }} · {{ $b->tenant->name }} · {{ $b->booking_number }}</div></div>
                                         <div class="text-end"><div class="fw-bold">{{ ($b->final_total ?? $b->quoted_total) ? Money::format($b->final_total ?? $b->quoted_total, 0) : '—' }}</div><x-status-badge :status="$b->status" /></div>
                                     </div>
                                 </a>

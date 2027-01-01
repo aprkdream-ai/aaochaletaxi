@@ -36,7 +36,7 @@
             <x-slot:aside><a href="{{ route('password.request') }}" class="small fw-semibold">{{ __('Forgot password?') }}</a></x-slot:aside>
         </x-input>
         <div class="form-check mb-4">
-            <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember">
+            <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember" @checked(old('remember', request()->boolean('app')))>
             <label class="form-check-label small" for="remember">{{ __('Keep me logged in') }}</label>
         </div>
         <button type="submit" class="btn btn-primary btn-lg w-100">{{ __('Login') }}<x-icon name="arrow-right" /></button>

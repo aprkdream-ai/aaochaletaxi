@@ -1,4 +1,6 @@
 @php
+    // GST documents are always in English (the PDF font has no Hindi letters); only the buttons follow the viewer's language.
+    $ui = app()->getLocale(); app()->setLocale('en');
     use App\Support\Money;
     $snap = $payment->billing_snapshot ?? [];
     $seller = $snap['seller'] ?? [];
@@ -30,7 +32,7 @@
     </style>
 </head>
 <body>
-<div class="actions"><button class="btn" onclick="window.print()">{{ __('Print / Save as PDF') }}</button></div>
+<div class="actions"><button class="btn" onclick="window.print()">{{ __('Print / Save as PDF', [], $ui) }}</button></div>
 <main class="sheet">
     <div class="top">
         <div>
@@ -43,7 +45,7 @@
         <div style="text-align:right">
             <h1>{{ ! empty($seller['gstin']) ? __('Tax invoice') : __('Invoice') }}</h1>
             <div><span class="muted">{{ __('Invoice no.') }}</span> <b>{{ $payment->invoice_number }}</b></div>
-            <div><span class="muted">{{ __('Date') }}</span> {{ $payment->paid_at?->format('d M Y') }}</div>
+            <div><span class="muted">{{ __('Date') }}</span> {{ $payment->paid_at?->translatedFormat('d M Y') }}</div>
             <div><span class="muted">{{ __('Status') }}</span> <b style="color:#12a150">{{ strtoupper($payment->status) }}</b></div>
         </div>
     </div>
@@ -64,7 +66,7 @@
     <table>
         <thead><tr><th>{{ __('Description') }}</th><th>SAC</th><th class="r">{{ __('Amount') }}</th></tr></thead>
         <tbody>
-            <tr><td><b>{{ __('AaoChaleTaxi :plan plan', ['plan' => $item['plan'] ?? $payment->subscription?->plan?->name]) }}</b> <span class="muted">({{ ucfirst($item['cycle'] ?? '') }})</span><div class="muted">{{ $item['period'] ?? '' }}</div></td><td>{{ $item['sac'] ?? '998314' }}</td><td class="r">{{ Money::format($payment->amount) }}</td></tr>
+            <tr><td><b>{{ __('AaoChaleTaxi :plan plan', ['plan' => $item['plan'] ?? $payment->subscription?->plan?->name]) }}</b> <span class="muted">({{ __(ucfirst($item['cycle'] ?? '')) }})</span><div class="muted">{{ $item['period'] ?? '' }}</div></td><td>{{ $item['sac'] ?? '998314' }}</td><td class="r">{{ Money::format($payment->amount) }}</td></tr>
             @if ((float) $payment->tax_amount > 0)
                 @if ($sameState)
                     <tr><td colspan="2" class="r muted">CGST @ {{ rtrim(rtrim(bcdiv((string) $payment->tax_percent, '2', 2), '0'), '.') }}%</td><td class="r">{{ Money::format($halfTax) }}</td></tr>

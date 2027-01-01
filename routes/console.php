@@ -21,3 +21,8 @@ Schedule::command('subscriptions:process')->hourly()->withoutOverlapping(30);
 
 Schedule::command('fleet:expiry-reminders')->dailyAt('08:00')->withoutOverlapping(30);
 Schedule::command('marketplace:expire-leads')->everyFiveMinutes()->withoutOverlapping(10);
+
+// Keeps the public demo looking fresh (today's trips, this month's report). Touches only the two demo operators.
+if (config('aaochale.demo_auto_refresh')) {
+    Schedule::command('demo:data refresh --force')->dailyAt('03:30')->withoutOverlapping(30);
+}

@@ -12,7 +12,7 @@
                         <td><div class="d-flex align-items-center gap-3"><span class="avatar">{{ mb_strtoupper(mb_substr($m->name, 0, 1)) }}</span><div><div class="fw-semibold">{{ $m->name }} @if ($m->is(auth()->user()))<span class="badge-soft info">{{ __('You') }}</span>@endif</div><div class="small text-muted-2">{{ $m->email }}</div></div></div></td>
                         <td class="small">{{ $m->tenantRoles()->pluck('name')->join(', ') ?: '—' }}</td>
                         <td class="small">{{ $m->branch?->name ?? __('All') }}</td>
-                        <td><span class="badge-soft {{ $m->status->value === 'active' ? 'ok' : 'danger' }}">{{ ucfirst($m->status->value) }}</span></td>
+                        <td><span class="badge-soft {{ $m->status->value === 'active' ? 'ok' : 'danger' }}">{{ __(ucfirst($m->status->value)) }}</span></td>
                         <td class="small text-muted-2">{{ $m->last_login_at?->diffForHumans() ?? __('never') }}</td>
                         <td class="text-end"><a href="{{ route('operator.staff.edit', $m) }}" class="btn btn-sm btn-light">{{ __('Edit') }}</a></td>
                     </tr>

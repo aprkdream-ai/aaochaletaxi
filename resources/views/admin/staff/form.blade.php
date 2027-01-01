@@ -16,7 +16,7 @@
                         <div class="col-md-6"><x-input name="password_confirmation" type="password" icon="lock" :label="__('Confirm password')" autocomplete="new-password" /></div>
                         <div class="col-md-6 mb-3"><label class="form-label" for="status">{{ __('Status') }}</label>
                             <select name="status" id="status" class="form-select @error('status') is-invalid @enderror">
-                                @foreach (\App\Enums\UserStatus::cases() as $s)<option value="{{ $s->value }}" @selected(old('status', $member->status?->value ?? 'active') === $s->value)>{{ ucfirst($s->value) }}</option>@endforeach
+                                @foreach (\App\Enums\UserStatus::cases() as $s)<option value="{{ $s->value }}" @selected(old('status', $member->status?->value ?? 'active') === $s->value)>{{ __(ucfirst($s->value)) }}</option>@endforeach
                             </select>@error('status')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
@@ -30,7 +30,7 @@
                         @foreach ($roles as $role)
                             <div class="form-check p-3 border rounded-3 mb-2 ps-5">
                                 <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $role->id }}" id="role{{ $role->id }}" @checked(in_array($role->id, old('roles', $assigned)))>
-                                <label class="form-check-label" for="role{{ $role->id }}"><span class="fw-semibold">{{ $role->name }}</span><span class="d-block small text-muted-2">{{ $role->permissions->pluck('label')->join(' · ') }}</span></label>
+                                <label class="form-check-label" for="role{{ $role->id }}"><span class="fw-semibold">{{ __($role->name) }}</span><span class="d-block small text-muted-2">{{ $role->permissions->pluck('label')->map(fn ($l) => __($l))->join(' · ') }}</span></label>
                             </div>
                         @endforeach
                     @endif

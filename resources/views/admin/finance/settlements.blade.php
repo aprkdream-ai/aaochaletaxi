@@ -32,7 +32,7 @@
     <div class="card panel-card"><div class="card-header">{{ __('History') }}</div><div class="table-responsive"><table class="table table-modern small">
         <thead><tr><th>{{ __('Paid on') }}</th><th>{{ __('Operator') }}</th><th class="text-end">{{ __('Gross') }}</th><th class="text-end">{{ __('Fee') }}</th><th class="text-end">{{ __('Commission') }}</th><th class="text-end">{{ __('Net') }}</th><th>{{ __('Reference') }}</th></tr></thead>
         <tbody>
-            @forelse ($history as $h)<tr><td>{{ $h->paid_on->format('d M Y') }}</td><td>{{ $h->tenant->name }}</td><td class="text-end">{{ Money::format($h->gross) }}</td><td class="text-end">{{ Money::format($h->fee) }}</td><td class="text-end">{{ Money::format($h->commission) }}</td><td class="text-end fw-bold {{ (float) $h->net < 0 ? 'text-danger' : '' }}">{{ Money::format($h->net) }}</td><td>{{ strtoupper($h->method) }} {{ $h->reference }}</td></tr>
+            @forelse ($history as $h)<tr><td>{{ $h->paid_on->translatedFormat('d M Y') }}</td><td>{{ $h->tenant->name }}</td><td class="text-end">{{ Money::format($h->gross) }}</td><td class="text-end">{{ Money::format($h->fee) }}</td><td class="text-end">{{ Money::format($h->commission) }}</td><td class="text-end fw-bold {{ (float) $h->net < 0 ? 'text-danger' : '' }}">{{ Money::format($h->net) }}</td><td>{{ strtoupper($h->method) }} {{ $h->reference }}</td></tr>
             @empty<tr><td colspan="7"><x-empty-state icon="clock-history" :title="__('No settlements yet')" /></td></tr>@endforelse
         </tbody>
     </table></div></div>

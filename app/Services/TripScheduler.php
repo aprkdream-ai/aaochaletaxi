@@ -52,10 +52,10 @@ class TripScheduler
             throw ValidationException::withMessages(['vehicle_id' => __('This vehicle has only :n seats.', ['n' => $vehicle->seats])]);
         }
         if ($c = $this->clash('vehicle_id', $vehicle->id, $start, $end, $exceptTripId)) {
-            throw ValidationException::withMessages(['vehicle_id' => __('Vehicle is already booked :from–:to (:no).', ['from' => $c->start_at->format('d M H:i'), 'to' => $c->end_at->format('d M H:i'), 'no' => $c->number()])]);
+            throw ValidationException::withMessages(['vehicle_id' => __('Vehicle is already booked :from–:to (:no).', ['from' => $c->start_at->translatedFormat('d M H:i'), 'to' => $c->end_at->translatedFormat('d M H:i'), 'no' => $c->number()])]);
         }
         if ($c = $this->clash('driver_id', $driver->id, $start, $end, $exceptTripId)) {
-            throw ValidationException::withMessages(['driver_id' => __('Driver is already on duty :from–:to (:no).', ['from' => $c->start_at->format('d M H:i'), 'to' => $c->end_at->format('d M H:i'), 'no' => $c->number()])]);
+            throw ValidationException::withMessages(['driver_id' => __('Driver is already on duty :from–:to (:no).', ['from' => $c->start_at->translatedFormat('d M H:i'), 'to' => $c->end_at->translatedFormat('d M H:i'), 'no' => $c->number()])]);
         }
 
         return [$vehicle, $driver];

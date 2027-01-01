@@ -24,13 +24,13 @@ class SubscriptionNotice extends Notification implements ShouldQueue
 
         return match ($this->kind) {
             'activated' => $mail->subject(__(':plan plan activated', ['plan' => $plan]))
-                ->line(__('Your :plan plan is active until :date.', ['plan' => $plan, 'date' => $s->ends_at->format('d M Y')]))
+                ->line(__('Your :plan plan is active until :date.', ['plan' => $plan, 'date' => $s->ends_at->translatedFormat('d M Y')]))
                 ->action(__('Open dashboard'), route('operator.subscription')),
-            'expiring' => $mail->subject(__('Your :plan plan expires on :date', ['plan' => $plan, 'date' => $s->ends_at->format('d M Y')]))
+            'expiring' => $mail->subject(__('Your :plan plan expires on :date', ['plan' => $plan, 'date' => $s->ends_at->translatedFormat('d M Y')]))
                 ->line(__('Your subscription expires in :n day(s). Renew now to avoid interruption.', ['n' => max(0, $s->daysLeft())]))
                 ->action(__('Renew subscription'), route('operator.subscription')),
             'grace' => $mail->subject(__('Subscription expired — grace period active'))
-                ->line(__('Your subscription ended on :date. You can continue working until :grace. Please renew to avoid losing access.', ['date' => $s->ends_at->format('d M Y'), 'grace' => $s->grace_ends_at?->format('d M Y')]))
+                ->line(__('Your subscription ended on :date. You can continue working until :grace. Please renew to avoid losing access.', ['date' => $s->ends_at->translatedFormat('d M Y'), 'grace' => $s->grace_ends_at?->translatedFormat('d M Y')]))
                 ->action(__('Renew subscription'), route('operator.subscription')),
             default => $mail->subject(__('Subscription expired'))
                 ->line(__('Your subscription has expired and access to the dashboard is paused. Your data is safe and will be available as soon as you renew.'))
@@ -43,9 +43,9 @@ class SubscriptionNotice extends Notification implements ShouldQueue
         $s = $this->subscription;
 
         return match ($this->kind) {
-            'activated' => __('AaoChaleTaxi: your :plan plan is active till :date.', ['plan' => $s->plan->name, 'date' => $s->ends_at->format('d M Y')]),
-            'expiring' => __('AaoChaleTaxi: your :plan plan expires on :date. Renew at :url', ['plan' => $s->plan->name, 'date' => $s->ends_at->format('d M Y'), 'url' => route('operator.subscription')]),
-            'grace' => __('AaoChaleTaxi: your subscription ended. Renew before :date to avoid interruption.', ['date' => $s->grace_ends_at?->format('d M Y')]),
+            'activated' => __('AaoChaleTaxi: your :plan plan is active till :date.', ['plan' => $s->plan->name, 'date' => $s->ends_at->translatedFormat('d M Y')]),
+            'expiring' => __('AaoChaleTaxi: your :plan plan expires on :date. Renew at :url', ['plan' => $s->plan->name, 'date' => $s->ends_at->translatedFormat('d M Y'), 'url' => route('operator.subscription')]),
+            'grace' => __('AaoChaleTaxi: your subscription ended. Renew before :date to avoid interruption.', ['date' => $s->grace_ends_at?->translatedFormat('d M Y')]),
             default => __('AaoChaleTaxi: your subscription has expired. Your data is safe — renew at :url', ['url' => route('operator.subscription')]),
         };
     }

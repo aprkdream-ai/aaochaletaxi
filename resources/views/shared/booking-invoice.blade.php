@@ -1,4 +1,6 @@
 @php
+    // GST documents are always in English (the PDF font has no Hindi letters); only the buttons follow the viewer's language.
+    $ui = app()->getLocale(); app()->setLocale('en');
     use App\Support\Money;
     $s = $invoice->seller; $b = $invoice->buyer;
     $logo = (! $pdf && ! empty($s['logo'])) ? \Illuminate\Support\Facades\Storage::disk('public')->url($s['logo']) : null;
@@ -41,9 +43,9 @@
 <body>
 @unless ($pdf)
     <div class="actions">
-        @if ($backUrl)<a class="btn light" href="{{ $backUrl }}">← {{ __('Back') }}</a>@endif
-        <a class="btn light" href="{{ route('operator.invoices.pdf', $invoice) }}">{{ __('Download PDF') }}</a>
-        <button class="btn" onclick="window.print()">{{ __('Print') }}</button>
+        @if ($backUrl)<a class="btn light" href="{{ $backUrl }}">← {{ __('Back', [], $ui) }}</a>@endif
+        <a class="btn light" href="{{ route('operator.invoices.pdf', $invoice) }}">{{ __('Download PDF', [], $ui) }}</a>
+        <button class="btn" onclick="window.print()">{{ __('Print', [], $ui) }}</button>
     </div>
 @endunless
 <div class="sheet">
@@ -60,7 +62,7 @@
         <td class="r">
             <h1>{{ $invoice->title() }}</h1>
             <div><span class="muted">{{ __('No.') }}</span> <span class="b">{{ $invoice->number }}</span></div>
-            <div><span class="muted">{{ __('Date') }}</span> {{ $invoice->invoice_date->format('d M Y') }}</div>
+            <div><span class="muted">{{ __('Date') }}</span> {{ $invoice->invoice_date->translatedFormat('d M Y') }}</div>
             <div><span class="muted">{{ __('Booking') }}</span> {{ $invoice->booking->booking_number }}</div>
             @if ($invoice->isCreditNote() && $invoice->original)<div><span class="muted">{{ __('Against invoice') }}</span> {{ $invoice->original->number }}</div>@endif
             @if ($invoice->status === 'credited')<div style="margin-top:6px"><span class="stamp" style="background:#fde4e5;color:#b4232a">{{ __('CANCELLED BY CREDIT NOTE') }}</span></div>@endif

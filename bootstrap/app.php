@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DemoReadOnly;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureSubscriptionActive;
 use App\Http\Middleware\EnsureTenantActive;
@@ -26,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(ResetTenantContext::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->append(RunWebScheduler::class);
-        $middleware->web(append: [SetLocale::class, EnsureUserIsActive::class]);
+        $middleware->web(append: [SetLocale::class, EnsureUserIsActive::class, DemoReadOnly::class]);
         $middleware->validateCsrfTokens(except: ['webhooks/*']); // signature-verified instead
 
         $middleware->alias([

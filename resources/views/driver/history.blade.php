@@ -6,7 +6,7 @@
                 <span class="stat-ico tone-success" style="width:2.4rem;height:2.4rem"><x-icon name="check2-circle" /></span>
                 <div class="min-w-0 me-auto">
                     <div class="fw-semibold text-truncate">{{ $trip->pickupLabel() ?: $trip->purpose }}@if ($trip->dropLabel()) → {{ $trip->dropLabel() }}@endif</div>
-                    <div class="small text-muted-2">{{ $trip->completed_at?->format('d M Y, h:i A') }} · {{ $trip->number() }}@if ($trip->end_km && $trip->start_km) · {{ number_format($trip->end_km - $trip->start_km) }} km @endif</div>
+                    <div class="small text-muted-2">{{ $trip->completed_at?->translatedFormat('d M Y, h:i A') }} · {{ $trip->number() }}@if ($trip->end_km && $trip->start_km) · {{ number_format($trip->end_km - $trip->start_km) }} {{ __('km') }} @endif</div>
                 </div>
                 <x-icon name="chevron-right" class="text-muted-2" />
             </div>

@@ -1,7 +1,10 @@
 <x-layouts.public :mobile-cta="false" :title="__('Shipping & delivery policy')" :description="__('How AaoChaleTaxi delivers taxi rides and operator subscriptions — no physical goods are shipped.')">
-    <x-page-hero :title="__('Shipping & delivery policy')" :lead="__('Last updated').': 18 November 2026'" :crumbs="[__('Shipping & delivery policy') => null]" />
+    <x-page-hero :title="__('Shipping & delivery policy')" :lead="__('Last updated').': '.\Illuminate\Support\Carbon::parse('2026-11-18')->translatedFormat('d F Y')" :crumbs="[__('Shipping & delivery policy') => null]" />
     <section class="section">
         <div class="container"><div class="prose">
+            @if (app()->getLocale() === 'hi')
+            @include('public.legal.hi.shipping')
+            @else
             <p>AaoChaleTaxi provides services only. <strong>We do not sell or ship any physical goods</strong>, so no courier, shipping or delivery charges apply.</p>
 
             <h2>1. Taxi rides (customers)</h2>
@@ -24,7 +27,9 @@
             <p>Services are available within India only, in the cities and routes covered by the operators on the platform.</p>
 
             <h2>4. Contact</h2>
+            @endif
             @include('public.partials.business')
+            @if (app()->getLocale() === 'hi')<p class="small text-muted-2">यह आसान हिन्दी अनुवाद है। कोई फ़र्क हो तो अंग्रेज़ी वाला मान्य होगा।</p>@endif
         </div></div>
     </section>
 </x-layouts.public>

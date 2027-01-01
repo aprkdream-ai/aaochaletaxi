@@ -18,7 +18,7 @@
         <div class="card-header">{{ __('This month’s trips') }}</div>
         <div class="list-group list-group-flush list-modern small">
             @forelse (array_reverse($month['lines']) as $line)
-                <div class="list-group-item d-flex justify-content-between"><span>{{ \Illuminate\Support\Carbon::parse($line['date'])->format('d M') }} · {{ $line['booking'] }}</span><span>{{ Money::format($line['fare'], 0) }}</span></div>
+                <div class="list-group-item d-flex justify-content-between"><span>{{ \Illuminate\Support\Carbon::parse($line['date'])->translatedFormat('d M') }} · {{ $line['booking'] }}</span><span>{{ Money::format($line['fare'], 0) }}</span></div>
             @empty
                 <x-empty-state icon="wallet2" :title="__('No completed trips this month')" />
             @endforelse
@@ -28,7 +28,7 @@
         <div class="card-header">{{ __('Recent payouts') }}</div>
         <div class="list-group list-group-flush list-modern small">
             @forelse ($payouts as $p)
-                <div class="list-group-item d-flex justify-content-between"><span>{{ $p->period_from->format('d M') }} – {{ $p->period_to->format('d M') }}</span><span class="fw-semibold text-success">{{ Money::format($p->amount, 0) }}</span></div>
+                <div class="list-group-item d-flex justify-content-between"><span>{{ $p->period_from->translatedFormat('d M') }} – {{ $p->period_to->translatedFormat('d M') }}</span><span class="fw-semibold text-success">{{ Money::format($p->amount, 0) }}</span></div>
             @empty
                 <x-empty-state icon="cash-stack" :title="__('No payouts yet')" />
             @endforelse

@@ -23,7 +23,7 @@ class OperatorBookingAlert extends Notification implements ShouldQueue
         return (new MailMessage)->subject($this->toText($notifiable))
             ->line($this->booking->customer_name.' · '.$this->booking->customer_phone)
             ->line($this->booking->pickup_address.($this->booking->drop_address ? ' → '.$this->booking->drop_address : ''))
-            ->line($this->booking->pickup_at->format('d M Y, h:i A'))
+            ->line($this->booking->pickup_at->translatedFormat('d M Y, h:i A'))
             ->action(__('Open booking'), route('operator.bookings.show', $this->booking));
     }
 
@@ -32,7 +32,7 @@ class OperatorBookingAlert extends Notification implements ShouldQueue
         $b = $this->booking;
 
         return match ($this->kind) {
-            'new_online' => __('New online booking :no for :at (:amt)', ['no' => $b->booking_number, 'at' => $b->pickup_at->format('d M h:i A'), 'amt' => $b->quoted_total ? Money::format($b->quoted_total, 0) : __('quote needed')]),
+            'new_online' => __('New online booking :no for :at (:amt)', ['no' => $b->booking_number, 'at' => $b->pickup_at->translatedFormat('d M h:i A'), 'amt' => $b->quoted_total ? Money::format($b->quoted_total, 0) : __('quote needed')]),
             'paid_online' => __('Advance received online for :no', ['no' => $b->booking_number]),
             default => __('Customer cancelled booking :no', ['no' => $b->booking_number]),
         };

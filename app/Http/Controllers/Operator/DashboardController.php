@@ -64,7 +64,7 @@ class DashboardController extends Controller
                 ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::Assigned, BookingStatus::Started, BookingStatus::Quoted])
                 ->where('pickup_at', '>=', now()->subHours(6))->orderBy('pickup_at')->limit(6)->get(),
             'chart' => collect(range(13, 0))->map(fn ($i) => now()->subDays($i))
-                ->map(fn ($d) => ['label' => $d->format('d M'), 'value' => (int) ($perDay[$d->toDateString()] ?? 0)])->values()->all(),
+                ->map(fn ($d) => ['label' => $d->translatedFormat('d M'), 'value' => (int) ($perDay[$d->toDateString()] ?? 0)])->values()->all(),
         ];
     }
 }

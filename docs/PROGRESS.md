@@ -143,3 +143,10 @@ Original release steps:
 1. Push `main`, run `deploy/release.sh` (migrations run automatically; PlatformSeeder refreshes Owner permissions).
 2. Server: `php artisan db:seed --class=ModuleAddonPriceSeeder --force`; review Admin → Plans add-on prices and Admin → Settings → Fees (marketplace).
 3. Smoke test: /admin, /app (taxi + fleet tenant), /driver, /cabs, /o/{slug}.
+
+## Growth release — 2027-01-01
+- [x] Live demo, user guide (web + PDF), video (hi/en), Android app, full Hindi, SEO pages, speed, `docs/MARKETING_PLAN.md`
+- [x] 253 tests green on SQLite + MariaDB
+- [ ] Owner, on server: `php artisan demo:data refresh --force`; optional `DEMO_AUTO_REFRESH=true` in `.env` + `php artisan config:cache`
+- [ ] Owner: back up `~/aaochaletaxi-keys`, upload videos to YouTube, Google Search Console
+- Known limit: Hindi typed by users (names, notes) does not render in dompdf PDFs; on-screen Print works.

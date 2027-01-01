@@ -13,17 +13,17 @@ enum BookingType: string
     case FullDay = 'full_day';
     case Corporate = 'corporate';
 
-    public function label(): string
+    public function label(?string $locale = null): string
     {
         return match ($this) {
-            self::Local => __('Local taxi'),
-            self::OutstationOneway => __('Outstation one-way'),
-            self::OutstationRound => __('Outstation round trip'),
-            self::Airport => __('Airport pickup / drop'),
-            self::Railway => __('Railway station pickup / drop'),
-            self::Hourly => __('Hourly rental'),
-            self::FullDay => __('Full-day rental'),
-            self::Corporate => __('Corporate booking'),
+            self::Local => __('Local taxi', [], $locale),
+            self::OutstationOneway => __('Outstation one-way', [], $locale),
+            self::OutstationRound => __('Outstation round trip', [], $locale),
+            self::Airport => __('Airport pickup / drop', [], $locale),
+            self::Railway => __('Railway station pickup / drop', [], $locale),
+            self::Hourly => __('Hourly rental', [], $locale),
+            self::FullDay => __('Full-day rental', [], $locale),
+            self::Corporate => __('Corporate booking', [], $locale),
         };
     }
 

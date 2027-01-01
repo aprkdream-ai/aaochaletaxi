@@ -22,8 +22,8 @@
                             @forelse ($subscriptions as $s)
                                 <tr>
                                     <td><a href="{{ route('admin.tenants.show', $s->tenant) }}#subscription" class="fw-semibold text-reset">{{ $s->tenant->name }}</a><div class="small text-muted-2">{{ $s->tenant->city }}</div></td>
-                                    <td>{{ $s->plan->name }}<div class="small text-muted-2 text-capitalize">{{ $s->billing_cycle }}</div></td>
-                                    <td class="text-nowrap">{{ $s->ends_at->format('d M Y') }}<div class="small {{ $s->ends_at->isPast() ? 'text-danger' : 'text-muted-2' }}">{{ $s->ends_at->diffForHumans() }}</div></td>
+                                    <td>{{ $s->plan->name }}<div class="small text-muted-2 text-capitalize">{{ __(ucfirst($s->billing_cycle)) }}</div></td>
+                                    <td class="text-nowrap">{{ $s->ends_at->translatedFormat('d M Y') }}<div class="small {{ $s->ends_at->isPast() ? 'text-danger' : 'text-muted-2' }}">{{ $s->ends_at->diffForHumans() }}</div></td>
                                     <td><x-status-badge :status="$s->status" /></td>
                                 </tr>
                             @empty
@@ -41,7 +41,7 @@
                 <div class="list-group list-group-flush list-modern">
                     @forelse ($payments as $p)
                         <a href="{{ route('admin.invoices.show', $p) }}" class="list-group-item list-group-item-action d-flex justify-content-between gap-2" target="_blank">
-                            <div class="min-w-0"><div class="fw-semibold text-truncate">{{ $p->tenant->name }}</div><div class="small text-muted-2">{{ $p->invoice_number }} · {{ $p->paid_at?->format('d M') }}</div></div>
+                            <div class="min-w-0"><div class="fw-semibold text-truncate">{{ $p->tenant->name }}</div><div class="small text-muted-2">{{ $p->invoice_number }} · {{ $p->paid_at?->translatedFormat('d M') }}</div></div>
                             <div class="fw-bold text-nowrap">{{ \App\Support\Money::format($p->total, 0) }}</div>
                         </a>
                     @empty

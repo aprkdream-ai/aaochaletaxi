@@ -47,7 +47,7 @@ class FinanceController extends Controller
 
         return view('admin.finance.reports', [
             'months' => $months->map(fn ($m) => (object) [
-                'label' => $m->format('M Y'), 'key' => $m->format('Y-m'), 'subscriptions' => (float) ($subs[$m->format('Y-m')] ?? 0),
+                'label' => $m->translatedFormat('M Y'), 'key' => $m->format('Y-m'), 'subscriptions' => (float) ($subs[$m->format('Y-m')] ?? 0),
                 'bookings' => ($bookings[$m->format('Y-m')] ?? collect())->count(), 'online_bookings' => ($bookings[$m->format('Y-m')] ?? collect())->where('source', 'website')->count(),
                 'online' => (float) ($online[$m->format('Y-m')] ?? 0),
             ]),

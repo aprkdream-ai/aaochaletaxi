@@ -83,12 +83,12 @@ class InvoiceService
                 InvoiceItem::create(['invoice_id' => $invoice->id, 'description' => $line['label'].($line['detail'] ? ' ('.$line['detail'].')' : ''), 'sac' => self::SAC, 'taxable' => true, 'amount' => $line['amount']]);
             }
             if ((float) $snap['discount'] > 0) {
-                InvoiceItem::create(['invoice_id' => $invoice->id, 'description' => __('Discount'), 'sac' => self::SAC, 'taxable' => true, 'amount' => '-'.$snap['discount']]);
+                InvoiceItem::create(['invoice_id' => $invoice->id, 'description' => __('Discount', [], 'en'), 'sac' => self::SAC, 'taxable' => true, 'amount' => '-'.$snap['discount']]);
             }
             foreach ($snap['passthrough'] as $line) {
-                InvoiceItem::create(['invoice_id' => $invoice->id, 'description' => $line['label'].' — '.__('reimbursement at actuals'), 'sac' => null, 'taxable' => false, 'amount' => $line['amount']]);
+                InvoiceItem::create(['invoice_id' => $invoice->id, 'description' => $line['label'].' — '.'reimbursement at actuals', 'sac' => null, 'taxable' => false, 'amount' => $line['amount']]);
             }
-            $invoice->forceFill(['notes' => mb_substr(__(':type · :route · :date', ['type' => $booking->type->label(), 'route' => $route, 'date' => $booking->pickup_at->format('d M Y')]), 0, 500)]);
+            $invoice->forceFill(['notes' => mb_substr($booking->type->label('en').' · '.$route.' · '.$booking->pickup_at->format('d M Y'), 0, 500)]);
             Invoice::withoutEvents(fn () => $invoice->save());
 
             $this->audit->log('invoice.issued', $invoice, [], ['number' => $number, 'total' => $invoice->total]);
@@ -111,7 +111,7 @@ class InvoiceService
 
             $cn = new Invoice($locked->only(['booking_id', 'seller', 'buyer', 'place_of_supply', 'inter_state', 'taxable', 'gst_percent', 'cgst', 'sgst', 'igst', 'reimbursements', 'round_off', 'total']) + [
                 'type' => 'credit_note', 'number' => $number, 'status' => 'issued', 'credit_note_for' => $locked->id,
-                'invoice_date' => now()->toDateString(), 'notes' => mb_substr(__('Against :no — :r', ['no' => $locked->number, 'r' => $reason]), 0, 500),
+                'invoice_date' => now()->toDateString(), 'notes' => mb_substr('Against '.$locked->number.' — '.$reason, 0, 500),
             ]);
             $cn->created_by = $user->id;
             $cn->save();

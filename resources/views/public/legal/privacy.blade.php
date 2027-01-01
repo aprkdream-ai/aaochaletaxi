@@ -1,7 +1,10 @@
 <x-layouts.public :mobile-cta="false" :title="__('Privacy policy')" :description="__('How AaoChaleTaxi collects, uses and protects personal data under the DPDP Act, 2023.')">
-    <x-page-hero :title="__('Privacy policy')" :lead="__('Last updated').': 17 November 2026'" :crumbs="[__('Privacy policy') => null]" />
+    <x-page-hero :title="__('Privacy policy')" :lead="__('Last updated').': '.\Illuminate\Support\Carbon::parse('2026-11-17')->translatedFormat('d F Y')" :crumbs="[__('Privacy policy') => null]" />
     <section class="section">
         <div class="container"><div class="prose">
+            @if (app()->getLocale() === 'hi')
+            @include('public.legal.hi.privacy')
+            @else
             
             <p>{{ config('aaochale.legal_name') }} ("AaoChaleTaxi", "we") operates aaochaletaxi.com. This policy explains how we collect, use and protect personal data in line with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.</p>
             <h2>1. Data we collect</h2>
@@ -28,7 +31,9 @@
             @php $grievanceName = \App\Models\PlatformSetting::getValue('platform_legal_name'); @endphp
             <p>@if ($grievanceName){{ $grievanceName }} · @endif Email: <a href="mailto:{{ config('aaochale.grievance_email') }}">{{ config('aaochale.grievance_email') }}</a>. We acknowledge grievances within 72 hours.</p>
             <h2>9. Business details</h2>
+            @endif
             @include('public.partials.business')
+            @if (app()->getLocale() === 'hi')<p class="small text-muted-2">यह आसान हिन्दी अनुवाद है। कोई फ़र्क हो तो अंग्रेज़ी वाला मान्य होगा।</p>@endif
         </div></div>
     </section>
 </x-layouts.public>

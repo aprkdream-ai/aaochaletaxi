@@ -54,7 +54,7 @@
                             <div class="row g-2">
                                 <div class="col-md-6"><div class="mb-3"><label class="form-label" for="m_type">{{ __('Trip type') }}</label>
                                     <select name="type" id="m_type" class="form-select" x-model="type">@foreach ($types as $v => $l)<option value="{{ $v }}" @selected(old('type', 'outstation_oneway') === $v)>{{ $l }}</option>@endforeach</select></div></div>
-                                <div class="col-md-6"><x-select name="vehicle_category_id" :label="__('Vehicle')" :options="$categories->mapWithKeys(fn ($c) => [$c->id => $c->name.' · '.$c->seats.' '.__('seats')])->all()" :value="old('vehicle_category_id', $categories->firstWhere('slug', 'sedan')?->id ?? $categories->first()?->id)" required /></div>
+                                <div class="col-md-6"><x-select name="vehicle_category_id" :label="__('Vehicle')" :options="$categories->mapWithKeys(fn ($c) => [$c->id => __($c->name).' · '.$c->seats.' '.__('seats')])->all()" :value="old('vehicle_category_id', $categories->firstWhere('slug', 'sedan')?->id ?? $categories->first()?->id)" required /></div>
                                 <div class="col-12"><x-place-input name="pickup_address" :label="__('Pickup address')" :value="old('pickup_address')" required maxlength="255" :placeholder="__('Area, landmark, city')" /></div>
                                 <div class="col-12" x-show="type !== 'hourly' && type !== 'full_day'"><x-place-input name="drop_address" icon="flag-fill" :label="__('Drop address')" :value="old('drop_address')" maxlength="255" :placeholder="__('Destination')" /></div>
                                 <div class="col-md-6"><x-input name="pickup_at" type="datetime-local" :label="__('Pickup date & time')" :value="old('pickup_at', now()->addDay()->setTime(8, 0)->format('Y-m-d\TH:i'))" :min="now()->addHour()->format('Y-m-d\TH:i')" required /></div>
@@ -93,7 +93,7 @@
                     <div class="card panel-card mb-3"><div class="card-header">{{ __('Our fleet') }}</div>
                         <div class="list-group list-group-flush list-modern">
                             @foreach ($categories as $c)
-                                <div class="list-group-item d-flex align-items-center gap-3"><span class="icon-tile tile-sm"><x-icon :name="$c->icon" /></span><div class="me-auto"><div class="fw-semibold">{{ $c->name }}</div><div class="small text-muted-2">{{ $c->seats }} {{ __('seats') }}</div></div>@if ($fleet[$c->id] ?? 0)<span class="badge-soft ok">{{ trans_choice('{1} 1 car|[2,*] :n cars', $fleet[$c->id], ['n' => $fleet[$c->id]]) }}</span>@endif</div>
+                                <div class="list-group-item d-flex align-items-center gap-3"><span class="icon-tile tile-sm"><x-icon :name="$c->icon" /></span><div class="me-auto"><div class="fw-semibold">{{ __($c->name) }}</div><div class="small text-muted-2">{{ $c->seats }} {{ __('seats') }}</div></div>@if ($fleet[$c->id] ?? 0)<span class="badge-soft ok">{{ trans_choice('{1} 1 car|[2,*] :n cars', $fleet[$c->id], ['n' => $fleet[$c->id]]) }}</span>@endif</div>
                             @endforeach
                         </div>
                     </div>
@@ -101,7 +101,7 @@
                         <div class="card panel-card mb-3"><div class="card-header">{{ __('What riders say') }}</div>
                             <div class="list-group list-group-flush list-modern small">
                                 @foreach ($reviews as $r)
-                                    <div class="list-group-item"><div class="text-brand">@for ($i = 1; $i <= 5; $i++)<x-icon :name="$i <= $r->rating ? 'star-fill' : 'star'" />@endfor</div>@if ($r->comment)<div class="mt-1">{{ $r->comment }}</div>@endif<div class="text-muted-2 mt-1">{{ $r->created_at->format('M Y') }}</div></div>
+                                    <div class="list-group-item"><div class="text-brand">@for ($i = 1; $i <= 5; $i++)<x-icon :name="$i <= $r->rating ? 'star-fill' : 'star'" />@endfor</div>@if ($r->comment)<div class="mt-1">{{ $r->comment }}</div>@endif<div class="text-muted-2 mt-1">{{ $r->created_at->translatedFormat('M Y') }}</div></div>
                                 @endforeach
                             </div>
                         </div>

@@ -44,13 +44,13 @@ class FleetExpiryService
             foreach (Vehicle::query()->where('status', '!=', 'inactive')->get() as $v) {
                 foreach (FleetOptions::allVehicleExpiryFields() as $field => $label) {
                     if (($days = $want($v->{$field})) !== null) {
-                        $items[] = ['kind' => 'vehicle', 'name' => $v->displayRegistration(), 'what' => $label, 'date' => $v->{$field}->format('d M Y'), 'days' => $days, 'url' => route('operator.vehicles.show', $v)];
+                        $items[] = ['kind' => 'vehicle', 'name' => $v->displayRegistration(), 'what' => $label, 'date' => $v->{$field}->translatedFormat('d M Y'), 'days' => $days, 'url' => route('operator.vehicles.show', $v)];
                     }
                 }
             }
             foreach (Driver::query()->where('status', '!=', 'inactive')->get() as $d) {
                 if (($days = $want($d->licence_expiry)) !== null) {
-                    $items[] = ['kind' => 'driver', 'name' => $d->name, 'what' => __('Driving licence'), 'date' => $d->licence_expiry->format('d M Y'), 'days' => $days, 'url' => route('operator.drivers.show', $d)];
+                    $items[] = ['kind' => 'driver', 'name' => $d->name, 'what' => __('Driving licence'), 'date' => $d->licence_expiry->translatedFormat('d M Y'), 'days' => $days, 'url' => route('operator.drivers.show', $d)];
                 }
             }
             // Next unpaid EMI of each active loan: 7 days ahead, or overdue.
@@ -64,14 +64,14 @@ class FleetExpiryService
                 $days = (int) now()->startOfDay()->diffInDays($due->copy()->startOfDay(), false);
                 if ($days <= 7 && ($stages === null || in_array($days, $stages, true))) {
                     $items[] = ['kind' => 'emi', 'name' => $loan->vehicle?->displayRegistration() ?? '—', 'what' => __('EMI :n · :amt · :lender', ['n' => $next, 'amt' => Money::format($loan->emi_amount, 0), 'lender' => $loan->lender]),
-                        'date' => $due->format('d M Y'), 'days' => $days, 'url' => route('operator.vehicles.show', [$loan->vehicle_id, 'tab' => 'loan'])];
+                        'date' => $due->translatedFormat('d M Y'), 'days' => $days, 'url' => route('operator.vehicles.show', [$loan->vehicle_id, 'tab' => 'loan'])];
                 }
             }
             foreach (FleetPart::query()->where('status', '!=', 'scrapped')->whereNotNull('warranty_until')->where('warranty_until', '<=', now()->addDays(30)->toDateString())
                 ->where('warranty_until', '>=', now()->subDay()->toDateString())->get() as $part) {
                 if (($days = $want($part->warranty_until)) !== null) {
                     $items[] = ['kind' => 'part', 'name' => $part->label(), 'what' => __(':type warranty', ['type' => FleetOptions::partTypes()[$part->type] ?? $part->type]),
-                        'date' => $part->warranty_until->format('d M Y'), 'days' => $days, 'url' => route('operator.parts.index', ['q' => $part->serial_number ?: $part->brand])];
+                        'date' => $part->warranty_until->translatedFormat('d M Y'), 'days' => $days, 'url' => route('operator.parts.index', ['q' => $part->serial_number ?: $part->brand])];
                 }
             }
             usort($items, fn ($a, $b) => $a['days'] <=> $b['days']);
@@ -111,7 +111,7 @@ class FleetExpiryService
                 }
 
                 $when = collect([
-                    $m->next_service_date?->format('d M Y'),
+                    $m->next_service_date?->translatedFormat('d M Y'),
                     $m->next_service_km ? number_format($m->next_service_km).' km' : null,
                 ])->filter()->join(' / ');
                 $items[] = ['kind' => 'service', 'name' => $v->displayRegistration(), 'what' => __(':type due', ['type' => $types[$m->type] ?? $m->type]),

@@ -31,7 +31,7 @@
                             <span class="fw-bold">{{ $m->name }}</span>
                             @if ($m->subject)<span class="text-muted-2 small">· {{ $m->subject }}</span>@endif
                         </div>
-                        <span class="small text-muted-2" title="{{ $m->created_at->format('d M Y, h:i A') }}">{{ $m->created_at->diffForHumans() }}</span>
+                        <span class="small text-muted-2" title="{{ $m->created_at->translatedFormat('d M Y, h:i A') }}">{{ $m->created_at->diffForHumans() }}</span>
                     </div>
                     <div class="small mb-2" style="white-space: pre-line">{{ $m->message }}</div>
                     <div class="d-flex flex-wrap align-items-center gap-2">

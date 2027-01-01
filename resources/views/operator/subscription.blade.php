@@ -8,10 +8,10 @@
                 <div class="row g-3 align-items-center">
                     <div class="col-md-6">
                         <div class="small-caps text-white-50 mb-1">{{ __('Current plan') }}</div>
-                        <div class="h3 text-white mb-1">{{ $current->plan->name }} <span class="fs-6 fw-normal text-white-50 text-capitalize">· {{ $current->billing_cycle === 'trial' ? __('Free trial') : $current->billing_cycle }}</span></div>
+                        <div class="h3 text-white mb-1">{{ $current->plan->name }} <span class="fs-6 fw-normal text-white-50 text-capitalize">· {{ $current->billing_cycle === 'trial' ? __('Free trial') : __(ucfirst($current->billing_cycle)) }}</span></div>
                         <x-status-badge :status="$current->status" />
                     </div>
-                    <div class="col-6 col-md-3"><div class="small text-white-50">{{ $current->status->value === 'grace' ? __('Grace until') : __('Valid till') }}</div><div class="fs-5 fw-bold text-white">{{ ($current->status->value === 'grace' ? $current->grace_ends_at : $current->ends_at)?->format('d M Y') }}</div></div>
+                    <div class="col-6 col-md-3"><div class="small text-white-50">{{ $current->status->value === 'grace' ? __('Grace until') : __('Valid till') }}</div><div class="fs-5 fw-bold text-white">{{ ($current->status->value === 'grace' ? $current->grace_ends_at : $current->ends_at)?->translatedFormat('d M Y') }}</div></div>
                     <div class="col-6 col-md-3"><div class="small text-white-50">{{ __('Days left') }}</div><div class="fs-5 fw-bold text-brand">{{ $current->status->value === 'grace' ? max(0, (int) now()->startOfDay()->diffInDays($current->grace_ends_at?->startOfDay(), false)) : $current->daysLeft() }}</div></div>
                 </div>
             </div>
@@ -79,7 +79,7 @@
                         <thead><tr><th>{{ __('Invoice') }}</th><th>{{ __('Date') }}</th><th class="text-end">{{ __('Amount') }}</th><th></th></tr></thead>
                         <tbody>
                             @forelse ($payments as $p)
-                                <tr><td class="fw-semibold text-nowrap">{{ $p->invoice_number }}</td><td class="text-nowrap">{{ $p->paid_at?->format('d M Y') }}</td><td class="text-end fw-bold text-nowrap">{{ Money::format($p->total) }}</td>
+                                <tr><td class="fw-semibold text-nowrap">{{ $p->invoice_number }}</td><td class="text-nowrap">{{ $p->paid_at?->translatedFormat('d M Y') }}</td><td class="text-end fw-bold text-nowrap">{{ Money::format($p->total) }}</td>
                                     <td class="text-end"><a href="{{ route('operator.subscription.invoices.show', $p) }}" target="_blank" class="btn btn-sm btn-light" aria-label="{{ __('Invoice') }}"><x-icon name="download" /><span class="d-none d-sm-inline">{{ __('Invoice') }}</span></a></td></tr>
                             @empty
                                 <tr><td colspan="4"><x-empty-state icon="receipt" :title="__('No invoices yet')" /></td></tr>
@@ -103,7 +103,7 @@
                 <div class="list-group list-group-flush list-modern small">
                     @foreach ($history as $s)
                         <div @class(['list-group-item d-flex justify-content-between align-items-center gap-2', 'opacity-50' => $s->superseded_by])>
-                            <div><div class="fw-semibold">{{ $s->plan->name }} <span class="text-muted-2 fw-normal text-capitalize">· {{ $s->billing_cycle }}</span></div><div class="text-muted-2">{{ $s->starts_at->format('d M Y') }} – {{ $s->ends_at->format('d M Y') }}</div></div>
+                            <div><div class="fw-semibold">{{ $s->plan->name }} <span class="text-muted-2 fw-normal text-capitalize">· {{ __(ucfirst($s->billing_cycle)) }}</span></div><div class="text-muted-2">{{ $s->starts_at->translatedFormat('d M Y') }} – {{ $s->ends_at->translatedFormat('d M Y') }}</div></div>
                             <x-status-badge :status="$s->status" />
                         </div>
                     @endforeach

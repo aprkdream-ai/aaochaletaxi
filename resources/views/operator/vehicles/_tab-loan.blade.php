@@ -3,7 +3,7 @@
     @php $schedule = $loanSchedules[$loan->id]; $paid = collect($schedule)->whereNotNull('expense')->count(); $next = collect($schedule)->firstWhere('expense', null); @endphp
     <div class="card panel-card mb-3">
         <div class="card-header"><span>{{ $loan->lender }} @if ($loan->account_number)<span class="small text-muted-2">· {{ $loan->account_number }}</span>@endif</span>
-            <span class="badge-soft {{ $loan->status === 'active' ? 'info' : 'muted' }}">{{ $loan->status === 'active' ? __('Active') : __('Closed :d', ['d' => $loan->closed_on?->format('d M Y')]) }}</span></div>
+            <span class="badge-soft {{ $loan->status === 'active' ? 'info' : 'muted' }}">{{ $loan->status === 'active' ? __('Active') : __('Closed :d', ['d' => $loan->closed_on?->translatedFormat('d M Y')]) }}</span></div>
         <div class="card-body border-bottom"><div class="row g-3 small">
             <div class="col-6 col-md-3"><div class="text-muted-2">{{ __('Principal') }}</div><div class="fw-bold">{{ Money::format($loan->principal, 0) }}</div></div>
             <div class="col-6 col-md-3"><div class="text-muted-2">{{ __('EMI') }}</div><div class="fw-bold">{{ Money::format($loan->emi_amount) }} <span class="fw-normal text-muted-2">× {{ $loan->tenure_months }}</span></div></div>
@@ -13,7 +13,7 @@
         @if ($loan->status === 'active' && $next && $canExpense)
             <form method="POST" action="{{ route('operator.loans.pay', $loan) }}" class="card-body border-bottom row g-2 align-items-end" data-loading>@csrf
                 <input type="hidden" name="installment" value="{{ $next['no'] }}">
-                <div class="col-md-3 small"><div class="text-muted-2">{{ __('Next EMI') }}</div><div class="fw-bold {{ $next['due']->isPast() && ! $next['due']->isToday() ? 'text-danger' : '' }}">#{{ $next['no'] }} · {{ $next['due']->format('d M Y') }}</div></div>
+                <div class="col-md-3 small"><div class="text-muted-2">{{ __('Next EMI') }}</div><div class="fw-bold {{ $next['due']->isPast() && ! $next['due']->isToday() ? 'text-danger' : '' }}">#{{ $next['no'] }} · {{ $next['due']->translatedFormat('d M Y') }}</div></div>
                 <div class="col-6 col-md-2"><label class="form-label small" for="la{{ $loan->id }}">{{ __('Amount ₹') }}</label><input type="number" step="0.01" min="1" name="amount" id="la{{ $loan->id }}" value="{{ $loan->emi_amount }}" class="form-control form-control-sm" required></div>
                 <div class="col-6 col-md-2"><label class="form-label small" for="ld{{ $loan->id }}">{{ __('Paid on') }}</label><input type="date" name="paid_on" id="ld{{ $loan->id }}" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" class="form-control form-control-sm" required></div>
                 <div class="col-6 col-md-2"><label class="form-label small" for="lm{{ $loan->id }}">{{ __('Method') }}</label><select name="payment_method" id="lm{{ $loan->id }}" class="form-select form-select-sm"><option value="bank_transfer">{{ __('Bank / NACH') }}</option><option value="upi">UPI</option><option value="cash">{{ __('Cash') }}</option><option value="other">{{ __('Other') }}</option></select></div>
@@ -23,7 +23,7 @@
         <details class="card-body small"><summary class="text-muted-2">{{ __('EMI schedule') }}</summary>
             <div class="table-responsive mt-2"><table class="table table-sm small mb-0">
                 <thead><tr><th>#</th><th>{{ __('Due') }}</th><th>{{ __('Status') }}</th></tr></thead>
-                <tbody>@foreach ($schedule as $row)<tr><td>{{ $row['no'] }}</td><td>{{ $row['due']->format('d M Y') }}</td><td>@if ($row['expense'])<span class="text-success">{{ __('Paid :d · :a', ['d' => $row['expense']->expense_date->format('d M Y'), 'a' => Money::format($row['expense']->amount)]) }}</span>@elseif ($row['due']->lt(today()))<span class="text-danger">{{ __('Overdue') }}</span>@else — @endif</td></tr>@endforeach</tbody>
+                <tbody>@foreach ($schedule as $row)<tr><td>{{ $row['no'] }}</td><td>{{ $row['due']->translatedFormat('d M Y') }}</td><td>@if ($row['expense'])<span class="text-success">{{ __('Paid :d · :a', ['d' => $row['expense']->expense_date->translatedFormat('d M Y'), 'a' => Money::format($row['expense']->amount)]) }}</span>@elseif ($row['due']->lt(today()))<span class="text-danger">{{ __('Overdue') }}</span>@else — @endif</td></tr>@endforeach</tbody>
             </table></div>
             @if ($loan->status === 'active' && $canManage)
                 <form method="POST" action="{{ route('operator.loans.close', $loan) }}" class="d-flex gap-2 mt-2" data-confirm="{{ __('Close this loan (prepaid / foreclosed)?') }}">@csrf

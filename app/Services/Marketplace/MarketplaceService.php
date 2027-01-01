@@ -15,9 +15,11 @@ use App\Notifications\MarketplaceLeadOffered;
 use App\Services\AuditLogger;
 use App\Services\Booking\BookingService;
 use App\Services\Booking\FareRuleService;
+use App\Services\DemoDataService;
 use App\Services\Maps\GoogleMapsService;
 use App\Support\PlatformSettings;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +40,13 @@ class MarketplaceService
         private AuditLogger $audit,
     ) {}
 
+    /** Operators that may appear in public search. The sample operator of the live demo never does on production. */
+    private function listed(): Builder
+    {
+        return Tenant::query()->where('status', TenantStatus::Active)->where('marketplace_enabled', true)
+            ->when(app()->isProduction(), fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('email')->orWhereNotIn('email', [DemoDataService::ACTIVE_EMAIL, DemoDataService::PENDING_EMAIL])));
+    }
+
     /** Operators listed in a city, ranked (verified → rating → completed trips). @return Collection<int, Tenant> */
     public function operatorsIn(string $city): Collection
     {
@@ -45,7 +54,7 @@ class MarketplaceService
         if ($key === '') {
             return collect();
         }
-        $tenants = Tenant::query()->where('status', TenantStatus::Active)->where('marketplace_enabled', true)
+        $tenants = $this->listed()
             ->whereIn('business_type', ['taxi', 'both'])
             ->whereIn('id', TenantServiceCity::query()->where('city_key', $key)->select('tenant_id'))
             ->get()->filter->isMarketplaceListable()->values();
@@ -200,7 +209,7 @@ class MarketplaceService
     /** Distinct cities with at least one listed operator (for SEO pages / sitemap). @return list<string> */
     public function listedCities(): array
     {
-        $tenantIds = Tenant::query()->where('status', TenantStatus::Active)->where('marketplace_enabled', true)->whereIn('business_type', ['taxi', 'both'])->pluck('id');
+        $tenantIds = $this->listed()->whereIn('business_type', ['taxi', 'both'])->pluck('id');
 
         return TenantServiceCity::query()->whereIn('tenant_id', $tenantIds)->orderBy('city')->get(['city', 'city_key'])
             ->unique('city_key')->pluck('city')->values()->all();

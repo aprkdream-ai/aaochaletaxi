@@ -30,7 +30,7 @@
             <span class="avatar">{{ $panel === 'admin' ? 'SA' : mb_strtoupper(mb_substr($tenant?->name ?? 'A', 0, 2)) }}</span>
             <div class="min-w-0">
                 <div class="text-white fw-semibold text-truncate">{{ $panel === 'admin' ? __('Platform admin') : ($tenant?->name ?? '') }}</div>
-                <div class="text-truncate opacity-75">{{ $panel === 'operator' ? ($user->tenantRoles()->pluck('name')->first() ?? $user->type->label()) : $user->type->label() }}</div>
+                <div class="text-truncate opacity-75">{{ $panel === 'operator' ? __($user->tenantRoles()->pluck('name')->first() ?? $user->type->label()) : __($user->type->label()) }}</div>
             </div>
         </div>
     </div>
@@ -52,10 +52,18 @@
 <div class="sidebar-backdrop d-lg-none" x-show="sidebar" x-transition.opacity x-cloak @click="sidebar = false"></div>
 
 <div class="panel-main">
+    <x-demo-bar />
     <header class="panel-topbar px-3 px-lg-4 py-2 d-flex align-items-center gap-2">
         <button class="btn btn-light btn-icon d-lg-none" @click="sidebar = !sidebar" aria-label="{{ __('Toggle menu') }}"><x-icon name="list" class="icon-lg" /></button>
         <div class="fw-bold text-truncate">{{ $title }}</div>
         <div class="ms-auto d-flex align-items-center gap-2">
+            <div class="dropdown">
+                <button class="btn btn-light btn-icon" data-bs-toggle="dropdown" aria-expanded="false" title="{{ __('Language') }}" aria-label="{{ __('Language') }}"><x-icon name="translate" /></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    @foreach (\App\Http\Middleware\SetLocale::SUPPORTED as $code => $name)<li><a class="dropdown-item @if (app()->getLocale() === $code) active @endif" href="{{ route('locale', $code) }}" data-turbo="false">{{ $name }}</a></li>@endforeach
+                </ul>
+            </div>
+            <a href="{{ route('help') }}" target="_blank" class="btn btn-light btn-icon" title="{{ __('User guide') }}" aria-label="{{ __('User guide') }}"><x-icon name="question-circle" /></a>
             <a href="{{ route('home') }}" class="btn btn-light btn-icon d-none d-sm-inline-flex" title="{{ __('Website') }}" aria-label="{{ __('Website') }}"><x-icon name="globe2" /></a>
             <button class="btn btn-light btn-icon" @click="$store.theme.toggle()" aria-label="{{ __('Toggle theme') }}">
                 <span x-show="$store.theme.value !== 'dark'"><x-icon name="moon-stars" /></span>

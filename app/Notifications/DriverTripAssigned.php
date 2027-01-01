@@ -39,7 +39,7 @@ class DriverTripAssigned extends Notification
     {
         return [
             'title' => __('New trip :no', ['no' => $this->number]),
-            'body' => __(':at · :from', ['at' => Carbon::parse($this->at)->timezone(config('app.timezone'))->format('d M h:i A'), 'from' => $this->from]),
+            'body' => __(':at · :from', ['at' => Carbon::parse($this->at)->timezone(config('app.timezone'))->translatedFormat('d M h:i A'), 'from' => $this->from]),
             'data' => ['link' => route('driver.trips.show', $this->tripId), 'booking' => $this->number],
         ];
     }

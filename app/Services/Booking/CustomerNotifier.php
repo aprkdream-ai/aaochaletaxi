@@ -36,10 +36,10 @@ class CustomerNotifier
         $link = $booking->public_token ? route('booking.track', $booking->public_token) : null;
         $text = match ($event) {
             'quoted' => __(':op: booking :no received. Fare :amt. Track: :link', ['op' => $tenant->name, 'no' => $booking->booking_number, 'amt' => Money::format($booking->quoted_total, 0), 'link' => $link]),
-            'confirmed' => __(':op: booking :no is confirmed for :at. Track: :link', ['op' => $tenant->name, 'no' => $booking->booking_number, 'at' => $booking->pickup_at->format('d M h:i A'), 'link' => $link]),
+            'confirmed' => __(':op: booking :no is confirmed for :at. Track: :link', ['op' => $tenant->name, 'no' => $booking->booking_number, 'at' => $booking->pickup_at->translatedFormat('d M h:i A'), 'link' => $link]),
             'assigned' => __(':op :no: :driver (:phone) will pick you up on :at in :reg. Share OTP :otp only when the trip starts.', [
                 'op' => $tenant->name, 'no' => $booking->booking_number, 'driver' => $extra['driver'], 'phone' => $extra['driver_phone'],
-                'at' => $booking->pickup_at->format('d M h:i A'), 'reg' => $extra['vehicle'], 'otp' => $extra['otp'],
+                'at' => $booking->pickup_at->translatedFormat('d M h:i A'), 'reg' => $extra['vehicle'], 'otp' => $extra['otp'],
             ]),
             'completed' => __('Thank you for riding with :op. Final fare :amt. Rate your trip: :link', ['op' => $tenant->name, 'amt' => Money::format($booking->final_total, 0), 'link' => $link]),
             'cancelled' => __(':op: booking :no has been cancelled.', ['op' => $tenant->name, 'no' => $booking->booking_number]),
@@ -77,7 +77,7 @@ class CustomerNotifier
         };
         $details = array_filter([
             __('Booking') => $booking->booking_number,
-            __('Pickup') => $booking->pickup_at->format('D, d M Y · h:i A'),
+            __('Pickup') => $booking->pickup_at->translatedFormat('D, d M Y · h:i A'),
             __('From') => $booking->pickup_address,
             __('To') => $booking->drop_address,
         ]);

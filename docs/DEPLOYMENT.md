@@ -139,3 +139,7 @@ Local commits cb44635 … (8A–8E + Phase 10). Deploy only when the owner appro
 - [ ] Marketplace fees reviewed; at least one operator opted in with service cities before announcing `/cabs`
 - [ ] Smoke test passed; `storage/logs` clean of new errors after 24 h
 
+## 9. Public files outside the release
+`remote-deploy.sh` copies (never deletes) `media/`, `downloads/`, `favicon.ico` and `.well-known/assetlinks.json` into `public_html`.
+Android app build and signing: `mobile/android/README.md`. Fresh demo: `php artisan demo:data refresh --force` (owner runs it),
+or nightly at 03:30 with `DEMO_AUTO_REFRESH=true`.

@@ -82,6 +82,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(20)->by($request->ip()),
         ]);
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
+        RateLimiter::for('demo', fn (Request $request) => Limit::perMinute(10)->by('demo|'.$request->ip()));
         RateLimiter::for('forms', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
 
         // Named limiters: plain `throttle:x,y` shares ONE counter per IP/user across all routes, so each

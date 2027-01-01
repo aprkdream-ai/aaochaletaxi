@@ -14,7 +14,7 @@ $app->usePublicPath($public);
 $kernel = $app->make(Kernel::class);
 
 $failed = false;
-foreach (['/up', '/', '/login', '/become-a-partner', '/sitemap.xml'] as $path) {
+foreach (['/up', '/', '/login', '/become-a-partner', '/demo', '/help', '/help/bookings', '/download-app', '/taxi-booking-software', '/?lang=hi', '/sitemap.xml'] as $path) {
     $request = Request::create(rtrim($url, '/').$path, 'GET', server: ['HTTPS' => 'on']);
     $response = $kernel->handle($request);
     $status = $response->getStatusCode();

@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\SubscriptionPlan;
+use App\Support\Content;
 use App\Support\Money;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PageController extends Controller
 {
     public function home(): View
     {
-        return view('public.home', ['startingPrice' => $this->startingPrice()]);
+        return view('public.home', ['startingPrice' => $this->startingPrice(), 'minPrice' => SubscriptionPlan::query()->active()->min('price_monthly')]);
     }
 
     private function startingPrice(): ?string
@@ -39,6 +42,31 @@ class PageController extends Controller
     public function contact(): View
     {
         return view('public.contact');
+    }
+
+    public function app(): View
+    {
+        return view('public.app', ['apk' => self::apk()]);
+    }
+
+    /** Start URL of the Android app: straight to the right panel, or to login. */
+    public function open(Request $request): RedirectResponse
+    {
+        // app=1 pre-ticks "Keep me logged in": people expect an app to remember them.
+        return $request->user() ? redirect()->route($request->user()->homeRoute()) : redirect()->route('login', ['app' => 1]);
+    }
+
+    public function solution(string $page): View
+    {
+        return view('public.solution', ['page' => $page, 'c' => Content::get("solutions.$page"), 'startingPrice' => $this->startingPrice()]);
+    }
+
+    /** @return array{url:string, size:string}|null null until the APK is published */
+    public static function apk(): ?array
+    {
+        $file = public_path('downloads/aaochaletaxi.apk');
+
+        return is_file($file) ? ['url' => asset('downloads/aaochaletaxi.apk'), 'size' => number_format(filesize($file) / 1048576, 1).' MB'] : null;
     }
 
     public function legal(string $page): View

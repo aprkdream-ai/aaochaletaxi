@@ -4,7 +4,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#0b1220">
 <meta name="format-detection" content="telephone=no">
-<script>window.__ui = @js(['cancel' => __('Cancel'), 'confirm' => __('Yes, continue'), 'confirmTitle' => __('Please confirm'), 'confirmDangerTitle' => __('Are you sure?'), 'suggestNone' => __('No suggestions — you can type the full address.'), 'suggestRecent' => __('Recent')]);</script>
+<script>window.__ui = @js(['cancel' => __('Cancel'), 'confirm' => __('Yes, continue'), 'confirmTitle' => __('Please confirm'), 'confirmDangerTitle' => __('Are you sure?'), 'suggestNone' => __('No suggestions — you can type the full address.'), 'suggestRecent' => __('Recent'), 't' => app()->getLocale() === 'en' ? null : collect(['Could not calculate fare.', 'Enter pickup and drop first.', 'Could not load payment window.', 'Payment could not be started.', 'Payment failed.', 'Payment failed. Please try again.', 'Could not load payment window. Check your internet connection.'])->mapWithKeys(fn ($s) => [$s => __($s)])]);</script>
 <script>
     (function () {
         var d = document.documentElement; d.classList.add('js');
@@ -12,6 +12,7 @@
     })();
 </script>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 <link rel="manifest" href="{{ $manifest ?? asset('site.webmanifest') }}">
 @php try { $fontUrl = \Illuminate\Support\Facades\Vite::asset('resources/fonts/plus-jakarta-sans-latin.woff2'); } catch (\Throwable) { $fontUrl = null; } @endphp

@@ -2,7 +2,7 @@
     use App\Enums\BookingStatus;
     use App\Support\Money;
     $s = $booking->status;
-    $snap = $booking->final_snapshot ?? $booking->fare_snapshot;
+    $snap = \App\Services\Booking\FareCalculator::localize($booking->final_snapshot ?? $booking->fare_snapshot);
     $steps = [__('Requested'), __('Confirmed'), __('Driver assigned'), __('On trip'), __('Completed')];
     $order = [BookingStatus::Enquiry->value => 0, BookingStatus::Quoted->value => 0, BookingStatus::Confirmed->value => 1, BookingStatus::Assigned->value => 2, BookingStatus::Started->value => 3, BookingStatus::Completed->value => 4];
     $at = $order[$s->value] ?? -1;
@@ -47,10 +47,10 @@
                     @endif
                     <div class="card panel-card mb-3"><div class="card-header">{{ __('Trip details') }}</div>
                         <div class="list-group list-group-flush list-modern small">
-                            <div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Pickup') }}</span><b>{{ $booking->pickup_address }}</b><div>{{ $booking->pickup_at->format('D, d M Y · h:i A') }}</div></div>
+                            <div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Pickup') }}</span><b>{{ $booking->pickup_address }}</b><div>{{ $booking->pickup_at->translatedFormat('D, d M Y · h:i A') }}</div></div>
                             @foreach ($booking->stops as $stop)<div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Stop') }}</span>{{ $stop->address }}</div>@endforeach
-                            @if ($booking->drop_address)<div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Drop') }}</span><b>{{ $booking->drop_address }}</b>@if ($booking->return_at)<div>{{ __('Return: :d', ['d' => $booking->return_at->format('d M Y, h:i A')]) }}</div>@endif</div>@endif
-                            <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Trip') }}</span><span>{{ $booking->type->label() }} · {{ $booking->category->name }}</span></div>
+                            @if ($booking->drop_address)<div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Drop') }}</span><b>{{ $booking->drop_address }}</b>@if ($booking->return_at)<div>{{ __('Return: :d', ['d' => $booking->return_at->translatedFormat('d M Y, h:i A')]) }}</div>@endif</div>@endif
+                            <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Trip') }}</span><span>{{ $booking->type->label() }} · {{ __($booking->category->name) }}</span></div>
                         </div>
                     </div>
                     @if ($s === BookingStatus::Completed)

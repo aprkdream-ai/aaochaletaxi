@@ -1,7 +1,7 @@
 <x-layouts.panel :title="__('Dashboard')" panel="admin">
     <x-hero-banner
         :title="__('Good :part, :name', ['part' => now()->hour < 12 ? __('morning') : (now()->hour < 17 ? __('afternoon') : __('evening')), 'name' => \Illuminate\Support\Str::before(auth()->user()->name, ' ')])"
-        :subtitle="__('Platform overview').' · '.now()->format('l, d M Y')"
+        :subtitle="__('Platform overview').' · '.now()->translatedFormat('l, d M Y')"
         :kpis="[
             ['label' => __('Active operators'), 'value' => $stats['operators_active'], 'icon' => 'buildings', 'href' => route('admin.tenants.index', ['status' => 'active'])],
             ['label' => __('Revenue this month'), 'value' => \App\Support\Money::format($stats['revenue_month'], 0), 'icon' => 'graph-up-arrow', 'href' => route('admin.finance.reports')],
@@ -19,10 +19,10 @@
     @if (! $cronOk)
         <div class="alert {{ $run ? 'alert-warning' : 'alert-danger' }} d-flex flex-wrap align-items-center gap-2 rounded-4 small">
             <x-icon name="clock-history" class="icon-lg" />
-            <div class="me-auto">
+            <div class="me-auto min-w-0">
                 <span class="fw-bold">{{ __('Cron job not detected.') }}</span>
                 {{ $run ? __('Background jobs are running in web-fallback mode (last run :t). Add the hPanel cron for reliable emails & expiry.', ['t' => \Illuminate\Support\Carbon::parse($run['at'])->diffForHumans()]) : __('Background jobs have not run yet.') }}
-                <code class="d-block mt-1">* * * * * /usr/bin/php {{ str_contains(base_path(), '/releases/') ? dirname(base_path(), 2).'/current' : base_path() }}/artisan schedule:run</code>
+                <code class="d-block mt-1 text-break">* * * * * /usr/bin/php {{ str_contains(base_path(), '/releases/') ? dirname(base_path(), 2).'/current' : base_path() }}/artisan schedule:run</code>
             </div>
         </div>
     @endif

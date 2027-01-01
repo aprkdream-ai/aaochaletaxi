@@ -10,6 +10,12 @@
                             <span class="d-flex align-items-center gap-3"><span class="icon-tile tile-sm"><x-icon name="envelope" /></span><span><span class="d-block small text-muted-2 fw-semibold">{{ __('Email') }}</span>{{ config('aaochale.support_email') }}</span></span>
                             <x-icon name="chevron-right" class="arrow" />
                         </a>
+                        @if (config('aaochale.owner_email'))
+                            <a href="mailto:{{ config('aaochale.owner_email') }}" class="route-chip">
+                                <span class="d-flex align-items-center gap-3"><span class="icon-tile tile-sm"><x-icon name="person" /></span><span><span class="d-block small text-muted-2 fw-semibold">{{ __('Write to the owner') }}</span>{{ config('aaochale.owner_email') }}</span></span>
+                                <x-icon name="chevron-right" class="arrow" />
+                            </a>
+                        @endif
                         @if (config('aaochale.support_phone'))
                             <a href="tel:{{ config('aaochale.support_phone_e164') }}" class="route-chip">
                                 <span class="d-flex align-items-center gap-3"><span class="icon-tile tile-sm"><x-icon name="telephone" /></span><span><span class="d-block small text-muted-2 fw-semibold">{{ __('Phone') }}</span>{{ config('aaochale.support_phone') }}</span></span>

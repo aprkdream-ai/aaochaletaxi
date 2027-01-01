@@ -20,7 +20,7 @@
             @if ($calc['lines'])
                 <div class="card panel-card"><div class="table-responsive"><table class="table table-modern small mb-0">
                     <thead><tr><th>{{ __('Trip') }}</th><th>{{ __('Date') }}</th><th class="text-end">{{ __('Km') }}</th><th class="text-end">{{ __('Fare') }}</th></tr></thead>
-                    <tbody>@foreach ($calc['lines'] as $l)<tr><td>{{ $l['trip'] }}</td><td>{{ \Illuminate\Support\Carbon::parse($l['date'])->format('d M') }}</td><td class="text-end">{{ $l['km'] ?? '—' }}</td><td class="text-end">{{ (float) $l['fare'] ? Money::format($l['fare']) : '—' }}</td></tr>@endforeach</tbody>
+                    <tbody>@foreach ($calc['lines'] as $l)<tr><td>{{ $l['trip'] }}</td><td>{{ \Illuminate\Support\Carbon::parse($l['date'])->translatedFormat('d M') }}</td><td class="text-end">{{ $l['km'] ?? '—' }}</td><td class="text-end">{{ (float) $l['fare'] ? Money::format($l['fare']) : '—' }}</td></tr>@endforeach</tbody>
                 </table></div></div>
             @endif
         </div>
@@ -41,7 +41,7 @@
             <div class="card panel-card"><div class="card-header">{{ __('Payout history') }}</div>
                 <div class="list-group list-group-flush list-modern small">
                     @forelse ($history as $p)
-                        <div class="list-group-item"><div class="d-flex justify-content-between"><span>{{ $p->period_from->format('d M') }}–{{ $p->period_to->format('d M Y') }}</span><span class="fw-bold">{{ Money::format($p->amount) }}</span></div><div class="text-muted-2">{{ $p->paid_on->format('d M Y') }} · {{ FleetOptions::payoutMethods()[$p->method] ?? $p->method }}@if ($p->reference) · {{ $p->reference }}@endif · {{ $p->recorder?->name }}</div></div>
+                        <div class="list-group-item"><div class="d-flex justify-content-between"><span>{{ $p->period_from->translatedFormat('d M') }}–{{ $p->period_to->translatedFormat('d M Y') }}</span><span class="fw-bold">{{ Money::format($p->amount) }}</span></div><div class="text-muted-2">{{ $p->paid_on->translatedFormat('d M Y') }} · {{ FleetOptions::payoutMethods()[$p->method] ?? $p->method }}@if ($p->reference) · {{ $p->reference }}@endif · {{ $p->recorder?->name }}</div></div>
                     @empty
                         <x-empty-state icon="person-vcard" :title="__('No payouts yet')" />
                     @endforelse

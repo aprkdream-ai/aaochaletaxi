@@ -10,8 +10,8 @@
                 <span class="badge-soft {{ $trip->status === 'started' ? 'ok' : ($trip->status === 'released' ? 'muted' : 'info') }}">{{ $statusLabel }}</span>
                 <span class="small text-muted-2 text-truncate">{{ $trip->purpose }}@if ($trip->department) · {{ $trip->department->name }}@endif</span>
             </div>
-            <div class="fs-5 fw-bold">{{ $trip->start_at->format('D, d M · h:i A') }}</div>
-            <div class="small text-muted-2">{{ __('Until :d', ['d' => $trip->end_at->format('d M, h:i A')]) }}</div>
+            <div class="fs-5 fw-bold">{{ $trip->start_at->translatedFormat('D, d M · h:i A') }}</div>
+            <div class="small text-muted-2">{{ __('Until :d', ['d' => $trip->end_at->translatedFormat('d M, h:i A')]) }}</div>
             @if ($trip->pickup_point || $trip->drop_point)
                 <div class="route-line mt-3">
                     @if ($trip->pickup_point)<div><x-icon name="circle-fill" class="text-success" /><span>{{ $trip->pickup_point }}</span></div>@endif
@@ -36,9 +36,9 @@
             @if ($trip->requested_by)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Requested by') }}</span><span class="fw-semibold">{{ $trip->requested_by }}</span></div>@endif
             @if ($trip->passengers)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Passengers') }}</span><span>{{ $trip->passengers }}</span></div>@endif
             <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Vehicle') }}</span><span>{{ $trip->vehicle?->displayRegistration() }} · {{ $trip->vehicle?->make }} {{ $trip->vehicle?->model }}</span></div>
-            @if ($trip->started_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Started') }}</span><span>{{ $trip->started_at->format('d M, h:i A') }} · {{ number_format($trip->start_km) }} km</span></div>@endif
-            @if ($trip->completed_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Completed') }}</span><span>{{ $trip->completed_at->format('d M, h:i A') }} · {{ number_format($trip->end_km) }} km</span></div>@endif
-            @if ($trip->km() !== null)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Distance') }}</span><span class="fw-bold">{{ number_format($trip->km()) }} km</span></div>@endif
+            @if ($trip->started_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Started') }}</span><span>{{ $trip->started_at->translatedFormat('d M, h:i A') }} · {{ number_format($trip->start_km) }} {{ __('km') }}</span></div>@endif
+            @if ($trip->completed_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Completed') }}</span><span>{{ $trip->completed_at->translatedFormat('d M, h:i A') }} · {{ number_format($trip->end_km) }} {{ __('km') }}</span></div>@endif
+            @if ($trip->km() !== null)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Distance') }}</span><span class="fw-bold">{{ number_format($trip->km()) }} {{ __('km') }}</span></div>@endif
         </div>
     </div>
 

@@ -1,8 +1,12 @@
 User-agent: *
 Disallow: /admin
-Disallow: /app
+Disallow: /app$
+Disallow: /app/
 Disallow: /driver
 Disallow: /account
+Disallow: /open
+Disallow: /locale/
+Disallow: /b/
 Disallow: /login
 Disallow: /register
 Disallow: /forgot-password

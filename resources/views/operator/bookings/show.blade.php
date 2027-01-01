@@ -3,16 +3,16 @@
     use App\Support\Money;
     $u = auth()->user();
     $s = $booking->status;
-    $snap = $booking->final_snapshot ?? $booking->fare_snapshot;
+    $snap = \App\Services\Booking\FareCalculator::localize($booking->final_snapshot ?? $booking->fare_snapshot);
     $trip = $booking->trip;
     $trackUrl = $booking->public_token ? route('booking.track', $booking->public_token) : null;
     $waText = rawurlencode(__("Hello :name,\nYour AaoChaleTaxi quote :no\n:from → :to\n:date\nVehicle: :cat\nTotal: :amt (incl. GST)\nReply YES to confirm.", [
         'name' => $booking->customer_name, 'no' => $booking->booking_number, 'from' => $booking->pickup_address, 'to' => $booking->drop_address ?? $booking->type->label(),
-        'date' => $booking->pickup_at->format('d M Y, h:i A'), 'cat' => $booking->category->name, 'amt' => Money::format($booking->quoted_total ?? 0, 0),
+        'date' => $booking->pickup_at->translatedFormat('d M Y, h:i A'), 'cat' => __($booking->category->name), 'amt' => Money::format($booking->quoted_total ?? 0, 0),
     ]).($trackUrl ? "\n\n".__('View, track or pay online: :url', ['url' => $trackUrl]) : ''));
 @endphp
 <x-layouts.panel :title="$booking->booking_number" panel="operator">
-    <x-page-header :title="$booking->booking_number" :subtitle="$booking->type->label().' · '.$booking->pickup_at->format('D, d M Y · h:i A')">
+    <x-page-header :title="$booking->booking_number" :subtitle="$booking->type->label().' · '.$booking->pickup_at->translatedFormat('D, d M Y · h:i A')">
         <x-status-badge :status="$s" /><x-status-badge :status="$booking->payment_status" />
         <a href="{{ route('operator.bookings.index') }}" class="btn btn-light"><x-icon name="arrow-left" />{{ __('Back') }}</a>
     </x-page-header>
@@ -28,7 +28,7 @@
             @endforeach
         </div></div>
     @else
-        <div class="alert alert-danger"><b>{{ __('Cancelled') }}</b> · {{ $booking->cancelled_at?->format('d M Y, h:i A') }} — {{ $booking->cancel_reason }}</div>
+        <div class="alert alert-danger"><b>{{ __('Cancelled') }}</b> · {{ $booking->cancelled_at?->translatedFormat('d M Y, h:i A') }} — {{ $booking->cancel_reason }}</div>
     @endif
 
     <div class="row g-3">
@@ -52,13 +52,13 @@
 
             @if ($availability)
                 <div class="card panel-card mb-3" id="assign">
-                    <div class="card-header">{{ $trip ? __('Reassign vehicle & driver') : __('Assign vehicle & driver') }} <span class="small fw-normal text-muted-2">{{ __('Blocked :a → :b', ['a' => $window[0]->format('d M H:i'), 'b' => $window[1]->format('d M H:i')]) }}</span></div>
+                    <div class="card-header">{{ $trip ? __('Reassign vehicle & driver') : __('Assign vehicle & driver') }} <span class="small fw-normal text-muted-2">{{ __('Blocked :a → :b', ['a' => $window[0]->translatedFormat('d M H:i'), 'b' => $window[1]->translatedFormat('d M H:i')]) }}</span></div>
                     <div class="card-body">
                         <form method="POST" action="{{ route('operator.bookings.assign', $booking) }}" class="row g-2 align-items-end" data-loading>@csrf
                             <div class="col-md-5"><label class="form-label small" for="a_v">{{ __('Vehicle') }}</label>
                                 <select name="vehicle_id" id="a_v" class="form-select" required>
                                     <option value="">{{ __('Select vehicle…') }}</option>
-                                    @foreach ($availability['vehicles'] as $v)<option value="{{ $v['id'] }}" @disabled($v['busy']) @selected($trip?->vehicle_id === $v['id'])>{{ $v['label'] }}{{ $v['match'] ? '' : ' ('.$v['category'].')' }}{{ $v['busy'] ? ' — '.__('busy') : '' }}</option>@endforeach
+                                    @foreach ($availability['vehicles'] as $v)<option value="{{ $v['id'] }}" @disabled($v['busy']) @selected($trip?->vehicle_id === $v['id'])>{{ $v['label'] }}{{ $v['match'] ? '' : ' ('.__($v['category']).')' }}{{ $v['busy'] ? ' — '.__('busy') : '' }}</option>@endforeach
                                 </select></div>
                             <div class="col-md-5"><label class="form-label small" for="a_d">{{ __('Driver') }}</label>
                                 <select name="driver_id" id="a_d" class="form-select" required>
@@ -183,7 +183,7 @@
                     <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Type') }}</th><th>{{ __('Method') }}</th><th class="d-none d-md-table-cell">{{ __('By') }}</th><th class="text-end">{{ __('Amount') }}</th></tr></thead>
                     <tbody>
                         @forelse ($booking->payments as $p)
-                            <tr><td class="text-nowrap">{{ $p->paid_at->format('d M') }}<div class="text-muted-2">{{ $p->paid_at->format('h:i A') }}</div></td><td class="text-capitalize">{{ $p->kind }}</td><td class="text-uppercase">{{ $p->method }}@if ($p->reference)<div class="text-muted-2 text-none text-break" style="max-width:9rem">{{ $p->reference }}</div>@endif</td><td class="d-none d-md-table-cell">{{ $p->recorder?->name }}</td><td class="text-end fw-semibold {{ (float) $p->amount < 0 ? 'text-danger' : '' }}">{{ Money::format($p->amount) }}</td></tr>
+                            <tr><td class="text-nowrap">{{ $p->paid_at->translatedFormat('d M') }}<div class="text-muted-2">{{ $p->paid_at->translatedFormat('h:i A') }}</div></td><td class="text-capitalize">{{ __(ucfirst($p->kind)) }}</td><td class="text-uppercase">{{ $p->method }}@if ($p->reference)<div class="text-muted-2 text-none text-break" style="max-width:9rem">{{ $p->reference }}</div>@endif</td><td class="d-none d-md-table-cell">{{ $p->recorder?->name }}</td><td class="text-end fw-semibold {{ (float) $p->amount < 0 ? 'text-danger' : '' }}">{{ Money::format($p->amount) }}</td></tr>
                         @empty
                             <tr><td colspan="5"><x-empty-state icon="wallet2" :title="__('No payments yet')" /></td></tr>
                         @endforelse
@@ -195,17 +195,17 @@
         <div class="col-xl-4">
             <div class="card panel-card mb-3"><div class="card-header">{{ __('Trip') }}</div>
                 <div class="list-group list-group-flush list-modern small">
-                    <div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Pickup') }}</span><b>{{ $booking->pickup_address }}</b><div>{{ $booking->pickup_at->format('d M Y, h:i A') }}</div></div>
+                    <div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Pickup') }}</span><b>{{ $booking->pickup_address }}</b><div>{{ $booking->pickup_at->translatedFormat('d M Y, h:i A') }}</div></div>
                     @foreach ($booking->stops as $stop)<div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Stop :n', ['n' => $stop->sequence]) }}</span>{{ $stop->address }}</div>@endforeach
-                    @if ($booking->drop_address)<div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Drop') }}</span><b>{{ $booking->drop_address }}</b>@if ($booking->return_at)<div>{{ __('Return: :d', ['d' => $booking->return_at->format('d M Y, h:i A')]) }}</div>@endif</div>@endif
-                    <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Vehicle type') }}</span><span>{{ $booking->category->name }} · {{ trans_choice('{1} 1 passenger|[2,*] :n passengers', $booking->passengers, ['n' => $booking->passengers]) }}</span></div>
-                    @if ($booking->distance_km)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Distance') }}</span><span>{{ rtrim(rtrim((string) $booking->distance_km, '0'), '.') }} km</span></div>@endif
+                    @if ($booking->drop_address)<div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Drop') }}</span><b>{{ $booking->drop_address }}</b>@if ($booking->return_at)<div>{{ __('Return: :d', ['d' => $booking->return_at->translatedFormat('d M Y, h:i A')]) }}</div>@endif</div>@endif
+                    <div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Vehicle type') }}</span><span>{{ __($booking->category->name) }} · {{ trans_choice('{1} 1 passenger|[2,*] :n passengers', $booking->passengers, ['n' => $booking->passengers]) }}</span></div>
+                    @if ($booking->distance_km)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Distance') }}</span><span>{{ rtrim(rtrim((string) $booking->distance_km, '0'), '.') }} {{ __('km') }}</span></div>@endif
                     @if ($booking->rental_hours)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Hours') }}</span><span>{{ $booking->rental_hours }}</span></div>@endif
                     @if ($trip)
                         <div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Assigned') }}</span><a href="{{ route('operator.vehicles.show', $trip->vehicle) }}" class="fw-semibold">{{ $trip->vehicle->displayRegistration() }}</a> · {{ $trip->vehicle->make }} {{ $trip->vehicle->model }}<br><a href="{{ route('operator.drivers.show', $trip->driver) }}">{{ $trip->driver->name }}</a> · <a href="tel:+91{{ $trip->driver->phone }}">{{ $trip->driver->phone }}</a></div>
                         @if ($trip->status === 'started' && $trip->last_location_at)<div class="list-group-item d-flex justify-content-between align-items-center"><span class="text-muted-2">{{ __('Last location') }}</span><a href="https://www.google.com/maps/search/?api=1&query={{ $trip->last_lat }},{{ $trip->last_lng }}" target="_blank" rel="noopener"><x-icon name="geo-alt-fill" /> {{ $trip->last_location_at->diffForHumans() }}</a></div>@endif
-                        @if ($trip->started_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Started') }}</span><span>{{ $trip->started_at->format('d M, h:i A') }}@if ($trip->start_km) · {{ number_format($trip->start_km) }} km @endif</span></div>@endif
-                        @if ($trip->completed_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Completed') }}</span><span>{{ $trip->completed_at->format('d M, h:i A') }}@if ($trip->end_km) · {{ number_format($trip->end_km) }} km @endif</span></div>@endif
+                        @if ($trip->started_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Started') }}</span><span>{{ $trip->started_at->translatedFormat('d M, h:i A') }}@if ($trip->start_km) · {{ number_format($trip->start_km) }} {{ __('km') }} @endif</span></div>@endif
+                        @if ($trip->completed_at)<div class="list-group-item d-flex justify-content-between"><span class="text-muted-2">{{ __('Completed') }}</span><span>{{ $trip->completed_at->translatedFormat('d M, h:i A') }}@if ($trip->end_km) · {{ number_format($trip->end_km) }} {{ __('km') }} @endif</span></div>@endif
                     @endif
                     @if ($booking->notes)<div class="list-group-item"><span class="text-muted-2 d-block">{{ __('Notes') }}</span>{{ $booking->notes }}</div>@endif
                 </div>
@@ -228,7 +228,7 @@
             <div class="card panel-card mb-3"><div class="card-header">{{ __('Timeline') }}</div>
                 <div class="list-group list-group-flush list-modern small">
                     @foreach ($booking->statusLogs as $log)
-                        <div class="list-group-item"><div class="d-flex justify-content-between"><span class="fw-semibold">{{ \App\Enums\BookingStatus::from($log->to_status)->label() }}</span><span class="text-muted-2">{{ $log->created_at->format('d M, h:i A') }}</span></div><div class="text-muted-2">{{ $log->note }} · {{ $log->user?->name }}</div></div>
+                        <div class="list-group-item"><div class="d-flex justify-content-between"><span class="fw-semibold">{{ \App\Enums\BookingStatus::from($log->to_status)->label() }}</span><span class="text-muted-2">{{ $log->created_at->translatedFormat('d M, h:i A') }}</span></div><div class="text-muted-2">{{ $log->note ? __($log->note).' · ' : '' }} {{ $log->user?->name }}</div></div>
                     @endforeach
                 </div>
             </div>

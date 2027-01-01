@@ -11,7 +11,7 @@
     $openIssues = $vehicle->inspections->filter->hasOpenIssues()->count();
 @endphp
 <x-layouts.panel :title="$vehicle->displayRegistration()" panel="operator">
-    <x-page-header :title="$vehicle->displayRegistration()" :subtitle="$vehicle->make.' '.$vehicle->model.($vehicle->year ? ' · '.$vehicle->year : '').' · '.$vehicle->category->name">
+    <x-page-header :title="$vehicle->displayRegistration()" :subtitle="$vehicle->make.' '.$vehicle->model.($vehicle->year ? ' · '.$vehicle->year : '').' · '.__($vehicle->category->name)">
         <a href="{{ route('operator.vehicles.index') }}" class="btn btn-light"><x-icon name="arrow-left" />{{ __('Back') }}</a>
         @if ($canManage)
             <form method="POST" action="{{ route('operator.vehicles.availability', $vehicle) }}">@csrf<button class="btn btn-light border"><x-icon :name="$vehicle->is_available ? 'pause-circle' : 'play-circle'" />{{ $vehicle->is_available ? __('Mark unavailable') : __('Mark available') }}</button></form>
@@ -30,7 +30,7 @@
                         <dt class="col-6 text-muted-2 fw-semibold">{{ __('Seats') }}</dt><dd class="col-6">{{ $vehicle->seats }}</dd>
                         <dt class="col-6 text-muted-2 fw-semibold">{{ __('Fuel') }}</dt><dd class="col-6">{{ FleetOptions::fuelTypes()[$vehicle->fuel_type] ?? $vehicle->fuel_type }}</dd>
                         <dt class="col-6 text-muted-2 fw-semibold">{{ __('Ownership') }}</dt><dd class="col-6">{{ FleetOptions::ownership()[$vehicle->ownership] ?? $vehicle->ownership }}</dd>
-                        <dt class="col-6 text-muted-2 fw-semibold">{{ __('Odometer') }}</dt><dd class="col-6">{{ $vehicle->odometer_km ? number_format($vehicle->odometer_km).' km' : '—' }}</dd>
+                        <dt class="col-6 text-muted-2 fw-semibold">{{ __('Odometer') }}</dt><dd class="col-6">{{ $vehicle->odometer_km ? number_format($vehicle->odometer_km).' '.__('km') : '—' }}</dd>
                         @if ($bookValue !== null)<dt class="col-6 text-muted-2 fw-semibold">{{ __('Book value') }}</dt><dd class="col-6">{{ Money::format($bookValue, 0) }} <span class="text-muted-2">/ {{ Money::format($vehicle->purchase_cost, 0) }}</span></dd>@endif
                         @if ($vehicle->isAttached() && $vehicle->owner_name)<dt class="col-6 text-muted-2 fw-semibold">{{ __('Owner') }}</dt><dd class="col-6">{{ $vehicle->owner_name }}</dd>@endif
                         <dt class="col-6 text-muted-2 fw-semibold">{{ __('Branch') }}</dt><dd class="col-6">{{ $vehicle->branch?->name ?? '—' }}</dd>
@@ -46,7 +46,7 @@
                 @foreach ($vehicle->expiries() as $field => $e)
                     <div class="col-6 col-md-3"><div class="stat">
                         <div class="stat-label">{{ $e['name'] }}</div>
-                        <div class="fw-bold mt-1">{{ $e['date']?->format('d M Y') ?? '—' }}</div>
+                        <div class="fw-bold mt-1">{{ $e['date']?->translatedFormat('d M Y') ?? '—' }}</div>
                         <x-expiry-badge :expiry="$e" class="mt-1 d-inline-block" />
                     </div></div>
                 @endforeach
@@ -75,7 +75,7 @@
                 @forelse ($vehicle->documents as $doc)
                     <div class="list-group-item d-flex flex-wrap align-items-center gap-3">
                         <span class="stat-ico tone-secondary"><x-icon :name="$doc->isImage() ? 'file-earmark-image' : 'file-earmark-pdf'" /></span>
-                        <div class="me-auto min-w-0"><div class="fw-semibold">{{ FleetOptions::vehicleDocuments()[$doc->type] ?? $doc->type }} @if ($doc->number)<span class="text-muted-2 fw-normal">· {{ $doc->number }}</span>@endif</div><div class="small text-muted-2 text-truncate">{{ $doc->original_name }} · {{ $doc->created_at->format('d M Y') }}</div></div>
+                        <div class="me-auto min-w-0"><div class="fw-semibold">{{ FleetOptions::vehicleDocuments()[$doc->type] ?? $doc->type }} @if ($doc->number)<span class="text-muted-2 fw-normal">· {{ $doc->number }}</span>@endif</div><div class="small text-muted-2 text-truncate">{{ $doc->original_name }} · {{ $doc->created_at->translatedFormat('d M Y') }}</div></div>
                         @if ($doc->expires_on)<x-expiry-badge :expiry="$doc->expiry()" />@endif
                         <a href="{{ route('operator.fleet-documents.show', $doc) }}" target="_blank" rel="noopener" class="btn btn-sm btn-light border" aria-label="{{ __('View') }}"><x-icon name="eye" /></a>
                         @if ($canManage)<form method="POST" action="{{ route('operator.fleet-documents.destroy', $doc) }}" data-confirm="{{ __('Delete this document?') }}">@csrf @method('DELETE')<button class="btn btn-sm btn-light border text-danger" aria-label="{{ __('Delete') }}"><x-icon name="trash" /></button></form>@endif
@@ -108,7 +108,7 @@
                 <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Type') }}</th><th>{{ __('Work') }}</th><th>{{ __('Km') }}</th><th class="text-end">{{ __('Cost') }}</th><th>{{ __('Next') }}</th><th></th></tr></thead>
                 <tbody>
                     @forelse ($vehicle->maintenance as $m)
-                        <tr><td class="text-nowrap">{{ $m->service_date->format('d M Y') }}</td><td>{{ FleetOptions::maintenanceTypes()[$m->type] ?? $m->type }}</td><td>{{ $m->description }}</td><td>{{ $m->odometer_km ? number_format($m->odometer_km) : '—' }}</td><td class="text-end fw-semibold text-nowrap">{{ Money::format($m->cost) }}</td><td class="text-nowrap">{{ collect([$m->next_service_date?->format('d M Y'), $m->next_service_km ? number_format($m->next_service_km).' km' : null])->filter()->join(' / ') ?: '—' }}</td>
+                        <tr><td class="text-nowrap">{{ $m->service_date->translatedFormat('d M Y') }}</td><td>{{ FleetOptions::maintenanceTypes()[$m->type] ?? $m->type }}</td><td>{{ $m->description }}</td><td>{{ $m->odometer_km ? number_format($m->odometer_km) : '—' }}</td><td class="text-end fw-semibold text-nowrap">{{ Money::format($m->cost) }}</td><td class="text-nowrap">{{ collect([$m->next_service_date?->translatedFormat('d M Y'), $m->next_service_km ? number_format($m->next_service_km).' '.__('km') : null])->filter()->join(' / ') ?: '—' }}</td>
                             <td class="text-end">@if ($canManage)<form method="POST" action="{{ route('operator.maintenance.destroy', $m) }}" data-confirm="{{ __('Delete this entry?') }}">@csrf @method('DELETE')<button class="btn btn-sm btn-light text-danger" aria-label="{{ __('Delete') }}"><x-icon name="trash" /></button></form>@endif</td></tr>
                     @empty
                         <tr><td colspan="7"><x-empty-state icon="tools" :title="__('No maintenance recorded')" /></td></tr>
@@ -141,8 +141,8 @@
                 <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Category') }}</th><th>{{ __('Fuel') }}</th><th>{{ __('Notes') }}</th><th>{{ __('Paid by') }}</th><th class="text-end">{{ __('Amount') }}</th><th></th></tr></thead>
                 <tbody>
                     @forelse ($vehicle->expenses as $e)
-                        <tr><td class="text-nowrap">{{ $e->expense_date->format('d M Y') }}</td><td>{{ FleetOptions::expenseCategories()[$e->category] ?? $e->category }}</td>
-                            <td class="text-nowrap">@if ($e->litres){{ rtrim(rtrim((string) $e->litres, '0'), '.') }} {{ $vehicle->fuel_type === 'electric' ? 'kWh' : 'L' }}@if ($e->odometer_km)<span class="text-muted-2"> · {{ number_format($e->odometer_km) }} km</span>@endif @unless ($e->full_tank)<span class="text-muted-2">· {{ __('partial') }}</span>@endunless
+                        <tr><td class="text-nowrap">{{ $e->expense_date->translatedFormat('d M Y') }}</td><td>{{ FleetOptions::expenseCategories()[$e->category] ?? $e->category }}</td>
+                            <td class="text-nowrap">@if ($e->litres){{ rtrim(rtrim((string) $e->litres, '0'), '.') }} {{ $vehicle->fuel_type === 'electric' ? 'kWh' : 'L' }}@if ($e->odometer_km)<span class="text-muted-2"> · {{ number_format($e->odometer_km) }} {{ __('km') }}</span>@endif @unless ($e->full_tank)<span class="text-muted-2">· {{ __('partial') }}</span>@endunless
                                 @if (isset($fuel['fills'][$e->id]))<div><span class="badge-soft {{ $fuel['fills'][$e->id]['low'] ? 'danger' : 'ok' }}" @if ($fuel['fills'][$e->id]['low']) title="{{ __('Much lower than this vehicle’s average — check for leak, theft or a wrong entry') }}" @endif>{{ $kmpl($fuel['fills'][$e->id]['kmpl']) }}</span></div>@endif
                                 @else — @endif</td>
                             <td>{{ $e->notes ?: '—' }}</td><td class="text-uppercase">{{ $e->payment_method ?? '—' }}</td><td class="text-end fw-semibold text-nowrap">{{ Money::format($e->amount) }}</td>
@@ -160,16 +160,16 @@
                 @forelse ($vehicle->inspections as $ins)
                     <div class="list-group-item">
                         <div class="d-flex flex-wrap align-items-center gap-3">
-                            <span class="date-tile"><b>{{ $ins->inspected_on->format('d') }}</b><small>{{ $ins->inspected_on->format('M') }}</small></span>
+                            <span class="date-tile"><b>{{ $ins->inspected_on->format('d') }}</b><small>{{ $ins->inspected_on->translatedFormat('M') }}</small></span>
                             <div class="me-auto min-w-0">
-                                <div class="fw-semibold">{{ $ins->driver?->name ?? __('Staff') }} @if ($ins->odometer_km)<span class="text-muted-2 fw-normal">· {{ number_format($ins->odometer_km) }} km</span>@endif</div>
+                                <div class="fw-semibold">{{ $ins->driver?->name ?? __('Staff') }} @if ($ins->odometer_km)<span class="text-muted-2 fw-normal">· {{ number_format($ins->odometer_km) }} {{ __('km') }}</span>@endif</div>
                                 @if ($ins->issues_count)
                                     <div class="small text-danger">{{ implode(', ', $ins->issueLabels()) }}</div>
                                 @else
                                     <div class="small text-success">{{ __('All items OK') }}</div>
                                 @endif
                                 @if ($ins->notes)<div class="small text-muted-2">{{ $ins->notes }}</div>@endif
-                                @if ($ins->resolved_at)<div class="small text-muted-2">{{ __('Resolved by :n on :d', ['n' => $ins->resolver?->name ?? '—', 'd' => $ins->resolved_at->format('d M Y')]) }}</div>@endif
+                                @if ($ins->resolved_at)<div class="small text-muted-2">{{ __('Resolved by :n on :d', ['n' => $ins->resolver?->name ?? '—', 'd' => $ins->resolved_at->translatedFormat('d M Y')]) }}</div>@endif
                             </div>
                             @if ($ins->photo_path)<a href="{{ route('operator.inspections.photo', $ins) }}" target="_blank" rel="noopener" class="btn btn-sm btn-light border"><x-icon name="image" />{{ __('Photo') }}</a>@endif
                             @if ($ins->hasOpenIssues())

@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\BusinessType;
 use App\Enums\TicketCategory;
 use App\Enums\TicketPriority;
+use App\Models\Booking;
 use App\Models\Branch;
 use App\Models\ContactMessage;
 use App\Models\Driver;
@@ -14,12 +16,14 @@ use App\Models\SubscriptionPayment;
 use App\Models\SubscriptionPlan;
 use App\Models\SupportTicket;
 use App\Models\Tenant;
+use App\Models\TenantServiceCity;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Models\VehicleExpense;
 use App\Models\VehicleMaintenance;
 use App\Services\Booking\BookingService;
+use App\Services\Booking\CustomerNotifier;
 use App\Services\Finance\DriverEarningsService;
 use App\Services\Finance\InvoiceService;
 use App\Support\Tenancy\TenantContext;
@@ -37,6 +41,8 @@ class DemoDataService
     public const MARKER = 'demo_data';
 
     public const ACTIVE_EMAIL = 'owner@shivtravels.test';
+
+    public const DRIVER_PHONE = '9811122233';
 
     public const PENDING_EMAIL = 'owner@ganeshcabs.test';
 
@@ -69,17 +75,29 @@ class DemoDataService
             }
         }
 
-        Notification::fake(); // demo actions must not e-mail / SMS anyone
+        // Demo actions must not e-mail / SMS / WhatsApp anyone.
+        Notification::fake();
+        app()->instance(CustomerNotifier::class, new class extends CustomerNotifier
+        {
+            public function __construct() {}
+
+            public function notify(Booking $booking, string $event, array $extra = []): void {}
+        });
         $enquiryIds = [];
 
         DB::transaction(function () use ($admin, $passwords, $withInvoice, $suffix, &$enquiryIds) {
             $owner = $this->onboarding->register(['business_name' => 'Shiv Travels'.$suffix, 'city' => 'Ahmedabad', 'state' => 'Gujarat', 'name' => 'Ramesh Patel', 'email' => self::ACTIVE_EMAIL, 'phone' => '9876500001', 'password' => $passwords['owner']]);
             $tenant = $owner->tenant;
-            $tenant->forceFill(['address_line' => 'CG Road, Navrangpura', 'pincode' => '380009', 'legal_name' => 'Shiv Travels'.$suffix, 'gstin' => '24ABCDE1234F1Z5', 'pan' => 'ABCDE1234F'])->save();
+            $tenant->forceFill(['address_line' => 'CG Road, Navrangpura', 'pincode' => '380009', 'legal_name' => 'Shiv Travels'.$suffix, 'gstin' => '24ABCDE1234F1Z5', 'pan' => 'ABCDE1234F', 'business_type' => BusinessType::Both, 'marketplace_enabled' => true])->save();
+            foreach (['Ahmedabad', 'Gandhinagar', 'Vadodara'] as $city) {
+                $row = new TenantServiceCity(['city' => $city]);
+                $row->tenant_id = $tenant->id;
+                $row->save();
+            }
             $this->tenants->approve($tenant, $admin);
 
-            $this->subscriptions->activate($tenant, SubscriptionPlan::where('code', 'growth')->firstOrFail(), 'monthly', 'now', $admin,
-                $withInvoice ? ['amount' => 1499, 'method' => 'upi', 'reference' => 'UPI-DEMO-1001'] : null, 'Demo data');
+            $this->subscriptions->activate($tenant, SubscriptionPlan::where('code', 'growth')->firstOrFail(), 'yearly', 'now', $admin,
+                $withInvoice ? ['amount' => 14990, 'method' => 'upi', 'reference' => 'UPI-DEMO-1001'] : null, 'Demo data');
 
             $ticket = $this->support->open($tenant, $owner, 'How do I add my Innova Crysta?', TicketCategory::Technical, TicketPriority::Normal, 'I want to add a 7-seater to my fleet. Where do I do that?');
             $this->support->reply($ticket, $admin, 'Hi Ramesh! Go to Fleet → Vehicles → Add vehicle and choose the MUV category for the Crysta.');
@@ -101,7 +119,7 @@ class DemoDataService
                     $e->recorded_by = $owner->id;
                     $e->save();
                 }
-                $m = new VehicleMaintenance(['vehicle_id' => Vehicle::where('registration_number', 'GJ18EF9012')->value('id'), 'service_date' => now()->subDay(), 'type' => 'repair', 'description' => 'Clutch plate replacement', 'cost' => 8500, 'odometer_km' => 42000, 'vendor' => 'Mahindra Service, SG Highway']);
+                $m = new VehicleMaintenance(['vehicle_id' => Vehicle::where('registration_number', 'GJ18EF9012')->value('id'), 'service_date' => now()->subDay(), 'type' => 'repair', 'description' => 'Clutch plate replacement', 'cost' => 4500, 'odometer_km' => 42000, 'vendor' => 'Mahindra Service, SG Highway']);
                 $m->recorded_by = $owner->id;
                 $m->save();
 
@@ -132,11 +150,13 @@ class DemoDataService
 
                 // Finance demo: GST invoice, a business expense and a driver payout.
                 app(InvoiceService::class)->issue($done->refresh(), $owner, ['name' => 'Kiran Desai']);
-                $exp = new Expense(['expense_date' => now()->startOfMonth(), 'category' => 'rent', 'amount' => 15000, 'payment_method' => 'bank_transfer', 'notes' => 'Office rent']);
+                $exp = new Expense(['expense_date' => now()->startOfMonth(), 'category' => 'rent', 'amount' => 6000, 'payment_method' => 'bank_transfer', 'notes' => 'Office rent']);
                 $exp->recorded_by = $owner->id;
                 $exp->save();
                 app(DriverEarningsService::class)->settle(Driver::where('phone', '9811122244')->firstOrFail(), now()->startOfMonth(), now(), 600, 0, 'upi', 'UPI-DEMO-3001', 'Demo payout', $owner);
             });
+
+            $this->context->runAs($tenant, fn () => app(DemoHistoryBuilder::class)->build($tenant, $owner));
 
             $this->onboarding->register(['business_name' => 'Ganesh Cabs'.$suffix, 'city' => 'Pune', 'state' => 'Maharashtra', 'name' => 'Sunil Joshi', 'email' => self::PENDING_EMAIL, 'phone' => '9876500002', 'password' => $passwords['owner']]);
 
@@ -158,6 +178,18 @@ class DemoDataService
         ];
     }
 
+    /** Demo owner / driver for the public one-click demo; null while the demo is missing or not usable. */
+    public function user(string $role): ?User
+    {
+        $tenant = Tenant::query()->where('email', self::ACTIVE_EMAIL)->first();
+        if (! $tenant || ! $tenant->isActive() || ! $tenant->usableSubscription()) {
+            return null;
+        }
+        $user = User::query()->where('tenant_id', $tenant->id)->where(...$role === 'driver' ? ['phone', self::DRIVER_PHONE] : ['email', self::ACTIVE_EMAIL])->first();
+
+        return $user?->isActive() ? $user : null;
+    }
+
     /** Permanently removes the demo tenants and everything that belongs to them. */
     public function remove(): int
     {
@@ -165,13 +197,18 @@ class DemoDataService
 
         DB::transaction(function () use ($tenantIds) {
             $this->context->runWithoutScope(function () use ($tenantIds) {
+                DB::table('marketplace_leads')->where('customer_phone', DemoHistoryBuilder::LEAD_PHONE)
+                    ->whereIn('id', DB::table('marketplace_lead_offers')->whereIn('tenant_id', $tenantIds)->pluck('marketplace_lead_id'))->delete();
+                foreach (['booking_reviews', 'vehicle_inspections', 'fleet_part_movements', 'fleet_parts', 'vehicle_incidents', 'vehicle_owner_payouts', 'marketplace_lead_offers', 'tenant_service_cities'] as $table) {
+                    DB::table($table)->whereIn('tenant_id', $tenantIds)->delete();
+                }
                 foreach ([FleetDocument::class, VehicleExpense::class, VehicleMaintenance::class, SubscriptionPayment::class] as $model) {
                     $model::withoutGlobalScopes()->whereIn('tenant_id', $tenantIds)->delete();
                 }
                 DB::table('payment_orders')->whereIn('tenant_id', $tenantIds)->delete();
                 DB::table('invoice_items')->whereIn('tenant_id', $tenantIds)->delete();
                 DB::table('invoices')->whereIn('tenant_id', $tenantIds)->update(['credit_note_for' => null]);
-                foreach (['invoices', 'expenses', 'driver_settlements', 'payments', 'trips', 'booking_status_logs', 'booking_quotations', 'booking_stops', 'bookings', 'fare_rules'] as $table) {
+                foreach (['invoices', 'expenses', 'driver_settlements', 'payments', 'trips', 'booking_status_logs', 'booking_quotations', 'booking_stops', 'bookings', 'fare_rules', 'departments', 'vehicle_loans'] as $table) {
                     DB::table($table)->whereIn('tenant_id', $tenantIds)->delete();
                 }
                 Driver::withoutGlobalScopes()->withTrashed()->whereIn('tenant_id', $tenantIds)->forceDelete();
