@@ -139,7 +139,7 @@ class PublicGrowthTest extends TestCase
 
     public function test_page_not_found_uses_the_chosen_language(): void
     {
-        $this->withUnencryptedCookie('lang', 'hi')->get('/no-such-page')->assertNotFound()->assertSee(trans('Page not found', [], 'hi'));
+        $this->withUnencryptedCookie('lang', 'hi')->get('/no-such-page')->assertNotFound()->assertSee('यह पेज नहीं मिला');
         $this->get('/locale/hi')->assertPlainCookie('lang', 'hi');
     }
 }

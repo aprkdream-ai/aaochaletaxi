@@ -1,4 +1,4 @@
 @extends('errors.minimal')
-@section('title', 'Page expired')
+@section('title', __('Page expired'))
 @section('code', '419')
-@section('message', 'Your session expired. Please go back, refresh the page and try again.')
+@section('message', __('Your session expired. Please go back, refresh the page and try again.'))

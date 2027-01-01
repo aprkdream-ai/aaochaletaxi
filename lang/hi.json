@@ -2446,5 +2446,18 @@
     "Trip started": "ट्रिप शुरू",
     "Trip completed": "ट्रिप पूरी",
     "Client visit": "ग्राहक से मिलना",
-    "Pay now": "पैसे दें"
+    "Pay now": "पैसे दें",
+    "Page not found": "यह पेज नहीं मिला",
+    "The page you are looking for does not exist or has moved.": "आप जो पेज ढूंढ रहे हैं वह नहीं है या उसका पता बदल गया है।",
+    "Forbidden": "इजाज़त नहीं है",
+    "You do not have permission to access this page.": "आपको यह पेज देखने की इजाज़त नहीं है।",
+    "Page expired": "पेज पुराना हो गया",
+    "Your session expired. Please go back, refresh the page and try again.": "काफ़ी देर हो गई थी। वापस जाएं, पेज दोबारा खोलें और फिर कोशिश करें।",
+    "Too many requests": "थोड़ा रुकिए",
+    "Too many attempts. Please wait a minute and try again.": "बहुत बार कोशिश हुई है। एक मिनट रुककर फिर कोशिश करें।",
+    "Server error": "कुछ गड़बड़ हो गई",
+    "Something went wrong on our side. Please try again shortly.": "गड़बड़ी हमारी तरफ़ से है। थोड़ी देर में फिर कोशिश करें।",
+    "Under maintenance": "काम चल रहा है",
+    "We are making improvements and will be back in a few minutes.": "हम सॉफ्टवेयर को बेहतर बना रहे हैं। कुछ मिनट में वापस आएंगे।",
+    "Go to home": "होम पर जाएं"
 }

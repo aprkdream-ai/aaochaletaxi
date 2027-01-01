@@ -1,4 +1,4 @@
 @extends('errors.minimal')
-@section('title', 'Server error')
+@section('title', __('Server error'))
 @section('code', '500')
-@section('message', 'Something went wrong on our side. Please try again shortly.')
+@section('message', __('Something went wrong on our side. Please try again shortly.'))

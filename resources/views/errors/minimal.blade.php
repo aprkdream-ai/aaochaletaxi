@@ -23,7 +23,7 @@
     <div class="code">@yield('code')</div>
     <h1>@yield('title')</h1>
     <p>@yield('message')</p>
-    <div class="actions"><a class="primary" href="{{ url('/') }}">Go to home</a><a class="ghost" href="{{ url('/contact') }}">Contact support</a></div>
+    <div class="actions"><a class="primary" href="{{ url('/') }}">{{ __('Go to home') }}</a><a class="ghost" href="{{ url('/contact') }}">{{ __('Contact support') }}</a></div>
 </main>
 </body>
 </html>
