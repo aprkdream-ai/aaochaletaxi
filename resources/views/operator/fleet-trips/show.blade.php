@@ -21,7 +21,7 @@
                     </div>
                 @endif
                 <dl class="row small mb-0">
-                    <dt class="col-sm-4 text-muted-2 fw-semibold">{{ __('Vehicle') }}</dt><dd class="col-sm-8"><a href="{{ route('operator.vehicles.show', $trip->vehicle_id) }}">{{ $trip->vehicle?->displayRegistration() }}</a> · {{ $trip->vehicle?->make }} {{ $trip->vehicle?->model }}</dd>
+                    <dt class="col-sm-4 text-muted-2 fw-semibold">{{ __('Vehicle') }}</dt><dd class="col-sm-8"><a @if ($link = \App\Support\PanelLink::to('operator.vehicles.show', $trip->vehicle_id)) href="{{ $link }}" @endif>{{ $trip->vehicle?->displayRegistration() }}</a> · {{ $trip->vehicle?->make }} {{ $trip->vehicle?->model }}</dd>
                     <dt class="col-sm-4 text-muted-2 fw-semibold">{{ __('Driver') }}</dt><dd class="col-sm-8">{{ $trip->driver?->name }} · <a href="tel:{{ $trip->driver?->phone }}">{{ $trip->driver?->phone }}</a></dd>
                     <dt class="col-sm-4 text-muted-2 fw-semibold">{{ __('Department') }}</dt><dd class="col-sm-8">{{ $trip->department?->label() ?? '—' }}</dd>
                     <dt class="col-sm-4 text-muted-2 fw-semibold">{{ __('Requested by') }}</dt><dd class="col-sm-8">{{ $trip->requested_by ?: '—' }}@if ($trip->requested_phone) · <a href="tel:{{ $trip->requested_phone }}">{{ $trip->requested_phone }}</a>@endif</dd>

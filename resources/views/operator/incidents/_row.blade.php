@@ -3,7 +3,7 @@
     <div class="d-flex flex-wrap align-items-center gap-3">
         <span class="date-tile"><b>{{ $i->occurred_on->format('d') }}</b><small>{{ $i->occurred_on->translatedFormat('M') }}</small></span>
         <div class="me-auto min-w-0">
-            <div class="fw-semibold">{{ FleetOptions::incidentTypes()[$i->type] ?? $i->type }}@if ($showVehicle) · <a href="{{ route('operator.vehicles.show', [$i->vehicle_id, 'tab' => 'incidents']) }}">{{ $i->vehicle?->displayRegistration() }}</a>@endif
+            <div class="fw-semibold">{{ FleetOptions::incidentTypes()[$i->type] ?? $i->type }}@if ($showVehicle) · <a @if ($link = \App\Support\PanelLink::to('operator.vehicles.show', [$i->vehicle_id, 'tab' => 'incidents'])) href="{{ $link }}" @endif>{{ $i->vehicle?->displayRegistration() }}</a>@endif
                 @if ($i->reference)<span class="text-muted-2 fw-normal">· {{ $i->reference }}</span>@endif</div>
             <div class="small text-muted-2 text-truncate" style="max-width:520px">{{ $i->description }}</div>
             <div class="small text-muted-2">@if ($i->driver){{ $i->driver->name }} · @endif @if ((float) $i->amount > 0){{ Money::format($i->amount, 0) }} · @endif {{ FleetOptions::claimStatuses()[$i->claim_status] }}@if ($i->settled_amount !== null) ({{ Money::format($i->settled_amount, 0) }})@endif

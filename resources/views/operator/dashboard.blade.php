@@ -42,10 +42,10 @@
     @endif
 
     <div class="row g-3 mb-4">
-        <div class="col-6 col-xl-3"><x-stat-card :label="__('Vehicles available')" :value="$fleet['vehicles_available'].' / '.$usage['vehicles']" icon="car-front" color="primary" :href="route('operator.vehicles.index')" :hint="$fleet['vehicles_maintenance'] ? __(':n in maintenance', ['n' => $fleet['vehicles_maintenance']]) : null" /></div>
-        <div class="col-6 col-xl-3"><x-stat-card :label="__('Drivers available')" :value="$fleet['drivers_available'].' / '.$usage['drivers']" icon="person-badge" color="success" :href="route('operator.drivers.index')" /></div>
+        <div class="col-6 col-xl-3"><x-stat-card :label="__('Vehicles available')" :value="$fleet['vehicles_available'].' / '.$usage['vehicles']" icon="car-front" color="primary" :href="\App\Support\PanelLink::to('operator.vehicles.index')" :hint="$fleet['vehicles_maintenance'] ? __(':n in maintenance', ['n' => $fleet['vehicles_maintenance']]) : null" /></div>
+        <div class="col-6 col-xl-3"><x-stat-card :label="__('Drivers available')" :value="$fleet['drivers_available'].' / '.$usage['drivers']" icon="person-badge" color="success" :href="\App\Support\PanelLink::to('operator.drivers.index')" /></div>
         <div class="col-6 col-xl-3"><x-stat-card :label="__('Fleet expenses this month')" :value="Money::format($fleet['expenses_month'], 0)" icon="fuel-pump" color="info" /></div>
-        <div class="col-6 col-xl-3">@php $docCount = collect($expiring)->whereIn('kind', ['vehicle', 'driver'])->count(); @endphp<x-stat-card :label="__('Documents expiring (30 d)')" :value="$docCount" icon="exclamation-triangle" :color="$docCount ? 'danger' : 'secondary'" :href="route('operator.vehicles.index', ['compliance' => 'attention'])" /></div>
+        <div class="col-6 col-xl-3">@php $docCount = collect($expiring)->whereIn('kind', ['vehicle', 'driver'])->count(); @endphp<x-stat-card :label="__('Documents expiring (30 d)')" :value="$docCount" icon="exclamation-triangle" :color="$docCount ? 'danger' : 'secondary'" :href="\App\Support\PanelLink::to('operator.vehicles.index', ['compliance' => 'attention'])" /></div>
     </div>
 
     <div class="row g-3">
@@ -111,7 +111,7 @@
                 <div class="card-header"><span class="d-flex align-items-center gap-2"><x-icon name="calendar-x" class="text-danger" />{{ __('Documents, EMIs & warranties') }}</span></div>
                 <div class="list-group list-group-flush list-modern">
                     @forelse ($expiring as $item)
-                        <a href="{{ $item['url'] }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                        <a @if ($link = \App\Support\PanelLink::filter($item['url'])) href="{{ $link }}" @endif class="list-group-item list-group-item-action d-flex align-items-center gap-3">
                             <span class="stat-ico tone-{{ $item['days'] < 0 ? 'danger' : 'warning' }}" style="width:2.2rem;height:2.2rem"><x-icon :name="['vehicle' => 'car-front', 'driver' => 'person-badge', 'emi' => 'cash-coin', 'part' => 'gear'][$item['kind']] ?? 'bell'" /></span>
                             <div class="me-auto min-w-0"><div class="fw-semibold text-truncate">{{ $item['name'] }}</div><div class="small text-muted-2">{{ $item['what'] }} · {{ $item['date'] }}</div></div>
                             <span class="badge-soft {{ $item['days'] < 0 ? 'danger' : ($item['days'] <= 7 ? 'danger' : 'warn') }}">{{ $item['days'] < 0 ? __('Expired') : trans_choice('{0} Today|{1} 1 day|[2,*] :n days', $item['days'], ['n' => $item['days']]) }}</span>
@@ -128,7 +128,7 @@
                     <div class="card-header"><span class="d-flex align-items-center gap-2"><x-icon name="clipboard-x" class="text-danger" />{{ __('Daily check problems') }}</span></div>
                     <div class="list-group list-group-flush list-modern">
                         @foreach ($checkIssues as $ci)
-                            <a href="{{ route('operator.vehicles.show', [$ci->vehicle_id, 'tab' => 'inspections']) }}" class="list-group-item list-group-item-action">
+                            <a @if ($link = \App\Support\PanelLink::to('operator.vehicles.show', [$ci->vehicle_id, 'tab' => 'inspections'])) href="{{ $link }}" @endif class="list-group-item list-group-item-action">
                                 <div class="d-flex justify-content-between gap-2"><span class="fw-semibold">{{ $ci->vehicle?->displayRegistration() }}</span><span class="small text-muted-2">{{ $ci->inspected_on->translatedFormat('d M') }} · {{ $ci->driver?->name }}</span></div>
                                 <div class="small text-danger text-truncate">{{ implode(', ', $ci->issueLabels()) }}</div>
                             </a>
@@ -140,7 +140,7 @@
                 <div class="card-header"><span class="d-flex align-items-center gap-2"><x-icon name="tools" class="text-warning" />{{ __('Service due') }}</span></div>
                 <div class="list-group list-group-flush list-modern">
                     @forelse ($services as $item)
-                        <a href="{{ $item['url'] }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                        <a @if ($link = \App\Support\PanelLink::filter($item['url'])) href="{{ $link }}" @endif class="list-group-item list-group-item-action d-flex align-items-center gap-3">
                             <div class="me-auto min-w-0"><div class="fw-semibold text-truncate">{{ $item['name'] }}</div><div class="small text-muted-2 text-truncate">{{ $item['what'] }} · {{ $item['date'] }}</div></div>
                             @php $overdue = ($item['days'] !== null && $item['days'] < 0) || ($item['km_left'] !== null && $item['km_left'] <= 0); @endphp
                             <span class="badge-soft {{ $overdue ? 'danger' : 'warn' }} text-nowrap">

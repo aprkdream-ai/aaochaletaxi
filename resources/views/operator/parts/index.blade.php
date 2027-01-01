@@ -36,7 +36,7 @@
                 @forelse ($parts as $p)
                     <tr>
                         <td><span class="fw-semibold">{{ FleetOptions::partTypes()[$p->type] }}</span> · {{ $p->label() }}@if ($p->vendor)<div class="text-muted-2">{{ $p->vendor }}</div>@endif</td>
-                        <td>@if ($p->status === 'fitted')<a href="{{ route('operator.vehicles.show', [$p->vehicle_id, 'tab' => 'parts']) }}">{{ $p->vehicle?->displayRegistration() }}</a><div class="text-muted-2">{{ FleetOptions::partPositions()[$p->position] ?? '' }}</div>@else<span class="badge-soft {{ $p->status === 'in_stock' ? 'ok' : 'muted' }}">{{ $p->status === 'in_stock' ? __('In stock') : __('Scrapped') }}</span>@endif</td>
+                        <td>@if ($p->status === 'fitted')<a @if ($link = \App\Support\PanelLink::to('operator.vehicles.show', [$p->vehicle_id, 'tab' => 'parts'])) href="{{ $link }}" @endif>{{ $p->vehicle?->displayRegistration() }}</a><div class="text-muted-2">{{ FleetOptions::partPositions()[$p->position] ?? '' }}</div>@else<span class="badge-soft {{ $p->status === 'in_stock' ? 'ok' : 'muted' }}">{{ $p->status === 'in_stock' ? __('In stock') : __('Scrapped') }}</span>@endif</td>
                         <td class="text-end fw-semibold">{{ number_format($p->totalKm()) }}</td>
                         <td class="text-end">{{ Money::format($p->cost, 0) }}</td>
                         <td>@if ($p->warranty_until)<x-expiry-badge :expiry="\App\Support\Expiry::of($p->warranty_until)" />@else — @endif</td>

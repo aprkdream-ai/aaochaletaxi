@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 — Test logins, role-aware links, Hindi narration
+- `php artisan demo:logins` (local only): fresh sample data and one login per role with one password.
+- Dashboards and reports no longer link to pages the signed-in role may not open (`App\Support\PanelLink`).
+- Hindi video narrated again with corrected pronunciation and more everyday wording.
+
 ## 2027-01-01 — Demo data removed from production
 - Demo businesses removed (backup `db-before-demo-remove-*`). While no demo is installed the site shows "Start free trial" instead
   of demo buttons, leaves `/demo` out of the menu and sitemap, and sends old `/demo` links to the video.

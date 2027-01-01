@@ -4,7 +4,7 @@
         :subtitle="__('Platform overview').' · '.now()->translatedFormat('l, d M Y')"
         :kpis="[
             ['label' => __('Active operators'), 'value' => $stats['operators_active'], 'icon' => 'buildings', 'href' => route('admin.tenants.index', ['status' => 'active'])],
-            ['label' => __('Revenue this month'), 'value' => \App\Support\Money::format($stats['revenue_month'], 0), 'icon' => 'graph-up-arrow', 'href' => route('admin.finance.reports')],
+            ['label' => __('Revenue this month'), 'value' => \App\Support\Money::format($stats['revenue_month'], 0), 'icon' => 'graph-up-arrow', 'href' => \App\Support\PanelLink::to('admin.finance.reports')],
             ['label' => __('Bookings this month'), 'value' => number_format($stats['bookings_month']), 'icon' => 'journal-text'],
             ['label' => __('Pending approval'), 'value' => $stats['operators_pending'], 'icon' => 'hourglass-split', 'href' => route('admin.tenants.index', ['status' => 'pending'])],
         ]">
@@ -28,10 +28,10 @@
     @endif
 
     <div class="row g-3 mb-4">
-        <div class="col-6 col-xl-3"><x-stat-card :label="__('Trial / Paid')" :value="$stats['trials'].' / '.$stats['paid']" icon="credit-card" color="info" :href="route('admin.subscriptions.index')" /></div>
+        <div class="col-6 col-xl-3"><x-stat-card :label="__('Trial / Paid')" :value="$stats['trials'].' / '.$stats['paid']" icon="credit-card" color="info" :href="\App\Support\PanelLink::to('admin.subscriptions.index')" /></div>
         <div class="col-6 col-xl-3"><x-stat-card :label="__('Customers')" :value="$stats['customers']" icon="people" color="primary" :hint="trans_choice('{0} No new enquiries|{1} :n new enquiry|[2,*] :n new enquiries', $stats['enquiries'], ['n' => $stats['enquiries']])" /></div>
-        <div class="col-6 col-xl-3"><x-stat-card :label="__('Expiring in 7 days')" :value="$stats['expiring']" icon="alarm" color="warning" :href="route('admin.subscriptions.index', ['expiring' => 1])" /></div>
-        <div class="col-6 col-xl-3"><x-stat-card :label="__('Open tickets · KYC')" :value="$stats['tickets'].' · '.$stats['kyc_pending']" icon="life-preserver" color="danger" :href="route('admin.support.index')" /></div>
+        <div class="col-6 col-xl-3"><x-stat-card :label="__('Expiring in 7 days')" :value="$stats['expiring']" icon="alarm" color="warning" :href="\App\Support\PanelLink::to('admin.subscriptions.index', ['expiring' => 1])" /></div>
+        <div class="col-6 col-xl-3"><x-stat-card :label="__('Open tickets · KYC')" :value="$stats['tickets'].' · '.$stats['kyc_pending']" icon="life-preserver" color="danger" :href="\App\Support\PanelLink::to('admin.support.index')" /></div>
     </div>
 
     <div class="card panel-card mb-4">
