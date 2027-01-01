@@ -15,7 +15,9 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Plain language choice (en/hi), readable on error pages that run without a session.
+        $middleware->encryptCookies(except: [SetLocale::COOKIE]);
         $middleware->prepend(ResetTenantContext::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->append(RunWebScheduler::class);
@@ -47,5 +51,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn ($request) => route($request->user()->homeRoute()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if (! $request->route()) {
+                SetLocale::apply($request);
+            }
+        });
         $exceptions->dontReportDuplicates();
     })->create();

@@ -23,14 +23,20 @@ class SetLocale
             self::remember($request, $query);
         }
 
-        $locale = collect([$request->session()->get('locale'), $request->cookie(self::COOKIE)])->first(fn ($l) => self::supported($l))
+        self::apply($request, $request->session()->get('locale'));
+
+        return $next($request);
+    }
+
+    /** Also used for "page not found", which runs without a session so that bots cost no database work. */
+    public static function apply(Request $request, mixed $preferred = null): void
+    {
+        $locale = collect([$preferred, $request->cookie(self::COOKIE)])->first(fn ($l) => self::supported($l))
             ?? (str_starts_with(strtolower((string) $request->header('Accept-Language')), 'hi') ? 'hi' : null);
 
         if ($locale !== null) {
             app()->setLocale($locale);
         }
-
-        return $next($request);
     }
 
     public static function supported(mixed $locale): bool

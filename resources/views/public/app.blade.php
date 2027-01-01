@@ -10,10 +10,12 @@
                     <div class="eyebrow on-dark">{{ __('Mobile app') }}</div>
                     <h1 class="mb-3">{{ __('Your taxi business in your pocket') }}</h1>
                     <p class="lead mb-4">{{ __('One app for owners, drivers and customers. Log in and it opens the right screen for you.') }}</p>
+                    <div class="d-flex flex-wrap gap-3">
                     @if ($apk)
                         <a href="{{ $apk['url'] }}" class="btn btn-primary btn-lg" download data-turbo="false"><x-icon name="android2" />{{ __('Download for Android') }}<span class="opacity-75 small">{{ $apk['size'] }}</span></a>
                     @endif
                     <a href="#iphone" class="btn btn-glass btn-lg"><x-icon name="apple" />{{ __('I have an iPhone') }}</a>
+                    </div>
                     <div class="hero-points mt-4">
                         <span class="d-inline-flex align-items-center gap-2"><x-icon name="download" />{{ __('Very small size') }}</span>
                         <span class="d-inline-flex align-items-center gap-2"><x-icon name="arrow-repeat" />{{ __('Updates on its own') }}</span>

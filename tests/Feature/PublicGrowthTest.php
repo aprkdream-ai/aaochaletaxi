@@ -136,4 +136,10 @@ class PublicGrowthTest extends TestCase
         $this->assertStringContainsString('100 किमी', $shown['lines'][0]['detail']);
         $this->assertSame($snap['total'], $shown['total']);
     }
+
+    public function test_page_not_found_uses_the_chosen_language(): void
+    {
+        $this->withUnencryptedCookie('lang', 'hi')->get('/no-such-page')->assertNotFound()->assertSee(trans('Page not found', [], 'hi'));
+        $this->get('/locale/hi')->assertPlainCookie('lang', 'hi');
+    }
 }
