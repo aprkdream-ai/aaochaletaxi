@@ -17,6 +17,7 @@
 <link rel="manifest" href="{{ $manifest ?? asset('site.webmanifest') }}">
 @php try { $fontUrl = \Illuminate\Support\Facades\Vite::asset('resources/fonts/plus-jakarta-sans-latin.woff2'); } catch (\Throwable) { $fontUrl = null; } @endphp
 @if ($fontUrl)<link rel="preload" href="{{ $fontUrl }}" as="font" type="font/woff2" crossorigin>@endif
+@if ($fontUrl && app()->getLocale() === 'hi')<link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/noto-sans-devanagari.woff2') }}" as="font" type="font/woff2" crossorigin>@endif
 @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 @if ($turbo)
 {{-- Panels use Turbo Drive (no full reloads; Turbo prefetches on hover itself). No snapshot cache: Alpine state is never restored stale. --}}

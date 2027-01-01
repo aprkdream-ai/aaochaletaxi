@@ -71,7 +71,7 @@
                 <div class="col-lg-6 col-xl-7">
                     <div class="device-stage">
                         <x-browser-frame name="dashboard" :alt="__('Owner dashboard of AaoChaleTaxi')" eager />
-                        <x-shot name="driver-home" :alt="__('Driver app')" portrait eager class="phone-shot" />
+                        <x-shot name="driver-home" :alt="__('Driver app')" portrait eager sizes="150px" class="phone-shot" />
                     </div>
                 </div>
             </div>

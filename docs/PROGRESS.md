@@ -147,7 +147,7 @@ Original release steps:
 ## Growth release — 2027-01-01
 - [x] Live demo, user guide (web + PDF), video (hi/en), Android app, full Hindi, SEO pages, speed, `docs/MARKETING_PLAN.md`
 - [x] 262 tests green on SQLite + MariaDB
-- [x] Owner decision (2027-01-01): no demo data on production; removed. `demo:data install` brings demo pages back automatically
+- [x] Owner decision (2027-01-01, later the same day): sample business IS on production for demos/testing (`demo:logins --force`); public demo pages show while it exists
 - [ ] Owner: back up `~/aaochaletaxi-keys`, upload videos to YouTube, Google Search Console
 - Known limit: Hindi typed by users (names, notes) does not render in dompdf PDFs; on-screen Print works.
-- Local testing: `php artisan demo:logins` → every role, password `Test@12345` (command refuses to run on production).
+- Local testing: `php artisan demo:logins` → every role, password `Test@12345` (on production: random strong password, sample business only).

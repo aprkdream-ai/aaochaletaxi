@@ -4,7 +4,6 @@ import Modal from 'bootstrap/js/src/modal.js';
 import Offcanvas from 'bootstrap/js/src/offcanvas.js';
 import Toast from 'bootstrap/js/src/toast.js';
 import Alpine from 'alpinejs';
-import * as Turbo from '@hotwired/turbo';
 import './suggest.js';
 
 const t = (s) => window.__ui?.t?.[s] || s; // server-side translations (see components/head.blade.php)
@@ -32,6 +31,18 @@ Alpine.data('quoteForm', (initial = 'outstation_oneway') => ({
     },
     pick(group) {
         this.trip = { outstation: 'outstation_oneway', local: 'local', transfer: 'airport', rental: 'hourly' }[group];
+    },
+}));
+
+// Explainer video: poster in the right size, only when the video is close to the screen.
+Alpine.data('lazyVideo', (lang, posters) => ({
+    lang, near: false, poster: {},
+    init() {
+        const small = this.$el.clientWidth * Math.min(devicePixelRatio || 1, 2) <= 760;
+        for (const l in posters) this.poster[l] = posters[l][small ? 1 : 0];
+        if (!('IntersectionObserver' in window)) { this.near = true; return; }
+        const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { this.near = true; io.disconnect(); } }, { rootMargin: '400px' });
+        io.observe(this.$el);
     },
 }));
 
@@ -225,8 +236,13 @@ Alpine.data('razorpayCheckout', (orderUrl) => ({
 
 // ---------- Turbo Drive (operator & admin panels only: <body data-turbo="true">) ----------
 // Forms and links in the panels submit/navigate without a full page reload; everything else stays a normal page load.
-Turbo.session.drive = false;
-Turbo.setProgressBarDelay(120);
+// Loaded only there, so public pages stay light.
+if (document.body.dataset.turbo === 'true') {
+    import('@hotwired/turbo').then((Turbo) => {
+        Turbo.session.drive = false;
+        Turbo.setProgressBarDelay(120);
+    });
+}
 const PANEL = /^\/(app|admin)(\/|$)/;
 const FULL_LOAD = /\/(pdf|file|photo|export|download)(\/|$|\?)|invoice|\/locale\//;
 document.addEventListener('turbo:click', (e) => {

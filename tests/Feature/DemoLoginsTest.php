@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Tenant;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -30,10 +31,17 @@ class DemoLoginsTest extends TestCase
         }
     }
 
-    public function test_it_refuses_to_run_on_production(): void
+    public function test_production_gets_only_the_sample_business(): void
     {
+        $admin = User::factory()->superAdmin()->create();
         $this->app['env'] = 'production';
-        $this->artisan('demo:logins')->assertFailed();
-        $this->assertSame(0, User::query()->count());
+        $this->artisan('demo:logins', ['--password' => 'short', '--force' => true])->assertFailed();
+        $this->artisan('demo:logins', ['--password' => 'A-long-pass-2027', '--force' => true])->assertSuccessful();
+
+        $this->assertSame([$admin->id], User::query()->whereNull('tenant_id')->where('type', '!=', 'customer')->pluck('id')->all());
+        $tenant = Tenant::query()->where('email', 'owner@shivtravels.test')->sole();
+        $this->assertFalse($tenant->settings['notify_customers']);
+        $this->artisan('demo:data', ['action' => 'remove', '--force' => true])->assertSuccessful();
+        $this->assertSame([$admin->id], User::withTrashed()->pluck('id')->all());
     }
 }

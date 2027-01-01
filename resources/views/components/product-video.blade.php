@@ -1,4 +1,4 @@
-{{-- Explainer video in the visitor's language. preload=none keeps the page fast; only the poster is loaded. --}}
+{{-- Explainer video in the visitor's language. preload=none keeps the page fast; the poster loads when the video is near the screen. --}}
 @php
     $loc = app()->getLocale() === 'hi' ? 'hi' : 'en';
     $other = $loc === 'hi' ? 'en' : 'hi';
@@ -10,9 +10,9 @@
     $src = fn (string $l) => asset("media/video/aaochaletaxi-$l.mp4").'?v='.substr((string) @md5_file(public_path("media/video/captions-$l.vtt")), 0, 8);
 @endphp
 @if ($uploaded)
-    <div x-data="{ lang: '{{ $loc }}' }" {{ $attributes }}>
+    <div x-data="lazyVideo(@js($loc), @js(['hi' => [$ver('poster-hi.webp'), $ver('poster-hi-sm.webp')], 'en' => [$ver('poster-en.webp'), $ver('poster-en-sm.webp')]]))" {{ $attributes }}>
         @foreach ([$loc, $other] as $l)
-            <video x-show="lang === '{{ $l }}'" @if ($l !== $loc) x-cloak @endif x-effect="if (lang !== '{{ $l }}') $el.pause()" class="video-box" controls playsinline preload="none" width="1280" height="720" @if ($l === $loc) poster="{{ asset("media/video/poster-$l.webp") }}" @else :poster="lang === '{{ $l }}' ? '{{ asset("media/video/poster-$l.webp") }}' : null" @endif aria-label="{{ __('How AaoChaleTaxi works') }}">
+            <video x-show="lang === '{{ $l }}'" @if ($l !== $loc) x-cloak @endif x-effect="if (lang !== '{{ $l }}') $el.pause()" class="video-box" controls playsinline preload="none" width="1280" height="720" :poster="near && lang === '{{ $l }}' ? poster['{{ $l }}'] : null" aria-label="{{ __('How AaoChaleTaxi works') }}">
                 <source src="{{ $src($l) }}" type="video/mp4">
                 <track kind="captions" src="{{ $ver("captions-$l.vtt") }}" srclang="{{ $l }}" label="{{ $l === 'hi' ? 'हिन्दी' : 'English' }}">
                 <a href="{{ $src($l) }}">{{ __('Download the video') }}</a>

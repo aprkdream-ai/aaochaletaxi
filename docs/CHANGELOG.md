@@ -1,7 +1,13 @@
 # Changelog
 
+## 2027-01-01 — Mobile speed, sample business back on production
+- No layout shift: fonts are `font-display: optional` and preloaded (Hindi font on Hindi pages). Images have phone sizes (`-sm.webp`),
+  the video poster loads near the screen, Turbo loads only in the panels (public script 70 → 46 KB gzip), media cached for a year with `?v=`.
+- Footer "Start free trial" button was unreadable (contrast) — fixed.
+- `demo:logins` also works on production: only the sample business gets logins, 12+ character password; customer messages are off for it.
+
 ## 2027-01-01 — Test logins, role-aware links, Hindi narration
-- `php artisan demo:logins` (local only): fresh sample data and one login per role with one password.
+- `php artisan demo:logins`: fresh sample data and one login per role with one password.
 - Dashboards and reports no longer link to pages the signed-in role may not open (`App\Support\PanelLink`).
 - Hindi video narrated again with corrected pronunciation and more everyday wording.
 

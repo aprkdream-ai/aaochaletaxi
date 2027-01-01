@@ -37,7 +37,7 @@ RedirectMatch 404 /\.(git|env)(/|$)
 </IfModule>
 SetEnvIf Request_URI "^/build/" IS_BUILD_ASSET
 
-# Android app download + screenshots and video (names stay the same between releases, so a shorter cache)
+# Android app download + screenshots and video (pages link them with ?v=, downloads keep a short cache)
 <IfModule mod_mime.c>
     AddType application/vnd.android.package-archive .apk
     AddType text/vtt .vtt
@@ -46,6 +46,6 @@ SetEnvIf Request_URI "^/build/" IS_BUILD_ASSET
 SetEnvIf Request_URI "^/media/" IS_MEDIA_ASSET
 SetEnvIf Request_URI "^/downloads/" IS_DOWNLOAD
 <IfModule mod_headers.c>
-    Header set Cache-Control "public, max-age=604800" env=IS_MEDIA_ASSET
+    Header set Cache-Control "public, max-age=31536000, immutable" env=IS_MEDIA_ASSET
     Header set Cache-Control "public, max-age=3600" env=IS_DOWNLOAD
 </IfModule>

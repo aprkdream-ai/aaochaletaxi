@@ -46,7 +46,7 @@
             </ul>
             <div class="d-flex align-items-center gap-2">
                 <div class="dropdown">
-                    <button class="btn btn-glass btn-sm px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Language') }}">
+                    <button class="btn btn-glass btn-sm px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ strtoupper(app()->getLocale()) }} – {{ __('Language') }}">
                         <x-icon name="translate" /><span class="text-uppercase small">{{ app()->getLocale() }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">

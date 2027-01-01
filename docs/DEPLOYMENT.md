@@ -141,5 +141,5 @@ Local commits cb44635 … (8A–8E + Phase 10). Deploy only when the owner appro
 
 ## 9. Public files outside the release
 `remote-deploy.sh` copies (never deletes) `media/`, `downloads/`, `favicon.ico` and `.well-known/assetlinks.json` into `public_html`.
-Android app build and signing: `mobile/android/README.md`. Production has no demo data (owner's decision);
-`php artisan demo:data install` would bring the demo pages back. Keep `DEMO_AUTO_REFRESH` unset.
+Android app build and signing: `mobile/android/README.md`. Sample business on production: `php artisan demo:logins --force`
+(prints a new password). Remove: `php artisan demo:data remove --force`. Keep `DEMO_AUTO_REFRESH` unset: it would reset the passwords.

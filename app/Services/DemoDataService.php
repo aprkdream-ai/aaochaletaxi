@@ -47,6 +47,8 @@ class DemoDataService
 
     public const DRIVER_PHONE = '9811122233';
 
+    public const CUSTOMER_EMAIL = 'customer@aaochale.test';
+
     public const PENDING_EMAIL = 'owner@ganeshcabs.test';
 
     public function __construct(
@@ -92,7 +94,9 @@ class DemoDataService
         DB::transaction(function () use ($admin, $passwords, $withInvoice, $suffix, &$enquiryIds) {
             $owner = $this->onboarding->register(['business_name' => 'Shiv Travels'.$suffix, 'city' => 'Ahmedabad', 'state' => 'Gujarat', 'name' => 'Ramesh Patel', 'email' => self::ACTIVE_EMAIL, 'phone' => '9876500001', 'password' => $passwords['owner']]);
             $tenant = $owner->tenant;
-            $tenant->forceFill(['address_line' => 'CG Road, Navrangpura', 'pincode' => '380009', 'legal_name' => 'Shiv Travels'.$suffix, 'gstin' => '24ABCDE1234F1Z5', 'pan' => 'ABCDE1234F', 'business_type' => BusinessType::Both, 'marketplace_enabled' => true])->save();
+            $tenant->forceFill(['address_line' => 'CG Road, Navrangpura', 'pincode' => '380009', 'legal_name' => 'Shiv Travels'.$suffix, 'gstin' => '24ABCDE1234F1Z5', 'pan' => 'ABCDE1234F', 'business_type' => BusinessType::Both, 'marketplace_enabled' => true,
+                // Sample phone numbers may belong to real people: trying out a booking must never message them.
+                'settings' => ['notify_customers' => false] + ($tenant->settings ?? [])])->save();
             foreach (['Ahmedabad', 'Gandhinagar', 'Vadodara'] as $city) {
                 $row = new TenantServiceCity(['city' => $city]);
                 $row->tenant_id = $tenant->id;
@@ -233,6 +237,8 @@ class DemoDataService
                 User::withTrashed()->whereIn('tenant_id', $tenantIds)->forceDelete();
                 Tenant::withTrashed()->whereIn('id', $tenantIds)->forceDelete();
             });
+
+            User::withTrashed()->where('email', self::CUSTOMER_EMAIL)->forceDelete();
 
             $marker = json_decode((string) PlatformSetting::getValue(self::MARKER), true) ?: [];
             ContactMessage::whereIn('id', $marker['enquiries'] ?? [])->delete();
