@@ -11,6 +11,7 @@
 - Owner email shown on contact page and guide; new leads are emailed to it.
 - Demo businesses never appear in the public marketplace in production.
 - Speed: Hindi web font loads only on Hindi pages, second video poster only when chosen.
+- Fix: short database refusals by the hosting under load no longer show an error page; the connection is retried.
 - Fixes: cut-off amounts on dashboard cards, crowded menu on small laptops, sideways scroll on phones, English fare labels in Hindi.
 
 ## 2026-11-24 — No page reloads in panels (Turbo) + two fixes

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\MessageLog;
 use App\Models\User;
 use App\Services\Messaging\MailConfigurator;
+use App\Support\Database\RetryingMySqlConnector;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+        $this->app->bind('db.connector.mysql', RetryingMySqlConnector::class);
     }
 
     public function boot(): void
