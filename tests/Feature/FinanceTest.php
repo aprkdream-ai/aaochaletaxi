@@ -115,6 +115,18 @@ class FinanceTest extends TestCase
         $this->actingAs($this->owner)->get(route('operator.reports.index', ['tab' => 'gst']))->assertOk()->assertSee($cn->number);
     }
 
+    public function test_credit_note_number_never_meets_a_bill_number(): void
+    {
+        $this->tenant->forceFill(['slug' => 'raj-cabs'])->save(); // bills are RAJC/…, which a credit note used to be as well
+        $b = $this->completedBooking();
+        $this->actingAs($this->owner)->post(route('operator.invoices.store', $b))->assertRedirect();
+        $inv = Invoice::withoutGlobalScopes()->sole();
+        $this->assertStringStartsWith('RAJC/', $inv->number);
+        $this->post(route('operator.invoices.credit-note', $inv), ['reason' => 'Wrong name'])->assertRedirect();
+        $this->assertStringStartsWith('RAJN/', Invoice::withoutGlobalScopes()->where('type', 'credit_note')->sole()->number);
+        $this->assertSame('credited', $inv->fresh()->status);
+    }
+
     public function test_customer_can_download_invoice_from_tracking_page(): void
     {
         $b = $this->completedBooking();

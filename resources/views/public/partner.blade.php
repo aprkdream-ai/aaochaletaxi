@@ -9,7 +9,8 @@
         __('Is my business data safe?') => __('Each operator’s data is kept separate and is accessible only to your authorised staff. We use HTTPS, encrypted secrets and audit logs.'),
     ];
 @endphp
-<x-layouts.public :title="__('Price of taxi and fleet management software')" :description="__('See features and monthly price of AaoChaleTaxi: taxi booking, fleet, company contract billing, driver app and GST bills. Free trial, no card needed.')">
+<x-layouts.public :title="__('Taxi Management Software Price in India')" :description="__('See features and monthly price of AaoChaleTaxi: taxi booking, fleet, company contract billing, driver app and GST bills. Free trial, no card needed.')">
+    <x-slot:head><x-json-ld :data="\App\Support\Seo::software($plans->pluck('price_monthly')->map(fn ($p) => (float) $p)->filter()->values()->all())" /></x-slot:head>
     <x-page-hero :eyebrow="__('For taxi operators')" :title="__('Grow your taxi business with AaoChaleTaxi')" :lead="__('Bookings, dispatch, fleet, drivers, invoices and reports — one simple dashboard. Start free, upgrade when you grow.')" :crumbs="[__('For operators') => null]">
         <div class="d-flex flex-wrap gap-2 mt-4">
             <a href="{{ route('register.operator') }}" class="btn btn-primary btn-lg">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>

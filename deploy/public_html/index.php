@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
+header_remove('X-Powered-By');
 
 // Resolve the `current` symlink ourselves: PHP's realpath cache (long TTL on LiteSpeed) would otherwise keep
 // serving the previous release for minutes after a deploy. Including the release by its full path also gives

@@ -6,10 +6,6 @@ Disallow: /driver
 Disallow: /account
 Disallow: /open
 Disallow: /locale/
-Disallow: /b/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /reset-password
+Disallow: /suggest/
 
-Sitemap: https://aaochaletaxi.com/sitemap.xml
+Sitemap: https://www.aaochaletaxi.com/sitemap.xml

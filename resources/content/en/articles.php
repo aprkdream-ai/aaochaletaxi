@@ -2,12 +2,12 @@
 
 /*
  * Articles for owners (/blog). Keys are the URL. Same keys and same number of sections in hi/articles.php.
- * Section: h (heading), p (paragraphs), list, table (first row = head). "solution" = matching page in solutions.php.
+ * Section: h (heading), p (paragraphs), list, table (first row = head). "solution" = matching page in solutions.php, "also" = other pages that link here.
  * Change "updated" when the facts are checked again; tax rules were last checked on that day.
  */
 return [
     'give-vehicle-on-contract-to-company' => [
-        'title' => 'How to give your vehicle on contract to a company', 'updated' => '2027-01-02', 'solution' => 'contract', 'icon' => 'building-check',
+        'title' => 'How to give your vehicle on contract to a company', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'contract', 'also' => ['truck', 'jcb'], 'icon' => 'building-check',
         'description' => 'Give your car, tipper, truck or JCB on monthly contract to a mine, plant or company: papers needed, how to set the rate, GST, TDS, log sheet and getting paid on time.',
         'intro' => 'Coal mines, power plants, cement and steel plants and big offices hire cars, tippers, water tankers and machines every month. To get this work you need complete vehicle papers, a GST number in most cases, a rate that covers your cost, and a log sheet signed every month.',
         'sections' => [
@@ -52,7 +52,7 @@ return [
         ],
     ],
     'vehicle-log-sheet-format' => [
-        'title' => 'Vehicle log sheet format, with free PDF', 'updated' => '2027-01-02', 'solution' => 'contract', 'icon' => 'clipboard-check', 'download' => 'vehicle-log-sheet.pdf',
+        'title' => 'Vehicle log sheet format, with free PDF', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'contract', 'also' => ['truck', 'jcb'], 'icon' => 'clipboard-check', 'download' => 'vehicle-log-sheet.pdf',
         'description' => 'Simple monthly log sheet format for cars, tippers and machines working in a company. Which columns to keep, common mistakes, and a free PDF to print.',
         'intro' => 'A log sheet shows on which days your vehicle worked, how many km or hours it ran, and who signed for it. The company checks your bill against it. Use one sheet per vehicle per month.',
         'sections' => [
@@ -80,7 +80,7 @@ return [
         ],
     ],
     'start-taxi-business-india' => [
-        'title' => 'How to start a taxi business in India', 'updated' => '2027-01-02', 'solution' => 'taxi', 'icon' => 'car-front',
+        'title' => 'How to start a taxi business in India', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'taxi', 'icon' => 'car-front',
         'description' => 'Start a taxi business step by step: which car to buy, commercial papers and permit, monthly cost and income example, and how to get your first customers.',
         'intro' => 'You can start with one commercial car. You need a yellow number plate, permit, fitness, commercial insurance and a driver with a proper licence. Before buying, work out how many km a month the car must run to cover its EMI and costs.',
         'sections' => [
@@ -114,7 +114,7 @@ return [
         ],
     ],
     'outstation-taxi-fare-calculation' => [
-        'title' => 'How to calculate outstation taxi fare', 'updated' => '2027-01-02', 'solution' => 'taxi', 'icon' => 'calculator',
+        'title' => 'How to calculate outstation taxi fare', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'taxi', 'icon' => 'calculator',
         'description' => 'Outstation taxi fare formula with examples: per km rate, minimum km per day, driver allowance, night charge, toll and GST for round trip and one-way.',
         'intro' => 'Outstation fare = km to be charged × rate per km + driver allowance for each day + toll, parking and state tax + GST. In a round trip there is a minimum km for each day, mostly 250 or 300 km.',
         'sections' => [
@@ -141,7 +141,7 @@ return [
         ],
     ],
     'taxi-gst-bill' => [
-        'title' => 'Taxi GST bill: rate, format and example', 'updated' => '2027-01-02', 'solution' => 'taxi', 'icon' => 'receipt',
+        'title' => 'Taxi GST bill: rate, format and example', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'taxi', 'also' => ['billing'], 'icon' => 'receipt',
         'description' => 'How to make a GST bill for taxi and car rental: 5% or 18%, CGST, SGST and IGST, what to write on the bill, reverse charge for companies, with an example.',
         'intro' => 'Most taxi owners charge 5% GST and do not claim input credit on car purchase and expenses. The other option is 18% with full input credit. The 12% option ended on 22 September 2025. For a customer in the same state, write CGST and SGST; for another state, IGST.',
         'sections' => [
@@ -170,7 +170,7 @@ return [
         ],
     ],
     'driver-salary-and-settlement' => [
-        'title' => 'How to keep driver salary and cash accounts', 'updated' => '2027-01-02', 'solution' => 'driver', 'icon' => 'person-badge',
+        'title' => 'How to keep driver salary and cash accounts', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'driver', 'also' => ['drivers'], 'icon' => 'person-badge',
         'description' => 'Simple way to settle a taxi driver’s account every month: salary, trip allowance, advance, toll paid by the driver and cash collected, with an example.',
         'intro' => 'Settle the driver’s account with one formula: salary + allowance + money the driver spent for you, minus advance, minus customer cash still with the driver. Write each item on the day it happens, not at the end of the month.',
         'sections' => [
@@ -197,7 +197,7 @@ return [
         ],
     ],
     'taxi-documents-renewal' => [
-        'title' => 'Taxi and commercial vehicle papers: when to renew', 'updated' => '2027-01-02', 'solution' => 'fleet', 'icon' => 'folder2-open',
+        'title' => 'Taxi and commercial vehicle papers: when to renew', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'fleet', 'icon' => 'folder2-open',
         'description' => 'List of papers for a taxi, truck or bus in India with renewal time: fitness, insurance, permit, PUC, road tax and driving licence. Never miss a date.',
         'intro' => 'A commercial vehicle needs RC, fitness, insurance, permit, PUC and road tax, and the driver needs a valid licence. Fitness is renewed every 2 years until the vehicle is 8 years old, and after that every year. Insurance is renewed every year.',
         'sections' => [
@@ -223,7 +223,7 @@ return [
         ],
     ],
     'reduce-diesel-cost' => [
-        'title' => 'How to reduce fuel cost of taxis and trucks', 'updated' => '2027-01-02', 'solution' => 'fleet', 'icon' => 'fuel-pump',
+        'title' => 'How to reduce fuel cost of taxis and trucks', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'fleet', 'also' => ['expense', 'truck'], 'icon' => 'fuel-pump',
         'description' => 'Practical ways to cut diesel and CNG cost: measure mileage the right way, find fuel theft, correct tyre air, service on time. With an easy calculation.',
         'intro' => 'First measure, then save. Fill the tank full each time, write the litres and the km, and see the mileage of every vehicle. When mileage falls suddenly, the reason is usually tyre air, service, driving style, a different route or theft.',
         'sections' => [
@@ -254,6 +254,101 @@ return [
         'faqs' => [
             ['How often should I check mileage?', 'At every full fill. In AaoChaleTaxi it is calculated on its own, and a sudden drop is marked.'],
             ['Does AC use more fuel?', 'Yes, somewhat. But in a taxi the customer’s comfort comes first. Save on tyre air, service and empty running.'],
+        ],
+    ],
+    'taxi-business-profit-calculation' => [
+        'title' => 'Taxi business profit calculation, with example', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'expense', 'also' => ['taxi'], 'icon' => 'graph-up-arrow',
+        'description' => 'How to calculate the real profit of a taxi: fixed cost, running cost per km, break-even km and empty running, with a simple monthly example in rupees.',
+        'intro' => 'Profit = money received − running cost − fixed cost. Running cost grows with every km (fuel, tyres, service). Fixed cost comes every month even if the car stands still (EMI, driver, insurance). First find how many km are needed to cover the fixed cost. Profit starts after that.',
+        'sections' => [
+            ['h' => 'Step 1: fixed cost of the month', 'p' => ['These do not change with km. Divide yearly payments by 12. All numbers here are an example:'], 'table' => [
+                ['Cost', 'In a month'], ['EMI', '₹12,000'], ['Driver salary', '₹12,000'], ['Insurance, tax, permit, fitness', '₹4,000'], ['Phone, parking, software', '₹1,000'], ['Total', '₹29,000'],
+            ]],
+            ['h' => 'Step 2: running cost of one km', 'table' => [
+                ['Cost', 'Per km'], ['Diesel: ₹90 ÷ 18 km', '₹5.00'], ['Service and oil', '₹0.70'], ['Tyres', '₹0.50'], ['Small repairs', '₹0.30'], ['Total', '₹6.50'],
+            ]],
+            ['h' => 'Step 3: find the break-even km', 'p' => [
+                'If you get ₹13 for a km and spend ₹6.50, then ₹6.50 is left. ₹29,000 ÷ ₹6.50 = about 4,460 km.',
+                'So this car must run about 4,460 paid km in a month only to cover its cost. At 5,500 paid km the profit is about ₹6,750.',
+            ]],
+            ['h' => 'Empty km change everything', 'p' => ['Say the car runs 5,500 km but 1,000 km are empty. You get money for only 4,500 km (₹58,500) but pay running cost for all 5,500 km (₹35,750). After the fixed cost of ₹29,000, you are ₹6,250 in loss. The same car, the same month.']],
+            ['h' => 'Four ways to increase profit', 'list' => [
+                'Find a customer for the way back, even at a lower fare.',
+                'Take one monthly contract so that the fixed cost is safe.',
+                'Check mileage at every full tank.',
+                'Charge night, waiting and extra km as agreed. Many owners forget to add them.',
+            ]],
+            ['h' => 'Check every car separately', 'p' => ['With three cars, two may earn and one may eat the profit. A total account hides this. Look at income and cost of each car every month. Then decide to repair, sell or give it other work.']],
+        ],
+        'faqs' => [
+            ['Should I count my own salary if I drive myself?', 'Yes. Count what you would pay a driver. Otherwise you will think the business earns, while it is only your own work.'],
+            ['Should the fall in the car’s price be counted?', 'Yes, if there is no EMI. Keep some money aside every month for the next car.'],
+        ],
+    ],
+    'fleet-management-software-vs-excel' => [
+        'title' => 'Fleet management software vs Excel: which is better?', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'fleet', 'icon' => 'table',
+        'description' => 'Excel or fleet software for your taxis and trucks? An honest comparison of cost, reminders, mistakes, driver entry and GST bills, and when Excel is enough.',
+        'intro' => 'Excel is enough if you have one or two vehicles, one person writes everything, and you look at the sheet every day. Software becomes useful when papers, drivers and payments are too many to remember, or when more than one person has to write.',
+        'sections' => [
+            ['h' => 'Comparison', 'table' => [
+                ['Work', 'Excel', 'Software'], ['Price', 'Free or already on your computer', 'Monthly plan'], ['Paper expiry', 'You have to open the sheet and look', 'Reminder comes on its own'], ['Driver’s entry', 'Phone call or WhatsApp, then typing', 'Driver writes on the phone'], ['Same car booked twice', 'Nothing stops it', 'Busy car cannot be chosen'], ['GST bill', 'Separate file, number by hand', 'Made from the booking, number in series'], ['Who changed what', 'Difficult to know', 'Separate login for each person'], ['Your own special format', 'Anything you like', 'Only what the software has'],
+            ]],
+            ['h' => 'When Excel is the right choice', 'list' => ['One or two vehicles and very few trips', 'You are good with formulas and write every day', 'You need a special report only for yourself']],
+            ['h' => 'Signs that Excel is not enough now', 'list' => [
+                'A paper expired in the last year and you paid a fine.',
+                'You found an unpaid bill after many weeks.',
+                'There are three copies of the same file and nobody knows which is correct.',
+                'Month-end account takes more than one day.',
+            ]],
+            ['h' => 'How to move without trouble', 'list' => [
+                'Add only vehicles, drivers and paper dates on the first day.',
+                'Write all new bookings in the software. Keep old ones in Excel.',
+                'Run both for two weeks and compare.',
+                'Keep the old file safe. Do not delete it.',
+            ]],
+            ['h' => 'One question to ask any software', 'p' => ['“Can I take my data out?” Choose a software that lets you download your reports. In AaoChaleTaxi the reports download in CSV, which opens in Excel. So you can use both together.']],
+        ],
+        'faqs' => [
+            ['Is there a free trial?', 'Yes, AaoChaleTaxi has a free trial and needs no card. Test it with your own two vehicles before you decide.'],
+            ['Can I import my Excel sheet?', 'Not at present. Vehicles and drivers are added in the software with a short form.'],
+        ],
+    ],
+    'best-taxi-management-software-india' => [
+        'title' => 'Best taxi management software in India: how to choose', 'published' => '2027-01-02', 'updated' => '2027-01-02', 'solution' => 'taxi', 'icon' => 'search',
+        'description' => 'How to choose the best taxi management software in India: 10 points to check, questions to ask before paying, and which features a small owner really needs.',
+        'intro' => 'The best software is the one that you and your drivers will really use every day. Check five things first: easy language, works on a phone, correct GST bill, customer money coming directly to you, and a free trial. We make AaoChaleTaxi ourselves, so use this list to check us too.',
+        'sections' => [
+            ['h' => 'First write your own work', 'table' => [
+                ['Your work', 'What you need most'], ['1 to 5 taxis, local and outstation', 'Booking, fare, GST bill, payment left'], ['Travel agency with many bookings', 'No double booking, staff login, driver settlement'], ['Vehicles on company contract', 'Attendance, log sheet, monthly bill, TDS'], ['Trucks and machines', 'Diesel, tyres, papers, per ton or hour billing'], ['School or company’s own vehicles', 'Papers, service, cost per km'],
+            ]],
+            ['h' => '10 points to check', 'list' => [
+                'Can your driver use it without training?',
+                'Is it in Hindi or your language?',
+                'Does it open on an ordinary phone?',
+                'Does it make a proper GST bill and credit note?',
+                'Does the customer’s money come to your own account?',
+                'Does it stop double booking?',
+                'Does it remind you before papers expire?',
+                'Can each staff member have a separate login with limits?',
+                'Can you download your data?',
+                'Is the full price written clearly, with no hidden charge?',
+            ]],
+            ['h' => 'Ask these before you pay', 'list' => [
+                'What happens to my data if I stop paying?',
+                'Who will help me, and on which number?',
+                'Is the driver app free or extra?',
+                'How many vehicles and users are in this plan?',
+            ]],
+            ['h' => 'Things you may not need now', 'p' => ['GPS machines, call centre and your own customer app sound good but increase the cost. With up to ten cars, most owners first need booking, bill, papers and account to be in order.']],
+            ['h' => 'Where AaoChaleTaxi fits, and where it does not', 'p' => [
+                'It fits owners of taxis, trucks and machines who want easy work in Hindi or English: booking, drivers, company contract, GST bill and profit.',
+                'It does not fit if you need live tracking with a GPS machine, bilty or e-way bills, or an app like Ola with automatic driver search.',
+            ]],
+            ['h' => 'Test it in one day', 'p' => ['Add one car and one driver. Take one real booking, let the driver complete it on the phone, and make the bill. If this goes well without calling anyone, the software is right for you.']],
+        ],
+        'faqs' => [
+            ['Is free taxi software good?', 'It may be fine for one car. Check who keeps your data, whether support is there, and how the company earns.'],
+            ['How much does taxi software cost?', 'It depends on vehicles and features. AaoChaleTaxi’s current price of each plan is written on the pricing page, and the trial is free.'],
         ],
     ],
 ];

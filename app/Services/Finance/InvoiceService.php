@@ -35,6 +35,15 @@ class InvoiceService
         return substr($p, 0, 4);
     }
 
+    /** Credit notes end in C (RAJ → RAJC). A bill prefix that already looks like that ("Raj Cabs" → RAJC) gets N, so the two series never meet. */
+    public static function creditPrefix(Tenant $tenant): string
+    {
+        $bill = self::prefix($tenant);
+        $note = substr($bill, 0, 3).'C';
+
+        return $note === $bill ? substr($bill, 0, 3).'N' : $note;
+    }
+
     /** Next gap-free bill number (call inside the transaction that saves the bill). */
     public function nextNumber(Tenant $tenant): string
     {
@@ -113,7 +122,7 @@ class InvoiceService
         return DB::transaction(function () use ($invoice, $reason, $user, $tenant) {
             $locked = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
             $fy = SequenceService::financialYear(now());
-            $number = sprintf('%sC/%s/%04d', substr(self::prefix($tenant), 0, 3), substr($fy, 2), $this->sequences->next("credit_note:{$tenant->id}:{$fy}"));
+            $number = sprintf('%s/%s/%04d', self::creditPrefix($tenant), substr($fy, 2), $this->sequences->next("credit_note:{$tenant->id}:{$fy}"));
 
             $cn = new Invoice($locked->only(['booking_id', 'contract_id', 'period_from', 'period_to', 'reverse_charge', 'seller', 'buyer', 'place_of_supply', 'inter_state', 'taxable', 'gst_percent', 'cgst', 'sgst', 'igst', 'reimbursements', 'round_off', 'total']) + [
                 'type' => 'credit_note', 'number' => $number, 'status' => 'issued', 'credit_note_for' => $locked->id,

@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'noindex' => false, 'mobileCta' => true])
+@props(['title' => null, 'description' => null, 'noindex' => false, 'mobileCta' => true, 'type' => 'website'])
 @php
     $demo = app(\App\Services\DemoDataService::class)->available();
     $nav = array_filter([
@@ -20,12 +20,15 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <x-head />
-    <x-seo :title="$title" :description="$description" :noindex="$noindex" />
+    <x-seo :title="$title" :description="$description" :noindex="$noindex" :type="$type" />
     <x-json-ld :data="array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'Organization',
+        ...\App\Support\Seo::organization(),
         'name' => 'AaoChaleTaxi',
-        'url' => route('home'),
+        'alternateName' => 'आओ चले टैक्सी',
+        'legalName' => \App\Models\PlatformSetting::getValue('platform_legal_name'),
+        'url' => \App\Support\Seo::url(route('home'), 'en'),
         'logo' => asset('apple-touch-icon.png'),
         'email' => config('aaochale.support_email'),
         'slogan' => 'Reliable Taxi Booking & Fleet Management',
@@ -43,7 +46,7 @@
             <x-brand />
             <ul class="navbar-nav flex-row d-none d-xl-flex mx-auto gap-1">
                 @foreach ($nav as $route => $label)
-                    <li class="nav-item"><a class="nav-link @if (request()->routeIs($route)) active @endif" href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a></li>
+                    <li class="nav-item"><a class="nav-link @if (request()->routeIs($route)) active @endif" href="{{ \App\Support\Seo::route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a></li>
                 @endforeach
             </ul>
             <div class="d-flex align-items-center gap-2">
@@ -79,7 +82,7 @@
     <div class="offcanvas-body d-flex flex-column">
         <nav class="nav flex-column">
             @foreach ($nav as $route => $label)
-                <a class="nav-link @if (request()->routeIs($route)) active @endif" href="{{ route($route) }}">{{ $label }}<x-icon name="chevron-right" class="opacity-50" /></a>
+                <a class="nav-link @if (request()->routeIs($route)) active @endif" href="{{ \App\Support\Seo::route($route) }}">{{ $label }}<x-icon name="chevron-right" class="opacity-50" /></a>
             @endforeach
         </nav>
         <div class="d-flex gap-2 my-4">
@@ -115,30 +118,27 @@
             <div class="col-6 col-md-4 col-lg-2">
                 <h2>{{ __('Software') }}</h2>
                 <ul class="list-unstyled d-grid gap-2 mb-4">
-                    <li><a href="{{ route('solutions.taxi') }}">{{ __('Taxi booking software') }}</a></li>
-                    <li><a href="{{ route('solutions.fleet') }}">{{ __('Company fleet software') }}</a></li>
-                    <li><a href="{{ route('solutions.contract') }}">{{ __('Vehicles on company contract') }}</a></li>
-                    <li><a href="{{ route('solutions.driver') }}">{{ __('Driver app') }}</a></li>
-                    @if ($demo)<li><a href="{{ route('demo') }}">{{ __('Live demo') }}</a></li>@endif
+                    @foreach (\App\Http\Controllers\Public\PageController::solutions() as $routeName => $label)<li><a href="{{ \App\Support\Seo::route($routeName) }}">{{ $label }}</a></li>@endforeach
+                    @if ($demo)<li><a href="{{ \App\Support\Seo::route('demo') }}">{{ __('Live demo') }}</a></li>@endif
                 </ul>
                 <h2>{{ __('Rides') }}</h2>
                 <ul class="list-unstyled d-grid gap-2 mb-0">
-                    <li><a href="{{ route('marketplace.search') }}">{{ __('Compare cabs') }}</a></li>
-                    <li><a href="{{ route('services') }}#outstation">{{ __('Outstation taxi') }}</a></li>
-                    <li><a href="{{ route('services') }}#airport">{{ __('Airport transfer') }}</a></li>
-                    <li><a href="{{ route('services') }}#rental">{{ __('Hourly rental') }}</a></li>
-                    <li><a href="{{ route('services') }}#corporate">{{ __('Corporate travel') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('marketplace.search') }}">{{ __('Compare cabs') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('services') }}#outstation">{{ __('Outstation taxi') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('services') }}#airport">{{ __('Airport transfer') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('services') }}#rental">{{ __('Hourly rental') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('services') }}#corporate">{{ __('Corporate travel') }}</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-4 col-lg-2">
                 <h2>{{ __('Company') }}</h2>
                 <ul class="list-unstyled d-grid gap-2 mb-0">
-                    <li><a href="{{ route('about') }}">{{ __('About us') }}</a></li>
-                    <li><a href="{{ route('contact') }}">{{ __('Contact') }}</a></li>
-                    <li><a href="{{ route('partner') }}">{{ __('Pricing') }}</a></li>
-                    <li><a href="{{ route('help') }}">{{ __('User guide') }}</a></li>
-                    <li><a href="{{ route('articles') }}">{{ __('Useful articles') }}</a></li>
-                    <li><a href="{{ route('app.download') }}">{{ __('Mobile app') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('about') }}">{{ __('About us') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('contact') }}">{{ __('Contact') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('partner') }}">{{ __('Pricing') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('help') }}">{{ __('User guide') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('articles') }}">{{ __('Useful articles') }}</a></li>
+                    <li><a href="{{ \App\Support\Seo::route('app.download') }}">{{ __('Mobile app') }}</a></li>
                     <li><a href="{{ route('login') }}">{{ __('Login') }}</a></li>
                 </ul>
             </div>
@@ -153,10 +153,10 @@
             @php $ownerName = \App\Models\PlatformSetting::getValue('platform_legal_name'); $ownerAddress = \App\Models\PlatformSetting::getValue('platform_address'); @endphp
             <span>&copy; {{ now()->year }} AaoChaleTaxi. {{ __('All rights reserved.') }}@if ($ownerName)<br>{{ __('Owned & operated by :name', ['name' => $ownerName]) }}@if ($ownerAddress) · {{ preg_replace('/[,\s]*\n\s*/', ', ', trim($ownerAddress)) }}@endif @endif</span>
             <nav class="d-flex flex-wrap gap-3" aria-label="{{ __('Legal') }}">
-                <a href="{{ route('legal.privacy') }}">{{ __('Privacy') }}</a>
-                <a href="{{ route('legal.terms') }}">{{ __('Terms') }}</a>
-                <a href="{{ route('legal.refund') }}">{{ __('Cancellation & refunds') }}</a>
-                <a href="{{ route('legal.shipping') }}">{{ __('Shipping & delivery') }}</a>
+                <a href="{{ \App\Support\Seo::route('legal.privacy') }}">{{ __('Privacy') }}</a>
+                <a href="{{ \App\Support\Seo::route('legal.terms') }}">{{ __('Terms') }}</a>
+                <a href="{{ \App\Support\Seo::route('legal.refund') }}">{{ __('Cancellation & refunds') }}</a>
+                <a href="{{ \App\Support\Seo::route('legal.shipping') }}">{{ __('Shipping & delivery') }}</a>
                 <a href="{{ route('sitemap') }}">{{ __('Sitemap') }}</a>
             </nav>
         </div>
@@ -167,9 +167,9 @@
     <div class="mobile-cta">
         @if ($phone)<a href="tel:{{ config('aaochale.support_phone_e164') }}" class="btn btn-light border"><x-icon name="telephone-fill" />{{ __('Call') }}</a>@endif
         @if ($taxiPage)
-            <a href="{{ route('home') }}#quote" class="btn btn-primary"><x-icon name="lightning-charge-fill" />{{ __('Get fare quote') }}</a>
+            <a href="{{ \App\Support\Seo::route('home') }}#quote" class="btn btn-primary"><x-icon name="lightning-charge-fill" />{{ __('Get fare quote') }}</a>
         @elseif ($demo)
-            <a href="{{ route('demo') }}" class="btn btn-primary"><x-icon name="play-circle-fill" />{{ __('Live demo') }}</a>
+            <a href="{{ \App\Support\Seo::route('demo') }}" class="btn btn-primary"><x-icon name="play-circle-fill" />{{ __('Live demo') }}</a>
         @else
             <a href="{{ route('register.operator') }}" class="btn btn-primary">{{ __('Start free trial') }}</a>
         @endif

@@ -46,7 +46,9 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
     e.notification.close();
-    const link = (e.notification.data && e.notification.data.link) || '/driver';
+    // Stay on the host the app was opened from: the login lives there (the link may carry the www address).
+    const to = new URL((e.notification.data && e.notification.data.link) || '/driver', self.location.origin);
+    const link = self.location.origin + to.pathname + to.search;
     e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
         for (const c of list) { if (c.url.includes('/driver') && 'focus' in c) { c.navigate(link); return c.focus(); } }
         return self.clients.openWindow(link);

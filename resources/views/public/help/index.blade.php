@@ -8,7 +8,7 @@
     <section class="section"><div class="container">
         <div class="row g-3 g-lg-4">
             @foreach ($topics as $key => $t)
-                <div class="col-sm-6 col-lg-4"><a href="{{ route('help.show', $key) }}" class="card card-hover h-100 text-reset text-decoration-none"><div class="card-body p-4 d-flex gap-3">
+                <div class="col-sm-6 col-lg-4"><a href="{{ \App\Support\Seo::route('help.show', $key) }}" class="card card-hover h-100 text-reset text-decoration-none"><div class="card-body p-4 d-flex gap-3">
                     <span class="icon-tile tile-sm flex-shrink-0"><x-icon :name="$t['icon']" /></span>
                     <span><h2 class="h6 fw-800 mb-1">{{ $t['title'] }}</h2><span class="small text-muted-2">{{ $t['intro'] }}</span></span>
                 </div></a></div>

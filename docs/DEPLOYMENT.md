@@ -70,7 +70,7 @@ Rollback (on server): `bash ~/domains/aaochaletaxi.com/aaochaletaxi_app/current/
 ## 4a. Third-party integrations (all optional) — Admin → Settings
 | Section | What to enter | Test |
 |---|---|---|
-| Payments | Razorpay mode (test/live), Key ID, Key secret, Webhook secret. Razorpay Dashboard → Webhooks → URL `https://aaochaletaxi.com/webhooks/razorpay`, events `payment.captured`, `order.paid` | "Send test" checks keys |
+| Payments | Razorpay mode (test/live), Key ID, Key secret, Webhook secret. Razorpay Dashboard → Webhooks → URL `https://www.aaochaletaxi.com/webhooks/razorpay`, events `payment.captured`, `order.paid` | "Send test" checks keys |
 | Email | sendmail (default) or SMTP `smtp.hostinger.com:465 SSL` + mailbox credentials, From address | sends a test email |
 | SMS | MSG91 (auth key + Flow template with `##var1##`) or Fast2SMS (API key, DLT sender ID, DLT template id) | sends a test SMS |
 | WhatsApp | Meta Cloud API phone number ID, permanent token, approved template with `{{1}}` | sends template (or `hello_world`) |

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-02 — One web address (www) and technical SEO
+- Public pages live only at `https://www.aaochaletaxi.com`; the bare domain, `/index.php/…` and trailing slashes get one 301 (`CanonicalHost`).
+  Login, panels, `/open` (Android app) and webhooks keep working on both hosts.
+- Five software pages (billing, drivers, expenses, trucks, JCB) and three articles, Hindi and English.
+- Links on Hindi pages stay Hindi; sitemap with real dates; connected structured data with the real plan prices; `noindex` for private and sample pages.
+- Fixed: a business whose bill prefix ends in C ("Raj Cabs" → RAJC) could not cancel a bill, because the credit note got the same number. Such credit notes now use N (RAJN).
+- Push notifications open on the host where the driver is logged in. Details: `SEO_IMPLEMENTATION_REPORT.md`.
+
 ## 2027-01-02 — SEO and website content
 - Articles for owners at `/blog` (8 articles, Hindi and English, `resources/content/{en,hi}/articles.php`): company contract, log sheet
   (with free PDF), starting a taxi business, outstation fare, GST bill, driver account, papers, fuel. Linked from home, footer and software pages.

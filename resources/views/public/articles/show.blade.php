@@ -1,15 +1,15 @@
 @php $updated = \Illuminate\Support\Carbon::parse($a['updated']); @endphp
-<x-layouts.public :title="$a['title']" :description="$a['description']">
+<x-layouts.public type="article" :title="$a['title']" :description="$a['description']">
     <x-slot:head>
         <x-json-ld :data="[
-            '@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $a['title'], 'description' => $a['description'],
-            'inLanguage' => app()->getLocale() === 'hi' ? 'hi-IN' : 'en-IN', 'dateModified' => $a['updated'], 'image' => asset('og-image.png'),
-            'mainEntityOfPage' => url()->current().(app()->getLocale() === 'hi' ? '?lang=hi' : ''),
-            'author' => ['@type' => 'Organization', 'name' => 'AaoChaleTaxi', 'url' => route('home')],
-            'publisher' => ['@type' => 'Organization', 'name' => 'AaoChaleTaxi', 'logo' => ['@type' => 'ImageObject', 'url' => asset('apple-touch-icon.png')]],
+            '@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $a['title'], 'description' => $a['description'],
+            'inLanguage' => app()->getLocale() === 'hi' ? 'hi-IN' : 'en-IN', 'datePublished' => $a['published'], 'dateModified' => $a['updated'], 'image' => asset('og-image.png'),
+            'mainEntityOfPage' => \App\Support\Seo::url(url()->current()),
+            'author' => ['@type' => 'Organization', 'name' => 'AaoChaleTaxi', 'url' => \App\Support\Seo::url(route('home'), 'en')],
+            'publisher' => ['@type' => 'Organization', ...\App\Support\Seo::organization(), 'name' => 'AaoChaleTaxi', 'logo' => ['@type' => 'ImageObject', 'url' => asset('apple-touch-icon.png')]],
         ]" />
     </x-slot:head>
-    <x-page-hero :eyebrow="__('Last updated').': '.$updated->translatedFormat('d F Y')" :title="$a['title']" :crumbs="[__('Useful articles') => route('articles'), $a['title'] => null]" />
+    <x-page-hero :eyebrow="__('Last updated').': '.$updated->translatedFormat('d F Y')" :title="$a['title']" :crumbs="[__('Useful articles') => \App\Support\Seo::route('articles'), $a['title'] => null]" />
 
     <section class="section"><div class="container"><div class="row g-4 g-lg-5">
         <article class="col-lg-8 prose article">
@@ -35,7 +35,7 @@
             <p class="text-muted-2">{{ $solution['lead'] }}</p>
             <div class="d-grid gap-2">
                 <a href="{{ route('register.operator') }}" class="btn btn-primary">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>
-                <a href="{{ route('solutions.'.$a['solution']) }}" class="btn btn-light border">{{ __('See how it works') }}</a>
+                <a href="{{ \App\Support\Seo::route('solutions.'.$a['solution']) }}" class="btn btn-light border">{{ __('See how it works') }}</a>
             </div>
         </div></div></aside>
     </div></div></section>

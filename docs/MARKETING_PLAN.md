@@ -2,7 +2,7 @@
 
 Sirf online. Koi poster, pamphlet ya field visit nahi.
 
-**Ek hi kaam:** taxi malik ko 2 minute ka video dikhana, phir free trial shuru karwana → https://aaochaletaxi.com
+**Ek hi kaam:** taxi malik ko 2 minute ka video dikhana, phir free trial shuru karwana → https://www.aaochaletaxi.com
 Video home page par hi hai. Video dekhne ke baad hi trial aur paisa aata hai.
 
 ## 1. Kisko bechna hai
@@ -20,9 +20,9 @@ Company contract wale malik ke liye khadan aur plant wale ilaake chunein: Singra
 ## 2. Hafta 1: neev (sab free, kul 3-4 ghante)
 
 1. **Google Search Console** (search.google.com/search-console)
-   - "Add property" → "URL prefix" → `https://aaochaletaxi.com` → "HTML tag" chunein aur poora tag copy karein.
+   - "Add property" → "URL prefix" → `https://www.aaochaletaxi.com` → "HTML tag" chunein aur poora tag copy karein.
    - Hamari site mein: Admin → Settings → "Google aur social" → pehle khaane mein paste → Save. Phir Google mein "Verify" dabayein.
-   - Sitemaps → `https://aaochaletaxi.com/sitemap.xml` → Submit.
+   - Sitemaps → `https://www.aaochaletaxi.com/sitemap.xml` → Submit.
    - "URL inspection" mein ye pages daal kar "Request indexing" dabayein: `/`, `/taxi-booking-software`, `/fleet-management-software`, `/vehicle-contract-billing-software`, `/blog`, `/blog/vehicle-log-sheet-format`, `/blog/give-vehicle-on-contract-to-company`. Roz lagbhag 10 hi ho paate hain.
 2. **Bing Webmaster Tools**: "Import from Google Search Console" dabayein. 2 minute.
 3. **Google Business Profile** (business.google.com)
@@ -81,9 +81,9 @@ Description:
 ✅ GST बिल कैसे बनाएं
 ✅ अपना मुनाफ़ा कैसे देखें
 
-▶ फ्री ट्रायल (कार्ड की ज़रूरत नहीं): https://aaochaletaxi.com
-📖 यूज़र गाइड: https://aaochaletaxi.com/help
-📱 Android ऐप: https://aaochaletaxi.com/download-app
+▶ फ्री ट्रायल (कार्ड की ज़रूरत नहीं): https://www.aaochaletaxi.com
+📖 यूज़र गाइड: https://www.aaochaletaxi.com/help
+📱 Android ऐप: https://www.aaochaletaxi.com/download-app
 
 सवाल? कमेंट में पूछिए।
 #TaxiBusiness #TaxiSoftware #TravelAgency
@@ -99,9 +99,9 @@ Description:
 ```
 Simple software for taxi owners. See how to take a booking, send a car and driver, make a GST bill and check your profit.
 
-▶ Free trial (no card needed): https://aaochaletaxi.com
-📖 User guide: https://aaochaletaxi.com/help
-📱 Android app: https://aaochaletaxi.com/download-app
+▶ Free trial (no card needed): https://www.aaochaletaxi.com
+📖 User guide: https://www.aaochaletaxi.com/help
+📱 Android app: https://www.aaochaletaxi.com/download-app
 ```
 Thumbnail: `poster-hi.webp` / `poster-en.webp` (JPG mein badal kar).
 
@@ -113,7 +113,7 @@ Thumbnail: `poster-hi.webp` / `poster-en.webp` (JPG mein badal kar).
 आपका [बिज़नेस नाम] Google पर देखा।
 हमने टैक्सी मालिकों के लिए एक आसान सॉफ्टवेयर बनाया है: बुकिंग, ड्राइवर, GST बिल और हिसाब एक ही जगह।
 2 मिनट का वीडियो यहां है:
-https://aaochaletaxi.com/#video
+https://www.aaochaletaxi.com/#video
 काम का न लगे तो बता दीजिए, दोबारा मैसेज नहीं करूंगा।
 ```
 **3 din baad**
@@ -123,11 +123,11 @@ https://aaochaletaxi.com/#video
 **"Kitne ka hai?"**
 ```
 प्लान ₹799 महीने से शुरू हैं। पहले फ्री ट्रायल चलाइए, कार्ड की ज़रूरत नहीं।
-सारे प्लान: https://aaochaletaxi.com/pricing
+सारे प्लान: https://www.aaochaletaxi.com/pricing
 ```
 **"Mujhe computer nahi aata"**
 ```
-कोई बात नहीं। WhatsApp चला लेते हैं तो यह भी चला लेंगे। सब हिन्दी में है, 2 मिनट का वीडियो भी है: https://aaochaletaxi.com/#video
+कोई बात नहीं। WhatsApp चला लेते हैं तो यह भी चला लेंगे। सब हिन्दी में है, 2 मिनट का वीडियो भी है: https://www.aaochaletaxi.com/#video
 ```
 **Trial ke dusre din**
 ```
@@ -162,7 +162,7 @@ Shuruaat ₹300 roz, 14 din = **₹4,200**. Isse zyada tab tak nahi jab tak tria
 - **Band karne ka niyam**: ₹2,000 kharch ho jaye aur ek bhi trial na aaye to ad rok kar message badlein.
 
 Har link ke peeche nishan lagayein taaki pata chale kaun kahan se aaya:
-`https://aaochaletaxi.com/?utm_source=whatsapp&utm_medium=message&utm_campaign=jan`
+`https://www.aaochaletaxi.com/?utm_source=whatsapp&utm_medium=message&utm_campaign=jan`
 
 ## 9. Grahak se grahak (sabse sasta tareeka)
 

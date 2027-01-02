@@ -43,13 +43,8 @@
 @endphp
 <x-layouts.public>
     <x-slot:head>
-        <x-json-ld :data="array_filter([
-            '@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'AaoChaleTaxi', 'url' => route('home'),
-            'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Android', 'inLanguage' => ['en-IN', 'hi-IN'],
-            'description' => __('Easy software for taxi, truck and machine owners in India: bookings, drivers, GST bills, company contracts and profit.'),
-            'offers' => $minPrice ? ['@type' => 'Offer', 'price' => $minPrice, 'priceCurrency' => 'INR', 'url' => route('partner')] : null,
-        ])" />
-        <x-json-ld :data="['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'AaoChaleTaxi', 'alternateName' => 'आओ चले टैक्सी', 'url' => route('home'), 'inLanguage' => ['en-IN', 'hi-IN']]" />
+        <x-json-ld :data="\App\Support\Seo::software($prices)" />
+        <x-json-ld :data="['@context' => 'https://schema.org', '@type' => 'WebSite', '@id' => \App\Support\Seo::url(route('home'), 'en').'#website', 'name' => 'AaoChaleTaxi', 'alternateName' => 'आओ चले टैक्सी', 'url' => \App\Support\Seo::url(route('home'), 'en'), 'inLanguage' => ['en-IN', 'hi-IN'], 'publisher' => \App\Support\Seo::organization()]" />
     </x-slot:head>
 
     {{-- ===================== HERO: software for taxi owners ===================== --}}
@@ -59,7 +54,7 @@
                 <div class="col-lg-6 col-xl-5">
                     <span class="pill mb-4"><span class="pill-dot">{{ __('FREE') }}</span>{{ $demo ? __('Live demo, no sign-up needed') : __('Free trial, no card needed') }}</span>
                     <h1 class="mb-4">{{ __('Your whole taxi business,') }} <span class="text-gradient">{{ __('on one phone.') }}</span></h1>
-                    <p class="lead mb-4">{{ __('Bookings, drivers, GST bills and profit in one easy app. For taxis, and for cars, trucks and machines working in companies. In Hindi and English.') }}</p>
+                    <p class="lead mb-4">{{ __('Taxi and fleet management software in Hindi and English. Bookings, drivers, GST bills and profit in one easy app, also for trucks and machines working in companies.') }}</p>
                     <div class="d-flex flex-wrap gap-2 mb-4">
                         @if ($demo)<x-demo-button />@else<a href="{{ route('register.operator') }}" class="btn btn-primary btn-lg">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>@endif
                         <a href="#video" class="btn btn-glass btn-lg"><x-icon name="camera-video" />{{ __('Watch video') }}</a>
@@ -134,14 +129,14 @@
                 <div class="row align-items-center g-4 g-lg-5" role="tabpanel" id="tour-{{ $i }}" aria-labelledby="tour-tab-{{ $i }}" x-show="tab === {{ $i }}" @if ($i) x-cloak @endif>
                     <div class="col-lg-4">
                         <h3 class="h2 mb-3">{{ $head }}</h3><p class="text-muted-2 fs-5">{{ $text }}</p>
-                        <a href="{{ route('help.show', $topic) }}" class="fw-bold">{{ __('See the steps') }} <x-icon name="arrow-right" /></a>
+                        <a href="{{ \App\Support\Seo::route('help.show', $topic) }}" class="fw-bold">{{ __('See the steps') }} <x-icon name="arrow-right" /></a>
                     </div>
                     <div class="col-lg-8"><x-browser-frame :name="$shot" :alt="$head" /></div>
                 </div>
             @endforeach
             <div class="row g-3 mt-4">
                 @foreach ([['solutions.taxi', 'journal-bookmark', __('Taxi booking software')], ['solutions.fleet', 'truck-front', __('Company fleet software')], ['solutions.contract', 'building-check', __('Vehicles on company contract')], ['solutions.driver', 'phone', __('Driver app')]] as [$r, $ico, $t])
-                    <div class="col-md-6 col-xl-3"><a class="route-chip" href="{{ route($r) }}"><span class="d-flex align-items-center gap-2"><x-icon :name="$ico" class="text-brand" />{{ $t }}</span><x-icon name="chevron-right" class="arrow" /></a></div>
+                    <div class="col-md-6 col-xl-3"><a class="route-chip" href="{{ \App\Support\Seo::route($r) }}"><span class="d-flex align-items-center gap-2"><x-icon :name="$ico" class="text-brand" />{{ $t }}</span><x-icon name="chevron-right" class="arrow" /></a></div>
                 @endforeach
             </div>
         </div>
@@ -158,7 +153,7 @@
             </div>
             <div class="text-center mt-5">
                 <a href="{{ route('register.operator') }}" class="btn btn-primary btn-lg">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>
-                <a href="{{ route('partner') }}#pricing" class="btn btn-ink btn-lg">{{ __('See pricing') }}</a>
+                <a href="{{ \App\Support\Seo::route('partner') }}#pricing" class="btn btn-ink btn-lg">{{ __('See pricing') }}</a>
                 @if ($startingPrice)<p class="small text-muted-2 mt-3 mb-0">{{ __('Plans from :price/month · No credit card needed', ['price' => $startingPrice]) }}</p>@endif
             </div>
         </div>
@@ -177,7 +172,7 @@
                     <div class="row g-2 mb-4">
                         @foreach ($routes as [$from, $to])<div class="col-6"><a class="route-chip py-2 small" href="{{ route('home', ['pickup' => $from, 'drop' => $to]) }}#quote"><span>{{ __($from) }} → {{ __($to) }}</span></a></div>@endforeach
                     </div>
-                    <a href="{{ route('marketplace.search') }}" class="btn btn-ink">{{ __('Compare cabs') }}<x-icon name="arrow-right" /></a>
+                    <a href="{{ \App\Support\Seo::route('marketplace.search') }}" class="btn btn-ink">{{ __('Compare cabs') }}<x-icon name="arrow-right" /></a>
                 </div>
                 <div class="col-lg-6" id="quote">
                     <div class="quote-card p-3 p-sm-4" x-data="quoteForm('{{ $initialTrip }}')">
@@ -240,7 +235,7 @@
                 <div class="eyebrow on-dark">{{ __('Mobile app') }}</div>
                 <h2 class="display-6 fw-800 mb-3">{{ __('Your taxi business in your pocket') }}</h2>
                 <p class="fs-5 mb-4">{{ __('One app for owners, drivers and customers. Log in and it opens the right screen for you.') }}</p>
-                <a href="{{ route('app.download') }}" class="btn btn-primary btn-lg"><x-icon name="android2" />{{ __('Get the app') }}</a>
+                <a href="{{ \App\Support\Seo::route('app.download') }}" class="btn btn-primary btn-lg"><x-icon name="android2" />{{ __('Get the app') }}</a>
             </div>
             <div class="col-lg-5 text-center"><div class="phone-pair"><x-shot name="driver-trip" :alt="__('Driver app')" portrait class="phone-shot" /><x-shot name="owner-mobile" :alt="__('Owner panel')" portrait class="phone-shot" /></div></div>
         </div></div>
@@ -251,7 +246,7 @@
         <div class="container">
             <x-section-head :eyebrow="__('Useful articles')" :title="__('Simple answers for vehicle owners')" />
             <div class="row g-3 g-lg-4">@foreach (array_slice(\App\Support\Content::get('articles'), 0, 6) as $slug => $article)<div class="col-md-6 col-lg-4"><x-article-card :slug="$slug" :article="$article" /></div>@endforeach</div>
-            <div class="text-center mt-4"><a href="{{ route('articles') }}" class="btn btn-ink">{{ __('See all articles') }}<x-icon name="arrow-right" /></a></div>
+            <div class="text-center mt-4"><a href="{{ \App\Support\Seo::route('articles') }}" class="btn btn-ink">{{ __('See all articles') }}<x-icon name="arrow-right" /></a></div>
         </div>
     </section>
 
@@ -260,7 +255,7 @@
         <div class="container"><div class="row g-5">
             <div class="col-lg-4">
                 <x-section-head align="start" :eyebrow="__('FAQ')" :title="__('Questions? We have answers.')" :text="__('Can’t find what you are looking for? Our team is happy to help.')" />
-                <a href="{{ route('help') }}" class="btn btn-ink">{{ __('Open user guide') }}<x-icon name="arrow-right" /></a>
+                <a href="{{ \App\Support\Seo::route('help') }}" class="btn btn-ink">{{ __('Open user guide') }}<x-icon name="arrow-right" /></a>
             </div>
             <div class="col-lg-8"><x-faq :items="$faqs" /></div>
         </div></div>

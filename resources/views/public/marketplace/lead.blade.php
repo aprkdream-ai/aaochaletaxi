@@ -1,4 +1,4 @@
-<x-layouts.public :title="__('Your ride request')" :description="__('Status of your ride request')">
+<x-layouts.public :title="__('Your ride request')" :description="__('Status of your ride request')" noindex>
     <section class="section"><div class="container" style="max-width:720px">
         <div class="card panel-card"><div class="card-body p-4">
             <div class="small text-muted-2 mb-1">{{ $lead->type->label() }} · {{ __($lead->category?->name ?? '') }}</div>

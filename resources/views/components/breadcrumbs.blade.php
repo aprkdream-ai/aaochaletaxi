@@ -1,10 +1,10 @@
 @props(['items' => []])
 {{-- $items: [label => url|null]; Home is prepended automatically. Renders visible trail + BreadcrumbList schema. --}}
 @php
-    $trail = array_merge([__('Home') => route('home')], $items);
+    $trail = array_merge([__('Home') => \App\Support\Seo::route('home')], $items);
     $pos = 0;
     $schema = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => collect($trail)->map(function ($url, $label) use (&$pos) {
-        return array_filter(['@type' => 'ListItem', 'position' => ++$pos, 'name' => $label, 'item' => $url ?? url()->current()]);
+        return array_filter(['@type' => 'ListItem', 'position' => ++$pos, 'name' => $label, 'item' => $url ?? \App\Support\Seo::url(url()->current())]);
     })->values()->all()];
 @endphp
 <nav aria-label="breadcrumb" class="mb-3">

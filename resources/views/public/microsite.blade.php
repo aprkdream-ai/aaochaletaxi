@@ -3,7 +3,7 @@
     $color = $tenant->primary_color ?: '#ffb703';
     $about = $tenant->settings['about'] ?? null;
 @endphp
-<x-layouts.public :title="$tenant->name.' — '.__('Book a taxi online')" :description="__('Book :name taxis online: outstation, airport, local and rentals in :city with transparent fares.', ['name' => $tenant->name, 'city' => $tenant->city])" :mobile-cta="false">
+<x-layouts.public :title="$tenant->name.' — '.__('Book a taxi online')" :description="__('Book :name taxis online: outstation, airport, local and rentals in :city with transparent fares.', ['name' => $tenant->name, 'city' => $tenant->city])" :mobile-cta="false" :noindex="$tenant->isSample()">
     <x-slot:head>
         <x-json-ld :data="array_filter([
             '@context' => 'https://schema.org', '@type' => 'TaxiService', 'name' => $tenant->name, 'url' => route('microsite.show', $tenant->slug),

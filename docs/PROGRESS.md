@@ -6,6 +6,10 @@
 **Completed phases:** 0, 1 (foundation + UI v2), 2 (SaaS admin), 3 (operator fleet & team), 4 (booking engine), 5 (customer portal), 6 (finance), 7 (driver PWA), integrations core
 **Tests:** 237 passing (SQLite + MariaDB locally; MySQL 8 in CI)
 
+## www host and technical SEO (2027-01-02) — code complete, NOT deployed
+- [x] Redirects, landing pages, articles, structured data, sitemap, reports in project root (`SEO_*.md`, `GOOGLE_SEARCH_CONSOLE_CHECKLIST.md`)
+- [ ] Deploy needs `APP_URL=https://www.aaochaletaxi.com` in the server's shared `.env` **before** the release (see SEO_IMPLEMENTATION_REPORT.md)
+
 ## SEO and content (2027-01-02) — completed
 - [x] 8 articles (en/hi), free log sheet PDF, Google/Bing codes and social links in Admin → Settings, updated home/about/pricing text
 - [ ] Owner: Search Console + Bing, YouTube videos, social links, listings (see `docs/MARKETING_PLAN.md` section 2 and 4)

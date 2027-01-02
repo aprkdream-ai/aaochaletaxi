@@ -17,6 +17,11 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
 
+        // Private areas, customer links and their PDFs never belong in search results.
+        if ($request->is('admin', 'admin/*', 'app', 'app/*', 'driver', 'driver/*', 'account', 'account/*', 'open', 'login*', 'register*', 'forgot-password', 'reset-password/*', 'b/*', 'cabs/requests/*', 'cabs/go/*', 'locale/*', 'suggest/*', 'up')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
         }

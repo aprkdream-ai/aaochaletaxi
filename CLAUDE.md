@@ -1,7 +1,7 @@
 # AaoChaleTaxi — Claude Instructions
 
 Multi-tenant Taxi Booking & Fleet Management SaaS for India (INR, Asia/Kolkata, en + hi).
-Domain: https://aaochaletaxi.com. Commercial product — no demo shortcuts, no dummy buttons.
+Domain: https://www.aaochaletaxi.com (bare domain → 301 for public pages; panels, `/open` and webhooks answer on both, see D88/D89). Commercial product — no demo shortcuts, no dummy buttons.
 
 ## Session start (token rules)
 1. Read this file, then `docs/PROGRESS.md`. Resume from "Next exact tasks".

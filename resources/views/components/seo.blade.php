@@ -1,11 +1,11 @@
-@props(['title' => null, 'description' => null, 'canonical' => null, 'noindex' => false, 'image' => null])
+@props(['title' => null, 'description' => null, 'canonical' => null, 'noindex' => false, 'image' => null, 'type' => 'website'])
 @php
     $siteName = config('app.name');
-    $fullTitle = $title ? $title.' | '.$siteName : $siteName.' — '.__('Taxi Booking & Fleet Software in Hindi and English');
-    $description = $description ?? __('Easy software for taxi, truck and machine owners in India: bookings, drivers, GST bills, company contracts and profit. Hindi and English. Free trial.');
+    $fullTitle = $title ? $title.' | '.$siteName : $siteName.' – '.__('Taxi & Fleet Management Software India');
+    $description = $description ?? __('Manage taxi bookings, drivers, vehicles, GST invoices and fleet expenses with AaoChaleTaxi. Easy taxi and fleet management software for Indian operators.');
     $base = $canonical ?? url()->current();
     // Hindi pages live at ?lang=hi so search engines can index both languages.
-    $inLang = fn (string $l) => $l === 'hi' ? $base.(str_contains($base, '?') ? '&' : '?').'lang=hi' : $base;
+    $inLang = fn (string $l) => \App\Support\Seo::url($base, $l);
     $canonical = $noindex ? $base : $inLang(app()->getLocale());
     $image = $image ?? asset('og-image.png');
 @endphp
@@ -23,15 +23,17 @@
 <meta name="{{ $meta }}" content="{{ $code }}">
 @endif
 @endforeach
-<meta property="og:type" content="website">
+<meta property="og:type" content="{{ $type }}">
 <meta property="og:site_name" content="{{ $siteName }}">
 <meta property="og:title" content="{{ $fullTitle }}">
 <meta property="og:description" content="{{ $description }}">
 <meta property="og:url" content="{{ $canonical }}">
 <meta property="og:image" content="{{ $image }}">
+<meta property="og:image:alt" content="{{ $fullTitle }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="{{ app()->getLocale() === 'hi' ? 'hi_IN' : 'en_IN' }}">
+<meta property="og:locale:alternate" content="{{ app()->getLocale() === 'hi' ? 'en_IN' : 'hi_IN' }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $fullTitle }}">
 <meta name="twitter:description" content="{{ $description }}">

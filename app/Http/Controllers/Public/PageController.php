@@ -14,7 +14,29 @@ class PageController extends Controller
 {
     public function home(): View
     {
-        return view('public.home', ['startingPrice' => $this->startingPrice(), 'minPrice' => SubscriptionPlan::query()->active()->min('price_monthly')]);
+        return view('public.home', ['startingPrice' => $this->startingPrice(), 'prices' => $this->prices()]);
+    }
+
+    /** Software pages: route name => link text (footer and "More from AaoChaleTaxi"). */
+    public static function solutions(): array
+    {
+        return [
+            'solutions.taxi' => __('Taxi booking software'),
+            'solutions.billing' => __('Taxi billing software'),
+            'solutions.fleet' => __('Company fleet software'),
+            'solutions.contract' => __('Vehicles on company contract'),
+            'solutions.truck' => __('Truck and tipper management'),
+            'solutions.jcb' => __('JCB and machine management'),
+            'solutions.expense' => __('Vehicle expense management'),
+            'solutions.drivers' => __('Driver management'),
+            'solutions.driver' => __('Driver app'),
+        ];
+    }
+
+    /** @return list<float> monthly prices of the plans on sale */
+    private function prices(): array
+    {
+        return SubscriptionPlan::query()->active()->pluck('price_monthly')->map(fn ($p) => (float) $p)->filter()->values()->all();
     }
 
     private function startingPrice(): ?string
@@ -58,7 +80,7 @@ class PageController extends Controller
 
     public function solution(string $page): View
     {
-        return view('public.solution', ['page' => $page, 'c' => Content::get("solutions.$page"), 'startingPrice' => $this->startingPrice()]);
+        return view('public.solution', ['page' => $page, 'c' => Content::get("solutions.$page"), 'startingPrice' => $this->startingPrice(), 'prices' => $this->prices()]);
     }
 
     /** @return array{url:string, size:string}|null null until the APK is published */

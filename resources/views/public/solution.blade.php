@@ -1,4 +1,5 @@
 <x-layouts.public :title="$c['title']" :description="$c['description']">
+    <x-slot:head><x-json-ld :data="\App\Support\Seo::software($prices, ['url' => \App\Support\Seo::url(url()->current()), 'description' => $c['description'], 'featureList' => $c['features']])" /></x-slot:head>
     <section class="hero hero-sm">
         <div class="container">
             <x-breadcrumbs :items="[$c['eyebrow'] => null]" />
@@ -44,12 +45,21 @@
             </div>
         </div>
     </section>
-    @php $articles = collect(\App\Support\Content::get('articles'))->where('solution', $page); @endphp
+    @php $articles = collect(\App\Support\Content::get('articles'))->filter(fn ($a) => $a['solution'] === $page || in_array($page, $a['also'] ?? [], true)); @endphp
     @if ($articles->isNotEmpty())
         <section class="section"><div class="container">
             <x-section-head :eyebrow="__('Useful articles')" :title="__('Learn more in easy words')" />
             <div class="row g-3 g-lg-4 justify-content-center">@foreach ($articles as $slug => $article)<div class="col-md-6 col-lg-4"><x-article-card :slug="$slug" :article="$article" /></div>@endforeach</div>
         </div></section>
     @endif
+    <section class="section{{ $articles->isNotEmpty() ? ' pt-0' : '' }}"><div class="container">
+        <h2 class="h4 mb-3">{{ __('More from AaoChaleTaxi') }}</h2>
+        <div class="row g-2 g-lg-3">
+            @foreach (\App\Http\Controllers\Public\PageController::solutions() as $routeName => $label)
+                @continue(request()->routeIs($routeName))
+                <div class="col-sm-6 col-lg-3"><a class="route-chip" href="{{ \App\Support\Seo::route($routeName) }}"><span>{{ $label }}</span><x-icon name="chevron-right" class="arrow" /></a></div>
+            @endforeach
+        </div>
+    </div></section>
     @include('public.partials.cta-demo')
 </x-layouts.public>

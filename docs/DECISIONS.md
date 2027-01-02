@@ -89,3 +89,6 @@
 | D85 | 2027-01-02 | Trucks and machines get a hidden tenant category `heavy-vehicle` (inactive) | `vehicles.vehicle_category_id` is required and used by fares; they must never show up in taxi fares or on the public page |
 | D86 | 2027-01-02 | No Google Analytics; only Search Console/Bing ownership codes | Search Console shows searches and clicks without cookies, consent banner or extra script. Can be added later with a consent step |
 | D87 | 2027-01-02 | Articles are files in `resources/content`, not a CMS; `lastmod` only where a real date is kept | Reviewed in git, no new tables; a wrong `lastmod` is worse than none |
+| D88 | 2027-01-02 | Preferred host = host of `APP_URL` (www), enforced in middleware, not in `.htaccess` | `public_html/.htaccess` also affects the other apps in sub-folders; the middleware only sees our own pages and can skip login areas |
+| D89 | 2027-01-02 | Login areas are not redirected to www | The installed Android app is bound to the bare domain and login cookies belong to one host. They are `noindex`, so search is not affected |
+| D90 | 2027-01-02 | No `Product`, `LocalBusiness` or rating markup for AaoChaleTaxi | It is software (`SoftwareApplication` with real offers), has no customer-facing office on the site, and has no published reviews to quote |

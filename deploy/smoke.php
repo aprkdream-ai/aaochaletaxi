@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 // Boots a release via CLI and requests key URLs before it goes live.
 // Usage: php deploy/smoke.php <release_dir> <public_dir> <app_url>
 
-[$script, $base, $public, $url] = $argv + [null, null, null, 'https://aaochaletaxi.com'];
+[$script, $base, $public, $url] = $argv + [null, null, null, 'https://www.aaochaletaxi.com'];
 
 require $base.'/vendor/autoload.php';
 $app = require $base.'/bootstrap/app.php';

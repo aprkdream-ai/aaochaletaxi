@@ -2,7 +2,7 @@
 
 return [
     'taxi' => [
-        'title' => 'Taxi booking software for Indian taxi owners', 'eyebrow' => 'Taxi booking software',
+        'title' => 'Taxi booking software for Indian taxi owners', 'updated' => '2027-01-02', 'eyebrow' => 'Taxi booking software',
         'description' => 'Easy taxi booking software for Indian taxi owners and travel agencies. Take bookings, set fares, send drivers, make GST bills. Works in Hindi and English. Free trial.',
         'h1' => 'Taxi booking software that is easy for everyone', 'lead' => 'Stop writing bookings in a diary and WhatsApp. Take a booking in one minute, send the right car, and give a GST bill.',
         'shot' => 'booking-new',
@@ -20,7 +20,7 @@ return [
         ],
     ],
     'fleet' => [
-        'title' => 'Fleet management software in India', 'eyebrow' => 'Fleet management software',
+        'title' => 'Fleet management software in India', 'updated' => '2027-01-02', 'eyebrow' => 'Fleet management software',
         'description' => 'Simple fleet management software for companies, schools and transport owners in India. Track paper expiry, fuel, mileage, service, tyres, EMI and cost per km of each vehicle.',
         'h1' => 'Know what every vehicle costs you', 'lead' => 'Papers, fuel, service, tyres, EMI and drivers of all your vehicles in one place. We remind you before anything expires.',
         'shot' => 'vehicles',
@@ -38,7 +38,7 @@ return [
         ],
     ],
     'contract' => [
-        'title' => 'Vehicle contract billing and log sheet software', 'eyebrow' => 'Vehicles on company contract',
+        'title' => 'Vehicle contract billing and log sheet software', 'updated' => '2027-01-02', 'eyebrow' => 'Vehicles on company contract',
         'description' => 'For owners who give cars, tippers, trucks and JCB to companies, mines and plants on contract. Daily attendance, log sheet PDF, monthly GST bill, TDS and dues in one place.',
         'h1' => 'Your vehicles work in a company? The bill makes itself.', 'lead' => 'The driver presses one button every day. At month end your GST bill and log sheet are ready. Works for one car or a hundred dumpers.',
         'shot' => 'contracts',
@@ -57,7 +57,7 @@ return [
         ],
     ],
     'driver' => [
-        'title' => 'Taxi driver app for your drivers', 'eyebrow' => 'Driver app',
+        'title' => 'Taxi driver app for your drivers', 'updated' => '2027-01-02', 'eyebrow' => 'Driver app',
         'description' => 'Free taxi driver app with every AaoChaleTaxi plan. Trips, map, OTP start, daily car check and earnings in Hindi and English.',
         'h1' => 'One simple app for your drivers', 'lead' => 'The driver sees the trip, opens the map, starts with the OTP and writes the km. You see everything at once.',
         'shot' => 'driver-trip', 'portrait' => true,
@@ -72,6 +72,97 @@ return [
             ['Is the driver app free?', 'Yes. It is included in every plan.'],
             ['Does it work on a low-price phone?', 'Yes. It is very small and works on ordinary Android phones. On iPhone it opens in Safari.'],
             ['What if a driver leaves?', 'Turn off the app login with one click. Your records stay with you.'],
+        ],
+    ],
+    'billing' => [
+        'title' => 'Taxi Billing Software with GST Invoice', 'updated' => '2027-01-02', 'eyebrow' => 'Taxi billing software',
+        'description' => 'Taxi billing software for Indian owners: GST invoice in PDF, CGST, SGST and IGST, credit note, UPI QR payment, advance and balance. Hindi and English. Free trial.',
+        'h1' => 'Taxi billing software that makes the GST bill for you', 'lead' => 'The trip ends, the bill is ready. Fare, toll, night charge and GST are added on their own, and you can see who has not paid.',
+        'shot' => 'invoices',
+        'pain' => [
+            ['Bills are typed again and again in Word or Excel', 'The bill is made from the booking. Name, trip, km, toll and GST are already there.'],
+            ['You cannot remember who has to pay', 'One “Payment left” list shows every customer and the amount.'],
+            ['CGST, SGST or IGST? It gets mixed up', 'Choose same state or another state. The tax is divided for you.'],
+            ['The driver took cash, but how much?', 'The driver taps “Got cash” or “Got UPI”, and you see how much cash is with each driver.'],
+        ],
+        'features' => ['GST invoice in PDF with your name, GST number and PAN', 'Bill numbers in one running series', 'Advance, part payment, balance and refund', 'UPI QR with the exact amount: money goes to your own bank', 'Credit note for a wrong bill', 'GST report that your accountant can download'],
+        'faqs' => [
+            ['Can I make one monthly bill for a company?', 'Yes, for vehicles on contract. The month’s attendance turns into one GST bill with a log sheet.'],
+            ['Does the customer’s money come to AaoChaleTaxi?', 'No. Cash goes to you or your driver, and UPI goes straight to your own UPI ID.'],
+            ['Can I change a bill after giving it?', 'No, and that is right for GST. Make a credit note with one button and then a new bill.'],
+            ['Does it file my GST return?', 'No. You get a GST report for your accountant, who files the return.'],
+        ],
+    ],
+    'drivers' => [
+        'title' => 'Taxi Driver Management Software', 'updated' => '2027-01-02', 'eyebrow' => 'Driver management',
+        'description' => 'Manage taxi and truck drivers in one place: licence expiry reminder, duty, salary or commission, advance, cash collected and monthly settlement. Hindi and English.',
+        'h1' => 'All your drivers, and a clear account for each one', 'lead' => 'Licence, trips, salary, advance and cash of every driver on one screen. No diary, no month-end fight.',
+        'shot' => 'drivers',
+        'pain' => [
+            ['The licence expired and nobody knew', 'You get a reminder 30, 15, 7 and 1 day before the date.'],
+            ['Month-end account takes hours', 'Trips, earnings and advance are added up. You only check and pay.'],
+            ['Customer cash stays with the driver', 'The dashboard shows cash with each driver. Press “I got it” when it reaches you.'],
+            ['Two trips given to one driver', 'A driver who is busy cannot be chosen again for the same time.'],
+        ],
+        'features' => ['Licence, badge and police verification papers', 'Monthly salary, fixed amount per trip or commission', 'Advance, deduction and payment record', 'On duty and off duty status', 'Trip history of each driver', 'Separate phone login for each driver, closed in one click'],
+        'faqs' => [
+            ['Is this different from the driver app?', 'Yes. This is your side: papers, accounts and payment. The driver app is what the driver uses on the phone. Both come in every plan.'],
+            ['Can I manage drivers who do not use a phone?', 'Yes. The office can fill their trips and attendance.'],
+            ['Can the driver see what other drivers earn?', 'No. Each driver sees only his or her own trips and earnings.'],
+        ],
+    ],
+    'expense' => [
+        'title' => 'Vehicle Expense Management Software', 'updated' => '2027-01-02', 'eyebrow' => 'Vehicle expense management',
+        'description' => 'Track fuel, toll, service, tyre, EMI, insurance and challan of every vehicle. See mileage, cost per km and real profit of each car or truck. Hindi and English.',
+        'h1' => 'Where does the vehicle’s money go? See it clearly.', 'lead' => 'Write fuel, toll, service and EMI once. Know the cost per km and the real profit of every vehicle.',
+        'shot' => 'expenses',
+        'pain' => [
+            ['Money comes in, but nothing is left', 'See income minus all costs for every vehicle, for any dates.'],
+            ['Fuel bill is going up', 'Mileage is calculated at every full tank. A sudden drop is marked.'],
+            ['Small costs are forgotten', 'The driver adds toll and parking from the phone during the trip.'],
+            ['Service and tyre cost comes as a surprise', 'Next service, warranty and EMI dates are reminded before time.'],
+        ],
+        'features' => ['Fuel, toll, parking, challan, cleaning, insurance and permit cost', 'Mileage from full tank to full tank', 'Service history with next date or km', 'Tyre and battery with warranty', 'Loan EMI and today’s value of the vehicle', 'Cost per km and profit of each vehicle, with download for Excel'],
+        'faqs' => [
+            ['Can I add office costs too?', 'Yes. Rent, salary and phone bills go in general expenses and are counted in total profit.'],
+            ['Can I move my data to Excel?', 'Yes. Reports can be downloaded in CSV, which opens in Excel.'],
+            ['Do I have to write every small cost?', 'Start with fuel, service and EMI. These are the biggest costs for most vehicles. Add the rest later.'],
+        ],
+    ],
+    'truck' => [
+        'title' => 'Truck Fleet Management Software for Owners', 'updated' => '2027-01-02', 'eyebrow' => 'Truck, tipper and trailer',
+        'description' => 'Truck fleet management software for Indian owners of trucks, tippers, trailers and tankers: papers, diesel, tyres, drivers, per ton or trip billing and profit per truck.',
+        'h1' => 'Truck fleet management without registers', 'lead' => 'For owners of trucks, tippers, trailers and tankers. Papers, diesel, tyres, drivers and the company’s bill in one place.',
+        'shot' => 'contracts',
+        'pain' => [
+            ['Fitness, permit or gate pass expired, and the truck stands idle', 'Every date is reminded 30, 15, 7 and 1 day before.'],
+            ['Diesel goes more than the work', 'Compare the mileage of each truck. A sudden drop is marked.'],
+            ['Tons and trips in the company’s book do not match yours', 'The driver writes trips or tons every day, and the log sheet is made from that.'],
+            ['Tyres are changed but nobody knows when', 'Each tyre has its position, fitting date, km and warranty.'],
+        ],
+        'features' => ['Truck, tipper, trailer, tanker, tractor and pickup', 'Billing per ton, trip, km, day or month', 'Minimum guarantee, diesel cut and penalty', 'Gate pass and site permit papers', 'Tyre record with inner and outer position', 'Income, cost and profit of each truck every month'],
+        'faqs' => [
+            ['Does it make bilty (LR) or e-way bill?', 'Not now. It manages your trucks, drivers, costs and the bill you give to the company.'],
+            ['Do I need a GPS device?', 'No. Attendance, trips and meter reading come from the driver’s phone or your office.'],
+            ['I have trucks and taxis both. Can I keep them together?', 'Yes. Both can be in one account, and the profit of each vehicle is shown separately.'],
+        ],
+    ],
+    'jcb' => [
+        'title' => 'JCB and Machine Fleet Management Software', 'updated' => '2027-01-02', 'eyebrow' => 'JCB, crane, loader and other machines',
+        'description' => 'JCB fleet management software for machine owners: hour meter, daily work record, minimum hours, diesel, breakdown days, monthly GST bill and payment left.',
+        'h1' => 'JCB on hire? Every hour gets counted.', 'lead' => 'For owners of JCB, excavator, crane, loader, dozer and roller. The operator writes the hour meter daily, and your bill is made from it.',
+        'shot' => 'contracts',
+        'pain' => [
+            ['Fight with the site about how many hours it worked', 'Start and end meter is saved every day, with a photo of the signed sheet if you want.'],
+            ['The machine stood idle but minimum hours were not billed', 'Write the minimum hours once. They are added to the bill for you.'],
+            ['Breakdown days and diesel cut confuse the bill', 'Breakdown days are counted from attendance. Diesel given by the company is cut as one clear line.'],
+            ['The money of old work is stuck', 'You see every unpaid bill, how many days late it is and how much TDS was cut.'],
+        ],
+        'features' => ['JCB, excavator, loader, dozer, grader, crane, hydra and roller', 'Rate per hour, day or month, with minimum hours', 'Machine without number plate: use its machine number', 'Operator’s daily entry in Hindi or English', 'Log sheet PDF for sign and stamp', 'Repair, parts and diesel cost, and profit of each machine'],
+        'faqs' => [
+            ['Is it useful for only one JCB?', 'Yes. The Starter plan is for up to 5 vehicles or machines.'],
+            ['My machine works for a different person every day. Can I use it?', 'It works best for work that runs for days or months with one customer, because the bill is made from a contract. For one-hour jobs you can still keep cost and papers.'],
+            ['Can the service reminder run on hours?', 'Today the service reminder runs on date or km. For a machine, put the next service date.'],
         ],
     ],
 ];

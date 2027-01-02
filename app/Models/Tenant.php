@@ -6,6 +6,7 @@ use App\Enums\BusinessType;
 use App\Enums\KycStatus;
 use App\Enums\SubscriptionStatus;
 use App\Enums\TenantStatus;
+use App\Services\DemoDataService;
 use App\Support\Modules;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -130,6 +131,12 @@ class Tenant extends Model
     }
 
     /** Listed on the marketplace: active, opted in, taxi module, booking page on, usable subscription. */
+    /** The made-up business of the live demo: open to everyone, but not for search engines. */
+    public function isSample(): bool
+    {
+        return in_array($this->email, [DemoDataService::ACTIVE_EMAIL, DemoDataService::PENDING_EMAIL], true);
+    }
+
     public function isMarketplaceListable(): bool
     {
         return $this->isActive() && $this->marketplace_enabled && $this->hasModule(Modules::TAXI)

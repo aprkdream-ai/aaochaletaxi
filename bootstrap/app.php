@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CanonicalHost;
 use App\Http\Middleware\DemoReadOnly;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureSubscriptionActive;
@@ -28,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Plain language choice (en/hi), readable on error pages that run without a session.
         $middleware->encryptCookies(except: [SetLocale::COOKIE]);
-        $middleware->prepend(ResetTenantContext::class);
+        $middleware->prepend([CanonicalHost::class, ResetTenantContext::class]);
         $middleware->append(SecurityHeaders::class);
         $middleware->append(RunWebScheduler::class);
         $middleware->web(append: [SetLocale::class, EnsureUserIsActive::class, DemoReadOnly::class]);

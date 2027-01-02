@@ -36,6 +36,11 @@ Route::controller(PageController::class)->group(function () {
     Route::get('/taxi-booking-software', 'solution')->defaults('page', 'taxi')->name('solutions.taxi');
     Route::get('/fleet-management-software', 'solution')->defaults('page', 'fleet')->name('solutions.fleet');
     Route::get('/vehicle-contract-billing-software', 'solution')->defaults('page', 'contract')->name('solutions.contract');
+    Route::get('/taxi-billing-software', 'solution')->defaults('page', 'billing')->name('solutions.billing');
+    Route::get('/taxi-driver-management', 'solution')->defaults('page', 'drivers')->name('solutions.drivers');
+    Route::get('/vehicle-expense-management', 'solution')->defaults('page', 'expense')->name('solutions.expense');
+    Route::get('/truck-fleet-management', 'solution')->defaults('page', 'truck')->name('solutions.truck');
+    Route::get('/jcb-fleet-management', 'solution')->defaults('page', 'jcb')->name('solutions.jcb');
     Route::get('/taxi-driver-app', 'solution')->defaults('page', 'driver')->name('solutions.driver');
     Route::get('/privacy-policy', 'legal')->defaults('page', 'privacy')->name('legal.privacy');
     Route::get('/terms-and-conditions', 'legal')->defaults('page', 'terms')->name('legal.terms');

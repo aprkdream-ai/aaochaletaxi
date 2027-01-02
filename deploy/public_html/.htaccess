@@ -18,10 +18,7 @@ RedirectMatch 404 /\.(git|env)(/|$)
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Redirect trailing slashes if not a folder
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    # Trailing slashes and the www address are handled in App\Http\Middleware\CanonicalHost (one redirect).
 
     # Send requests to the front controller (only when no real file/dir exists)
     RewriteCond %{REQUEST_FILENAME} !-d
