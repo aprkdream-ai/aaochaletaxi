@@ -44,7 +44,7 @@
                         <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" name="app_access" value="1" id="app_access" x-model="app"><label class="form-check-label fw-semibold" for="app_access">{{ __('Give driver app login') }}</label></div>
                         <div class="small text-muted-2 mb-2">{{ __('Driver logs in with their mobile number and this password.') }}</div>
                         <div x-show="app" x-cloak>
-                            <x-input name="app_password" type="password" :label="__('Password')" autocomplete="new-password" />
+                            <x-input name="app_password" type="password" :label="__('Password')" autocomplete="new-password" :help="__('Min 8 characters with letters and numbers.')" />
                             <x-input name="app_password_confirmation" type="password" :label="__('Confirm password')" autocomplete="new-password" />
                         </div>
                     </div></div>

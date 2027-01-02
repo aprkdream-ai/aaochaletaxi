@@ -159,6 +159,7 @@ $utilities: map-remove($utilities,
     .table { --bs-table-bg: transparent; }
     .table-light { --bs-table-bg: #111a2c; --bs-table-color: #dfe6f3; }
     .form-control, .form-select { background-color: #0b1220; border-color: #22304a; color: #dfe6f3; }
+    .form-control.is-invalid, .form-select.is-invalid { border-color: var(--bs-form-invalid-border-color); }
     .btn-light { --bs-btn-bg: #17223a; --bs-btn-border-color: #22304a; --bs-btn-color: #dfe6f3; --bs-btn-hover-bg: #1d2a45; --bs-btn-hover-color: #fff; }
 }
 
@@ -472,6 +473,8 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.025em; }
     @include media-breakpoint-up(md) { padding: 2.5rem; }
 }
 .pw-toggle { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); padding: .35rem .5rem; }
+// The show/hide button sits where Bootstrap draws its error icon.
+.form-control.is-invalid:has(~ .pw-toggle) { background-image: none; }
 .divider-text { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .8rem; &::before, &::after { content: ""; flex: 1; height: 1px; background: var(--line); } }
 
 // =====================================================================

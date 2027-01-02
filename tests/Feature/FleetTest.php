@@ -212,4 +212,14 @@ class FleetTest extends TestCase
         $this->actingAs($bookingManager)->post(route('operator.drivers.store'), $this->driverPayload())->assertForbidden();
         $this->actingAs($bookingManager)->get(route('operator.staff.index'))->assertForbidden();
     }
+
+    public function test_short_driver_app_password_shows_a_plain_error(): void
+    {
+        $this->actingAs($this->owner)->post(route('operator.drivers.store'), $this->driverPayload())->assertSessionHasNoErrors();
+        $driver = Driver::withoutGlobalScopes()->sole();
+        $url = route('operator.drivers.show', $driver);
+        $this->actingAs($this->owner)->from($url)->followingRedirects()
+            ->post(route('operator.drivers.app-access', $driver), ['app_password' => 'abc1', 'app_password_confirmation' => 'abc1'])
+            ->assertOk()->assertSee('The password field must be at least 8 characters.')->assertSee('Min 8 characters with letters and numbers.');
+    }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02 — Driver app access form
+- Password fields line up when there is an error, show the password rule up front, have a show/hide button, and name the field in plain words.
+  Wrong fields get a red border in dark mode too. The error icon no longer sits under the show/hide button on any password field.
+
 ## 2027-01-01 — Mobile speed, sample business back on production
 - No layout shift: fonts are `font-display: optional` and preloaded (Hindi font on Hindi pages). Images have phone sizes (`-sm.webp`),
   the video poster loads near the screen, Turbo loads only in the panels (public script 70 → 46 KB gzip), media cached for a year with `?v=`.

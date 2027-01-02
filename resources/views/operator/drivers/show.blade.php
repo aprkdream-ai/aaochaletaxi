@@ -40,10 +40,12 @@
                         <p class="small text-muted-2 mb-3">{{ __('Give the driver a login for the AaoChaleTaxi driver app (trips, OTP start, earnings).') }}</p>
                     @endif
                     @if ($canManage)
-                        <form method="POST" action="{{ route('operator.drivers.app-access', $driver) }}" class="row g-2 align-items-end" data-loading>@csrf
-                            <div class="col-md-5"><label class="form-label small" for="ap">{{ $driver->user ? __('New password') : __('Password') }}</label><input type="password" name="app_password" id="ap" class="form-control form-control-sm @error('app_password') is-invalid @enderror" autocomplete="new-password" required>@error('app_password')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                            <div class="col-md-4"><label class="form-label small" for="apc">{{ __('Confirm') }}</label><input type="password" name="app_password_confirmation" id="apc" class="form-control form-control-sm" autocomplete="new-password" required></div>
-                            <div class="col-md-3"><button class="btn btn-sm btn-primary w-100">{{ $driver->user && $driver->user->status->value === 'active' ? __('Reset password') : __('Enable access') }}</button></div>
+                        <form method="POST" action="{{ route('operator.drivers.app-access', $driver) }}" data-loading>@csrf
+                            <div class="row gx-3">
+                                <div class="col-md-6"><x-input name="app_password" type="password" :label="$driver->user ? __('New password') : __('Password')" required autocomplete="new-password" :help="__('Min 8 characters with letters and numbers.')" /></div>
+                                <div class="col-md-6"><x-input name="app_password_confirmation" type="password" :label="__('Confirm password')" required autocomplete="new-password" /></div>
+                            </div>
+                            <button class="btn btn-primary">{{ $driver->user && $driver->user->status->value === 'active' ? __('Reset password') : __('Enable access') }}</button>
                         </form>
                         @error('phone')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
                         @if ($driver->user && $driver->user->status->value === 'active')

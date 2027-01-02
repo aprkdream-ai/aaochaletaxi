@@ -161,6 +161,7 @@ return [
         'phone' => 'मोबाइल नंबर',
         'mobile' => 'मोबाइल नंबर',
         'password' => 'पासवर्ड',
+        'app_password' => 'पासवर्ड',
         'login' => 'ईमेल या मोबाइल',
         'business_name' => 'बिज़नेस का नाम',
         'legal_name' => 'कानूनी नाम',
