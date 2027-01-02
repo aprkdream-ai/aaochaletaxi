@@ -4,7 +4,7 @@
 **Current phase:** All roadmap phases complete; Phase 8 + 10 released to production 2026-11-23 (release 20261123045529-838022c)
 **Production:** live at https://aaochaletaxi.com (release-based deploy, MySQL)
 **Completed phases:** 0, 1 (foundation + UI v2), 2 (SaaS admin), 3 (operator fleet & team), 4 (booking engine), 5 (customer portal), 6 (finance), 7 (driver PWA), integrations core
-**Tests:** 237 passing (SQLite + MariaDB locally; MySQL 8 in CI)
+**Tests:** 291 passing (SQLite + MariaDB locally; MySQL 8 in CI)
 
 ## www host and technical SEO (2027-01-02) — code complete, NOT deployed
 - [x] Redirects, landing pages, articles, structured data, sitemap, reports in project root (`SEO_*.md`, `GOOGLE_SEARCH_CONSOLE_CHECKLIST.md`)

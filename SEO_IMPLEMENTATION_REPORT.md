@@ -1,6 +1,6 @@
 # SEO implementation report
 
-Date: 2027-01-02. **Status: done and tested locally. Not deployed; waiting for the owner's approval.**
+Date: 2027-01-02. **Status: live since 2027-01-02, release `20270102083101-e164664`, approved by the owner.**
 
 ## What changed
 
@@ -51,9 +51,11 @@ No new packages. No database change. The old version is in git (`b6e783c`), and 
 | Lighthouse mobile | home 99, `/taxi-billing-software` 100, Hindi article 98; SEO and accessibility 100; LCP 1.3–1.8 s; CLS 0 |
 | Full test suite | 291 tests pass on SQLite and on MariaDB |
 
-Still to be checked on the live site after release: the redirects behind Hostinger's CDN and the http → https step.
+Live site after release: bare host, trailing slash and `/index.php` → one 301 to www; `http://aaochaletaxi.com/` takes two (the host does http → https first). 213 pages crawled, 0 broken links, 0 orphans; sitemap 102 URLs, all www; login form works on both hosts; the other apps in the folder answer as before; no new errors in the log. Lighthouse mobile: home 98, billing page 100, SEO 100.
 
-## Release steps (need approval and server access)
+Backups on the server in `deploy_backups/`: `db-before-www-20270102-082942.sql.gz`, `env-before-www-20270102-082943`.
+
+## Release steps (done on 2027-01-02)
 
 1. Back up the database and `shared/.env`.
 2. In `aaochaletaxi_app/shared/.env` change `APP_URL=https://aaochaletaxi.com` to `APP_URL=https://www.aaochaletaxi.com`.
