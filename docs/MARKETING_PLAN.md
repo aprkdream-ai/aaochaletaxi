@@ -11,22 +11,25 @@ Video home page par hi hai. Video dekhne ke baad hi trial aur paisa aata hai.
 |---|---|---|
 | Chhota taxi malik (1-5 gaadi) | Booking diary aur WhatsApp mein, hisaab dimaag mein | 1 minute mein booking, GST bill, WhatsApp par quotation |
 | Travel agency (5-25 gaadi) | Ek gaadi do logon ko de di, driver ka hisaab | Gaadi dobara book nahi hoti, driver settlement, munafa report |
+| Company, khadan, plant mein gaadi lagane wale (car, tipper, JCB) | Log sheet kho jaati hai, mahine ka bill, TDS aur baaki paisa yaad nahi | Driver ki ek button wali haaziri, bill aur log sheet apne aap |
 | Company, school, hospital ki gaadiyan | Insurance khatam ho gaya, diesel ka pata nahi | Kagaz ki yaad, mileage, ₹ prati km |
 
 **Pehle 30 din sirf ek state aur 3-4 sheher pakdein** (jaise Ahmedabad, Vadodara, Surat, Rajkot). Sab jagah ek saath jaane se kahin bhi pakad nahi banti.
+Company contract wale malik ke liye khadan aur plant wale ilaake chunein: Singrauli, Sonbhadra, Korba, Dhanbad, Talcher, Jharsuguda.
 
 ## 2. Hafta 1: neev (sab free, kul 3-4 ghante)
 
 1. **Google Search Console** (search.google.com/search-console)
-   - "Add property" → Domain → `aaochaletaxi.com`. Google jo TXT code de, use Hostinger → DNS mein daalein.
+   - "Add property" → "URL prefix" → `https://aaochaletaxi.com` → "HTML tag" chunein aur poora tag copy karein.
+   - Hamari site mein: Admin → Settings → "Google aur social" → pehle khaane mein paste → Save. Phir Google mein "Verify" dabayein.
    - Sitemaps → `https://aaochaletaxi.com/sitemap.xml` → Submit.
-   - "URL inspection" mein ye pages daal kar "Request indexing" dabayein: `/`, `/taxi-booking-software`, `/fleet-management-software`, `/taxi-driver-app`, `/help`.
+   - "URL inspection" mein ye pages daal kar "Request indexing" dabayein: `/`, `/taxi-booking-software`, `/fleet-management-software`, `/vehicle-contract-billing-software`, `/blog`, `/blog/vehicle-log-sheet-format`, `/blog/give-vehicle-on-contract-to-company`. Roz lagbhag 10 hi ho paate hain.
 2. **Bing Webmaster Tools**: "Import from Google Search Console" dabayein. 2 minute.
 3. **Google Business Profile** (business.google.com)
    - Pehle dekh lein ki aapka business iske niyam mein aata hai: Google sirf un business ko deta hai jo grahak se aamne-saamne milte hain. Poori tarah online business ko nahi. Agar aap grahak se milte hain tabhi banayein, category "Software company". Jhootha pata na daalein, profile band ho jaati hai.
 4. **YouTube channel** "AaoChaleTaxi": dono video daalein (text section 5 mein).
 5. **WhatsApp Business app**: naam, logo, website, aur section 6 ke jawab "Quick replies" mein save karein.
-6. **Facebook Page, Instagram, LinkedIn Page**: teeno par ek hi naam, logo aur website ka link.
+6. **Facebook Page, Instagram, LinkedIn Page**: teeno par ek hi naam, logo aur website ka link. Inke link Admin → Settings → "Google aur social" mein daal dein, website par dikhne lagenge.
 
 ## 3. Har hafte ka kaam (roz 45 minute)
 
@@ -47,17 +50,18 @@ Video home page par hi hai. Video dekhne ke baad hi trial aur paisa aata hai.
 
 ## 4. Google se free grahak (SEO)
 
-Website par ye pages pehle se bane hain, Hindi aur English dono mein. Har mahine 2 naye lekh jodein. Pehle ye likhein:
+Website par software ke 4 page, guide aur **8 lekh** (`/blog`) bane hain, Hindi aur English dono mein. Har mahine 2 naye lekh jodein.
+Topic Search Console → Performance → Queries se chunein: log asli mein kya dhoondh rahe hain. Shuru ke liye:
 
-1. Taxi business kaise shuru karein (kagaz, kharcha, kamai)
-2. Taxi ka GST bill kaise banta hai (sample ke saath)
-3. Outstation taxi ka kiraya kaise nikalein
-4. Driver ka hisaab kaise rakhein
-5. Gaadi ke kaun se kagaz kab renew hote hain
-6. Diesel ka kharcha kaise kam karein
+1. JCB ya tipper ka mahine ka rate kaise nikalein
+2. Work order kya hota hai, usme kya dekhein
+3. All India Tourist Permit kaise banta hai
+4. Shaadi ke liye gaadi ka kiraya kaise tay karein
+5. School bus aur staff bus ka contract kaise lein
+6. Gaadi ka beema claim kaise karein
 
 Tareeka: sawaal heading mein, pehli 2 line mein seedha jawab, phir udaharan, ant mein "Free trial shuru karein".
-GST wala lekh chhapne se pehle apne CA ko dikha lein.
+GST, TDS aur contract wale lekh ek baar apne CA ko dikha lein. Kuch badalna ho to bata dein.
 
 **Free listing:** SoftwareSuggest, Techjockey, Capterra/G2, IndiaMART, Justdial. Har jagah ek hi naam aur wahi description rakhein. Paid plan abhi na lein.
 

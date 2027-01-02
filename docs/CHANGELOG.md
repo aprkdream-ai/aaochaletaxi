@@ -1,5 +1,14 @@
 # Changelog
 
+## 2027-01-02 — SEO and website content
+- Articles for owners at `/blog` (8 articles, Hindi and English, `resources/content/{en,hi}/articles.php`): company contract, log sheet
+  (with free PDF), starting a taxi business, outstation fare, GST bill, driver account, papers, fuel. Linked from home, footer and software pages.
+- Admin → Settings → "Google & social": Search Console and Bing codes (whole tag may be pasted), YouTube/Facebook/Instagram/LinkedIn links
+  (shown in the footer and as `sameAs`).
+- Home, about, pricing, footer and default description now also speak to owners of trucks, tippers, machines and vehicles on company contract.
+  Removed the unproven "lakhs of operators" line.
+- Sitemap: articles with `lastmod`. Article, FAQ and breadcrumb structured data on every article.
+
 ## 2027-01-02 — Vehicles given to companies on contract
 - New "Company contracts" menu (every business type): company + work order + vehicles with a rate per month, day, hour, km, ton or trip;
   free km/hours with an extra rate, or a minimum guarantee.

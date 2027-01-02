@@ -6,6 +6,11 @@
 **Completed phases:** 0, 1 (foundation + UI v2), 2 (SaaS admin), 3 (operator fleet & team), 4 (booking engine), 5 (customer portal), 6 (finance), 7 (driver PWA), integrations core
 **Tests:** 237 passing (SQLite + MariaDB locally; MySQL 8 in CI)
 
+## SEO and content (2027-01-02) — completed
+- [x] 8 articles (en/hi), free log sheet PDF, Google/Bing codes and social links in Admin → Settings, updated home/about/pricing text
+- [ ] Owner: Search Console + Bing, YouTube videos, social links, listings (see `docs/MARKETING_PLAN.md` section 2 and 4)
+- Articles: re-check tax and RTO facts every 6 months and change `updated` only then
+
 ## Company contracts (2027-01-02) — completed
 - [x] Contracts, daily attendance (driver + office), monthly GST bill, log sheet PDF, TDS/payments, per-vehicle profit, heavy vehicle types (see CHANGELOG, D81–D85)
 

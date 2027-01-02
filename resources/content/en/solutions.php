@@ -39,7 +39,7 @@ return [
     ],
     'contract' => [
         'title' => 'Vehicle contract billing and log sheet software', 'eyebrow' => 'Vehicles on company contract',
-        'description' => 'For owners who give cars, tippers, trucks, JCB and machines to companies, mines and plants on contract. Daily attendance, log sheet PDF, monthly GST bill, TDS and pending payment in one place.',
+        'description' => 'For owners who give cars, tippers, trucks and JCB to companies, mines and plants on contract. Daily attendance, log sheet PDF, monthly GST bill, TDS and dues in one place.',
         'h1' => 'Your vehicles work in a company? The bill makes itself.', 'lead' => 'The driver presses one button every day. At month end your GST bill and log sheet are ready. Works for one car or a hundred dumpers.',
         'shot' => 'contracts',
         'pain' => [

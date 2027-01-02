@@ -26,11 +26,14 @@
         ['journal-bookmark', __('Booking'), 'booking-new', __('Take a booking in one minute'), __('Write pickup, drop and date. The fare comes on its own. Send it on WhatsApp in one click.'), 'bookings'],
         ['car-front', __('Cars & papers'), 'vehicles', __('Never miss a paper date'), __('Insurance, permit, fitness and PUC: we remind you before they expire.'), 'vehicles'],
         ['receipt', __('GST bill'), 'invoices', __('GST bill in two clicks'), __('See who has paid and who has not. Share the bill as a PDF.'), 'payments'],
+        ['building-check', __('Company work'), 'contracts', __('Vehicles working in a company?'), __('The driver marks attendance with one button. At month end the GST bill and log sheet are ready.'), 'company-contracts'],
         ['graph-up-arrow', __('Profit'), 'reports', __('Know your real profit'), __('Income, fuel, service and driver cost of every car, in one report.'), 'reports'],
     ];
 
     $faqs = [
         __('Is it hard to use?') => __('No. If you can use WhatsApp, you can use AaoChaleTaxi. Everything is in simple Hindi and English, with a guide and a video.'),
+        __('My vehicles run in a mine, plant or company. Is it for me?') => __('Yes. Cars, tippers, trucks, JCB and other machines on contract are all supported, with attendance, log sheet, monthly GST bill, TDS and pending payment.'),
+        __('Does my customers’ money come to you?') => __('No. Customers and companies pay directly into your own UPI or bank account.'),
         __('Is there a free trial?') => __('Yes. Every new operator gets a free trial of the Starter plan. No credit card is required.'),
         __('Does it work on mobile?') => __('Yes. It works on any phone or computer. There is also a small Android app for owners and drivers.'),
         __('Is my business data safe?') => __('Yes. Only you and the staff you choose can see your data. Other operators can never see it.'),
@@ -43,7 +46,7 @@
         <x-json-ld :data="array_filter([
             '@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'AaoChaleTaxi', 'url' => route('home'),
             'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Android', 'inLanguage' => ['en-IN', 'hi-IN'],
-            'description' => __('Easy software for Indian taxi owners: bookings, cars, drivers, GST bills and profit in one place.'),
+            'description' => __('Easy software for taxi, truck and machine owners in India: bookings, drivers, GST bills, company contracts and profit.'),
             'offers' => $minPrice ? ['@type' => 'Offer', 'price' => $minPrice, 'priceCurrency' => 'INR', 'url' => route('partner')] : null,
         ])" />
         <x-json-ld :data="['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'AaoChaleTaxi', 'alternateName' => 'आओ चले टैक्सी', 'url' => route('home'), 'inLanguage' => ['en-IN', 'hi-IN']]" />
@@ -56,7 +59,7 @@
                 <div class="col-lg-6 col-xl-5">
                     <span class="pill mb-4"><span class="pill-dot">{{ __('FREE') }}</span>{{ $demo ? __('Live demo, no sign-up needed') : __('Free trial, no card needed') }}</span>
                     <h1 class="mb-4">{{ __('Your whole taxi business,') }} <span class="text-gradient">{{ __('on one phone.') }}</span></h1>
-                    <p class="lead mb-4">{{ __('Bookings, cars, drivers, GST bills and profit in one easy app. Made for Indian taxi owners, in Hindi and English.') }}</p>
+                    <p class="lead mb-4">{{ __('Bookings, drivers, GST bills and profit in one easy app. For taxis, and for cars, trucks and machines working in companies. In Hindi and English.') }}</p>
                     <div class="d-flex flex-wrap gap-2 mb-4">
                         @if ($demo)<x-demo-button />@else<a href="{{ route('register.operator') }}" class="btn btn-primary btn-lg">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>@endif
                         <a href="#video" class="btn btn-glass btn-lg"><x-icon name="camera-video" />{{ __('Watch video') }}</a>
@@ -99,11 +102,11 @@
             <div class="row g-4">
                 <div class="col-lg-6 reveal"><div class="compare-card is-before h-100">
                     <h3 class="h5 mb-3">{{ __('Today') }}</h3>
-                    <ul>@foreach ([__('Bookings are lost in calls and chats'), __('Two customers get the same car'), __('A paper expires and you pay a fine'), __('Nobody remembers the balance payment'), __('Month end: how much did I really earn?')] as $x)<li><x-icon name="x-circle-fill" />{{ $x }}</li>@endforeach</ul>
+                    <ul>@foreach ([__('Bookings are lost in calls and chats'), __('Two customers get the same car'), __('A paper expires and you pay a fine'), __('Nobody remembers the balance payment'), __('Log sheet and company bill take two days'), __('Month end: how much did I really earn?')] as $x)<li><x-icon name="x-circle-fill" />{{ $x }}</li>@endforeach</ul>
                 </div></div>
                 <div class="col-lg-6 reveal"><div class="compare-card is-after h-100">
                     <h3 class="h5 mb-3">{{ __('With AaoChaleTaxi') }}</h3>
-                    <ul>@foreach ([__('Every booking in one list'), __('A busy car cannot be booked again'), __('Reminder 30, 15, 7 and 1 day before'), __('Paid and unpaid shown clearly'), __('Profit of every car on one screen')] as $x)<li><x-icon name="check-circle-fill" />{{ $x }}</li>@endforeach</ul>
+                    <ul>@foreach ([__('Every booking in one list'), __('A busy car cannot be booked again'), __('Reminder 30, 15, 7 and 1 day before'), __('Paid and unpaid shown clearly'), __('Log sheet and company bill ready in minutes'), __('Profit of every car on one screen')] as $x)<li><x-icon name="check-circle-fill" />{{ $x }}</li>@endforeach</ul>
                 </div></div>
             </div>
         </div>
@@ -121,7 +124,7 @@
     {{-- ===================== PRODUCT TOUR ===================== --}}
     <section class="section" x-data="{ tab: 0 }">
         <div class="container">
-            <x-section-head :eyebrow="__('Features')" :title="__('Everything a taxi owner needs')" />
+            <x-section-head :eyebrow="__('Features')" :title="__('Everything a vehicle owner needs')" />
             <div class="tour-tabs mb-4" role="tablist">
                 @foreach ($tour as $i => [$ico, $label])
                     <button type="button" role="tab" id="tour-tab-{{ $i }}" aria-controls="tour-{{ $i }}" @class(['active' => $i === 0]) :class="{ active: tab === {{ $i }} }" :aria-selected="tab === {{ $i }}" @click="tab = {{ $i }}"><x-icon :name="$ico" />{{ $label }}</button>
@@ -241,6 +244,15 @@
             </div>
             <div class="col-lg-5 text-center"><div class="phone-pair"><x-shot name="driver-trip" :alt="__('Driver app')" portrait class="phone-shot" /><x-shot name="owner-mobile" :alt="__('Owner panel')" portrait class="phone-shot" /></div></div>
         </div></div>
+    </section>
+
+    {{-- ===================== ARTICLES ===================== --}}
+    <section class="section bg-surface-2">
+        <div class="container">
+            <x-section-head :eyebrow="__('Useful articles')" :title="__('Simple answers for vehicle owners')" />
+            <div class="row g-3 g-lg-4">@foreach (array_slice(\App\Support\Content::get('articles'), 0, 6) as $slug => $article)<div class="col-md-6 col-lg-4"><x-article-card :slug="$slug" :article="$article" /></div>@endforeach</div>
+            <div class="text-center mt-4"><a href="{{ route('articles') }}" class="btn btn-ink">{{ __('See all articles') }}<x-icon name="arrow-right" /></a></div>
+        </div>
     </section>
 
     {{-- ===================== FAQ ===================== --}}

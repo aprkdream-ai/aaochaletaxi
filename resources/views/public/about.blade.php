@@ -1,21 +1,21 @@
-<x-layouts.public :title="__('About us')" :description="__('AaoChaleTaxi connects travellers with verified taxi operators across India and gives operators modern software to run their fleet.')">
-    <x-page-hero :title="__('Making road travel in India simple, safe and fair')" :lead="__('AaoChaleTaxi is a taxi booking platform and fleet-management software built for India’s taxi operators and the people who ride with them.')" :crumbs="[__('About us') => null]" />
+<x-layouts.public :title="__('About us')" :description="__('AaoChaleTaxi makes simple software in Hindi and English for owners of taxis, trucks and machines in India, and helps travellers book checked taxi operators.')">
+    <x-page-hero :title="__('Making road travel in India simple, safe and fair')" :lead="__('Simple software for owners of taxis, trucks and machines, and an easy way for travellers to book a checked taxi.')" :crumbs="[__('About us') => null]" />
 
     <section class="section">
         <div class="container">
             <div class="row g-5 align-items-center">
                 <div class="col-lg-6 reveal">
                     <div class="eyebrow">{{ __('Our mission') }}</div>
-                    <h2 class="mb-3">{{ __('Empowering lakhs of independent taxi operators') }}</h2>
-                    <p class="text-muted-2 fs-5">{{ __('India runs on independent taxi operators and travel agencies. We give them modern tools — bookings, fleet, drivers, billing — so they can deliver better rides, and we give travellers an easy way to book trusted taxis with honest fares.') }}</p>
+                    <h2 class="mb-3">{{ __('Easy software for every vehicle owner') }}</h2>
+                    <p class="text-muted-2 fs-5">{{ __('Many vehicle owners in India still keep bookings, attendance and payments in a diary. We make software so easy that owners and drivers can use it without training. Money from customers and companies goes directly to the owner, never through us.') }}</p>
                 </div>
                 <div class="col-lg-6">
                     <div class="row g-3">
                         @foreach ([
                             ['person-walking', __('For travellers'), __('Easy booking, transparent fares and verified operators.')],
-                            ['buildings', __('For operators'), __('All-in-one software to manage and grow a taxi business.')],
+                            ['buildings', __('For operators'), __('Bookings, drivers, GST bills and profit of a taxi business in one place.')],
+                            ['building-check', __('For company work'), __('Attendance, log sheet and monthly bill for vehicles working in mines, plants and companies.')],
                             ['globe-central-south-asia', __('Made for India'), __('INR pricing, GST invoices, English & Hindi.')],
-                            ['phone', __('Mobile first'), __('Works smoothly on any phone, even on slow networks.')],
                         ] as [$ico, $t, $d])
                             <div class="col-sm-6 reveal">
                                 <div class="card h-100"><div class="card-body p-4">
@@ -57,7 +57,7 @@
         <div class="container">
             <div class="cta reveal">
                 <div class="row align-items-center g-4 position-relative" style="z-index:1">
-                    <div class="col-lg-8"><h2 class="h1 fw-800 mb-2">{{ __('Own taxis? Let’s grow together.') }}</h2><p class="mb-0 fs-5">{{ __('Join AaoChaleTaxi and manage your fleet like a pro.') }}</p></div>
+                    <div class="col-lg-8"><h2 class="h1 fw-800 mb-2">{{ __('Own taxis, trucks or machines?') }}</h2><p class="mb-0 fs-5">{{ __('Try it free with your own vehicles. No card needed.') }}</p></div>
                     <div class="col-lg-4 text-lg-end"><a href="{{ route('register.operator') }}" class="btn btn-ink btn-lg">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a></div>
                 </div>
             </div>

@@ -29,6 +29,14 @@ class PlatformSettings
                 'platform_state' => ['label' => __('State'), 'type' => 'text', 'rules' => ['nullable', 'string', 'max:100']],
                 'platform_bank_details' => ['label' => __('Bank / UPI details shown on invoices'), 'type' => 'textarea', 'rules' => ['nullable', 'string', 'max:500']],
             ]],
+            'seo' => ['label' => __('Google & social'), 'icon' => 'search', 'fields' => [
+                'seo_google_verification' => ['label' => __('Google Search Console code'), 'type' => 'text', 'rules' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{20,100}$/'], 'help' => __('Search Console → Add property → URL prefix → HTML tag. Paste the full tag or only the code.')],
+                'seo_bing_verification' => ['label' => __('Bing Webmaster code'), 'type' => 'text', 'rules' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{16,64}$/'], 'help' => __('Not needed if you import the site from Search Console.')],
+                'social_youtube' => ['label' => 'YouTube', 'type' => 'url', 'rules' => ['nullable', 'url:https', 'max:200'], 'help' => __('Full link, for example https://youtube.com/@yourchannel. It is shown at the bottom of the website.')],
+                'social_facebook' => ['label' => 'Facebook', 'type' => 'url', 'rules' => ['nullable', 'url:https', 'max:200']],
+                'social_instagram' => ['label' => 'Instagram', 'type' => 'url', 'rules' => ['nullable', 'url:https', 'max:200']],
+                'social_linkedin' => ['label' => 'LinkedIn', 'type' => 'url', 'rules' => ['nullable', 'url:https', 'max:200']],
+            ]],
             'payments' => ['label' => __('Payments (Razorpay)'), 'icon' => 'credit-card', 'test' => 'razorpay', 'fields' => [
                 'razorpay_mode' => ['label' => __('Mode'), 'type' => 'select', 'options' => ['disabled' => __('Disabled'), 'test' => __('Test (no real money)'), 'live' => __('Live')], 'rules' => ['required', 'in:disabled,test,live'], 'default' => 'disabled'],
                 'razorpay_key_id' => ['label' => 'Key ID', 'type' => 'text', 'rules' => ['nullable', 'required_unless:razorpay_mode,disabled', 'regex:/^rzp_(test|live)_[A-Za-z0-9]+$/'], 'help' => 'rzp_test_… / rzp_live_…'],
@@ -78,6 +86,14 @@ class PlatformSettings
         $groups = self::groups();
 
         return $group ? $groups[$group]['fields'] : array_merge(...array_column($groups, 'fields'));
+    }
+
+    /** @return array<string, string> name => link, only the ones that are set */
+    public static function socialLinks(): array
+    {
+        return array_filter(array_map(fn ($key) => PlatformSetting::getValue($key), [
+            'YouTube' => 'social_youtube', 'Facebook' => 'social_facebook', 'Instagram' => 'social_instagram', 'LinkedIn' => 'social_linkedin',
+        ]));
     }
 
     public static function isSecret(array $field): bool

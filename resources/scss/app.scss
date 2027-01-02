@@ -425,6 +425,10 @@ h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -.025em; }
     li { margin-bottom: .4rem; }
     p, li { color: #3a4458; [data-bs-theme="dark"] & { color: #c3cce0; } }
 }
+.article { max-width: none;
+    .article-answer { font-size: 1.12rem; font-weight: 600; padding: 1.1rem 1.25rem; border-left: 4px solid var(--brand); border-radius: .75rem; background: var(--surface-2); }
+    th { white-space: nowrap; }
+}
 
 // Footer
 .site-footer { background: $ink; color: rgba(255, 255, 255, .62); font-size: .93rem;

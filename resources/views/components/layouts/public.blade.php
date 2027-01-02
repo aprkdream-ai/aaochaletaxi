@@ -14,13 +14,14 @@
     $langUrl = fn (string $code) => request()->fullUrlWithQuery(['lang' => $code]);
     $whatsapp = ($e164 = config('aaochale.support_phone_e164')) ? 'https://wa.me/'.ltrim($e164, '+').'?text='.rawurlencode(__('Hello, I want to know more about AaoChaleTaxi.')) : null;
     $phone = config('aaochale.support_phone');
+    $social = \App\Support\PlatformSettings::socialLinks();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <x-head />
     <x-seo :title="$title" :description="$description" :noindex="$noindex" />
-    <x-json-ld :data="[
+    <x-json-ld :data="array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'Organization',
         'name' => 'AaoChaleTaxi',
@@ -28,8 +29,9 @@
         'logo' => asset('apple-touch-icon.png'),
         'email' => config('aaochale.support_email'),
         'slogan' => 'Reliable Taxi Booking & Fleet Management',
+        'sameAs' => array_values($social),
         'contactPoint' => array_filter(['@type' => 'ContactPoint', 'contactType' => 'customer support', 'telephone' => config('aaochale.support_phone_e164'), 'email' => config('aaochale.owner_email'), 'areaServed' => 'IN', 'availableLanguage' => ['Hindi', 'English']]),
-    ]" />
+    ])" />
     {{ $head ?? '' }}
 </head>
 <body @class(['d-flex flex-column min-vh-100', 'has-mobile-cta' => $mobileCta])>
@@ -105,7 +107,7 @@
         <div class="row g-4 g-lg-5 pb-5">
             <div class="col-lg-4">
                 <x-brand />
-                <p class="mt-3 mb-4" style="max-width: 340px">{{ __('Reliable taxi booking for travellers and smart fleet management for taxi operators across India.') }}</p>
+                <p class="mt-3 mb-4" style="max-width: 340px">{{ __('Simple software for owners of taxis, trucks and machines. Bookings, company contracts, drivers and GST bills in one place.') }}</p>
                 <a href="mailto:{{ config('aaochale.support_email') }}" class="d-inline-flex align-items-center gap-2"><x-icon name="envelope" />{{ config('aaochale.support_email') }}</a>
                 @if (config('aaochale.owner_email'))<div class="mt-2"><a href="mailto:{{ config('aaochale.owner_email') }}" class="d-inline-flex align-items-center gap-2"><x-icon name="envelope" />{{ config('aaochale.owner_email') }}</a></div>@endif
                 @if ($phone)<div class="mt-2"><a href="tel:{{ config('aaochale.support_phone_e164') }}" class="d-inline-flex align-items-center gap-2"><x-icon name="telephone" />{{ $phone }}</a></div>@endif
@@ -135,6 +137,7 @@
                     <li><a href="{{ route('contact') }}">{{ __('Contact') }}</a></li>
                     <li><a href="{{ route('partner') }}">{{ __('Pricing') }}</a></li>
                     <li><a href="{{ route('help') }}">{{ __('User guide') }}</a></li>
+                    <li><a href="{{ route('articles') }}">{{ __('Useful articles') }}</a></li>
                     <li><a href="{{ route('app.download') }}">{{ __('Mobile app') }}</a></li>
                     <li><a href="{{ route('login') }}">{{ __('Login') }}</a></li>
                 </ul>
@@ -143,6 +146,7 @@
                 <h2>{{ __('For taxi operators') }}</h2>
                 <p class="mb-3">{{ __('Bookings, fleet, drivers and GST invoices in one simple dashboard.') }}</p>
                 <a href="{{ route('register.operator') }}" class="btn btn-primary">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>
+                @if ($social)<div class="d-flex flex-wrap gap-3 mt-4">@foreach ($social as $name => $url)<a href="{{ $url }}" target="_blank" rel="noopener">{{ $name }}</a>@endforeach</div>@endif
             </div>
         </div>
         <div class="foot-line py-4 d-flex flex-column flex-md-row gap-3 justify-content-between small">

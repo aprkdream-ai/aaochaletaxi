@@ -87,3 +87,5 @@
 | D83 | 2027-01-02 | Monthly rate: rate × days on contract ÷ days of the cycle, minus breakdown days; free/minimum units are reduced by the same share. Periods up to 31 days (26th–25th possible), shorter periods use the days of the month | Common practice in hire work orders; anything special is a cut/addition line on the bill |
 | D84 | 2027-01-02 | GST mode and rates are chosen per contract by the owner (default 18%, TDS 2%); nothing is decided by the software | Rates differ by work, recipient and year; the owner's accountant decides |
 | D85 | 2027-01-02 | Trucks and machines get a hidden tenant category `heavy-vehicle` (inactive) | `vehicles.vehicle_category_id` is required and used by fares; they must never show up in taxi fares or on the public page |
+| D86 | 2027-01-02 | No Google Analytics; only Search Console/Bing ownership codes | Search Console shows searches and clicks without cookies, consent banner or extra script. Can be added later with a consent step |
+| D87 | 2027-01-02 | Articles are files in `resources/content`, not a CMS; `lastmod` only where a real date is kept | Reviewed in git, no new tables; a wrong `lastmod` is worse than none |

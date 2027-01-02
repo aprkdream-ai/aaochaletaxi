@@ -4,11 +4,12 @@
         __('Is there a free trial?') => __('Yes. Every new operator gets a free trial of the Starter plan. No credit card is required.'),
         __('What happens when my subscription expires?') => __('You get a grace period to renew. Your data is never deleted — it is restored the moment you renew.'),
         __('Can I upgrade or downgrade later?') => __('Yes, you can change plans anytime as your fleet grows.'),
+        __('Can I use it for trucks, tippers and JCB?') => __('Yes. Add any commercial vehicle or machine. Papers, diesel, service, company contract and monthly bill work for all of them.'),
         __('Do I need to install anything?') => __('No. AaoChaleTaxi works in any browser on mobile or computer. Drivers use a lightweight mobile web app.'),
         __('Is my business data safe?') => __('Each operator’s data is kept separate and is accessible only to your authorised staff. We use HTTPS, encrypted secrets and audit logs.'),
     ];
 @endphp
-<x-layouts.public :title="__('Taxi fleet management software — pricing')" :description="__('All-in-one taxi booking and fleet management software for Indian operators. Simple monthly plans with a free trial.')">
+<x-layouts.public :title="__('Price of taxi and fleet management software')" :description="__('See features and monthly price of AaoChaleTaxi: taxi booking, fleet, company contract billing, driver app and GST bills. Free trial, no card needed.')">
     <x-page-hero :eyebrow="__('For taxi operators')" :title="__('Grow your taxi business with AaoChaleTaxi')" :lead="__('Bookings, dispatch, fleet, drivers, invoices and reports — one simple dashboard. Start free, upgrade when you grow.')" :crumbs="[__('For operators') => null]">
         <div class="d-flex flex-wrap gap-2 mt-4">
             <a href="{{ route('register.operator') }}" class="btn btn-primary btn-lg">{{ __('Start free trial') }}<x-icon name="arrow-right" /></a>
@@ -19,18 +20,20 @@
     <section class="section">
         <div class="container">
             <x-section-head :eyebrow="__('Features')" :title="__('Everything you need to run your fleet')" />
-            <div class="row g-3 g-lg-4">
+            <div class="row row-cols-2 row-cols-lg-5 g-3">
                 @foreach ([
                     ['calendar2-check', __('Bookings & dispatch'), __('Manual and online bookings, quotations and conflict-free vehicle & driver assignment.')],
+                    ['building-check', __('Company contracts'), __('Daily attendance, log sheet PDF, monthly GST bill, TDS and pending payment for vehicles working in companies.')],
                     ['truck-front', __('Fleet management'), __('Vehicles, documents, insurance/permit/PUC expiry alerts, maintenance and expenses.')],
                     ['person-badge', __('Driver management'), __('Driver profiles, licences, trip history, earnings and settlements.')],
                     ['calculator', __('Fare calculator'), __('Your own fare rules — per km, minimum km, allowances, night charges, GST.')],
                     ['receipt', __('Billing & GST'), __('GST-ready invoices, advance & balance payments, refunds and receipts.')],
                     ['graph-up-arrow', __('Reports'), __('Daily and monthly reports, vehicle-wise and booking-wise profitability.')],
                     ['phone', __('Driver mobile app'), __('Trips, navigation, OTP trip start and earnings on the driver’s phone.')],
+                    ['phone-fill', __('Direct UPI payment'), __('Customers scan a QR and pay you directly. We do not touch or hold your money.')],
                     ['window', __('Branded booking page'), __('Your own booking page to accept bookings under your brand.')],
                 ] as [$ico, $t, $d])
-                    <div class="col-6 col-lg-3 reveal">
+                    <div class="col reveal">
                         <div class="card card-hover h-100"><div class="card-body p-3 p-md-4">
                             <span class="icon-tile mb-3"><x-icon :name="$ico" /></span>
                             <h3 class="h6 fw-800">{{ $t }}</h3>

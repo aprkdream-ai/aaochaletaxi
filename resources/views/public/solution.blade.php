@@ -44,5 +44,12 @@
             </div>
         </div>
     </section>
+    @php $articles = collect(\App\Support\Content::get('articles'))->where('solution', $page); @endphp
+    @if ($articles->isNotEmpty())
+        <section class="section"><div class="container">
+            <x-section-head :eyebrow="__('Useful articles')" :title="__('Learn more in easy words')" />
+            <div class="row g-3 g-lg-4 justify-content-center">@foreach ($articles as $slug => $article)<div class="col-md-6 col-lg-4"><x-article-card :slug="$slug" :article="$article" /></div>@endforeach</div>
+        </div></section>
+    @endif
     @include('public.partials.cta-demo')
 </x-layouts.public>

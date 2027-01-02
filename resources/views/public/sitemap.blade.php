@@ -7,6 +7,8 @@
         <xhtml:link rel="alternate" hreflang="en-IN" href="{{ $url['loc'] }}"/>
         <xhtml:link rel="alternate" hreflang="hi-IN" href="{{ $url['loc'] }}?lang=hi"/>
         <xhtml:link rel="alternate" hreflang="x-default" href="{{ $url['loc'] }}"/>
+        @isset($url['lastmod'])<lastmod>{{ $url['lastmod'] }}</lastmod>@endisset
+
         <priority>{{ $url['priority'] }}</priority>
     </url>
 @endforeach

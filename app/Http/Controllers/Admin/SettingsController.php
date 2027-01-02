@@ -56,6 +56,11 @@ class SettingsController extends Controller
                 $request->merge([$key => $request->boolean($key) ? '1' : '0']);
             }
         }
+        foreach (['seo_google_verification', 'seo_bing_verification'] as $key) { // people paste the whole <meta> tag
+            if (isset($fields[$key]) && preg_match('/content=["\']([^"\']+)["\']/', (string) $request->string($key), $m)) {
+                $request->merge([$key => $m[1]]);
+            }
+        }
         $data = $request->validate(collect($fields)->mapWithKeys(fn ($f, $k) => [$k => $f['rules']])->all());
         $this->assertRequiredSecrets($request, $group, $data);
         $changed = [];

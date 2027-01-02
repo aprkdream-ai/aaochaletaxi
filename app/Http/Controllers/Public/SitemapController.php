@@ -20,8 +20,11 @@ class SitemapController extends Controller
             unset($routes['demo']);
         }
 
+        $articles = Content::get('articles');
         $urls = collect($routes)->map(fn ($priority, $name) => ['loc' => route($name), 'priority' => $priority])->values()
             ->merge(collect(array_keys(Content::get('guide')))->map(fn ($k) => ['loc' => route('help.show', $k), 'priority' => '0.6']))
+            ->push(['loc' => route('articles'), 'priority' => '0.7', 'lastmod' => collect($articles)->max('updated')])
+            ->merge(collect($articles)->map(fn ($a, $k) => ['loc' => route('articles.show', $k), 'priority' => '0.7', 'lastmod' => $a['updated']])->values())
             ->push(['loc' => route('marketplace.search'), 'priority' => '0.8'])
             ->merge(collect(app(MarketplaceService::class)->listedCities())
                 ->map(fn ($c) => ['loc' => route('marketplace.city', TenantServiceCity::key($c)), 'priority' => '0.7']));

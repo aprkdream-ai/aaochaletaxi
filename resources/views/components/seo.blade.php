@@ -2,7 +2,7 @@
 @php
     $siteName = config('app.name');
     $fullTitle = $title ? $title.' | '.$siteName : $siteName.' — '.__('Taxi Booking & Fleet Software in Hindi and English');
-    $description = $description ?? __('Easy taxi software for Indian owners: take bookings, manage cars and drivers, make GST bills and see profit. Hindi and English. Free trial.');
+    $description = $description ?? __('Easy software for taxi, truck and machine owners in India: bookings, drivers, GST bills, company contracts and profit. Hindi and English. Free trial.');
     $base = $canonical ?? url()->current();
     // Hindi pages live at ?lang=hi so search engines can index both languages.
     $inLang = fn (string $l) => $l === 'hi' ? $base.(str_contains($base, '?') ? '&' : '?').'lang=hi' : $base;
@@ -18,6 +18,11 @@
 <link rel="alternate" hreflang="x-default" href="{{ $inLang('en') }}">
 @endunless
 <meta name="robots" content="{{ $noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large' }}">
+@foreach (['google-site-verification' => 'seo_google_verification', 'msvalidate.01' => 'seo_bing_verification'] as $meta => $setting)
+@if ($code = \App\Models\PlatformSetting::getValue($setting))
+<meta name="{{ $meta }}" content="{{ $code }}">
+@endif
+@endforeach
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ $siteName }}">
 <meta property="og:title" content="{{ $fullTitle }}">
