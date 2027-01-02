@@ -5,8 +5,9 @@
     </x-page-header>
 
     <div class="d-flex flex-wrap gap-2 mb-3">
-        @foreach (['active' => __('Active'), 'today' => __('Today'), 'upcoming' => __('Upcoming'), 'completed' => __('Completed'), 'cancelled' => __('Cancelled'), 'all' => __('All')] as $key => $label)
+        @foreach (['active' => __('Active'), 'today' => __('Today'), 'upcoming' => __('Upcoming'), 'unpaid' => __('Payment left'), 'completed' => __('Completed'), 'cancelled' => __('Cancelled'), 'all' => __('All')] as $key => $label)
             <a href="{{ route('operator.bookings.index', ['view' => $key] + array_filter(['q' => $filters['q'] ?? null])) }}" @class(['btn btn-sm rounded-pill', 'btn-ink' => $view === $key, 'btn-light border' => $view !== $key])>{{ $label }}
+                @if ($key === 'unpaid' && $unpaid)<span class="badge rounded-pill text-bg-warning ms-1">{{ $unpaid }}</span>@endif
                 @if ($key === 'completed' || $key === 'cancelled')<span class="badge rounded-pill text-bg-light ms-1">{{ $counts[$key] ?? 0 }}</span>@endif
             </a>
         @endforeach

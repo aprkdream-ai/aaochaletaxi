@@ -5,14 +5,16 @@ namespace App\Http\Controllers\Operator;
 use App\Http\Controllers\Controller;
 use App\Models\Driver;
 use App\Models\DriverSettlement;
+use App\Services\Finance\DriverCashService;
 use App\Services\Finance\DriverEarningsService;
+use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DriverPayoutController extends Controller
 {
-    public function __construct(private DriverEarningsService $earnings) {}
+    public function __construct(private DriverEarningsService $earnings, private DriverCashService $cash) {}
 
     public function index(Request $request): View
     {
@@ -22,6 +24,7 @@ class DriverPayoutController extends Controller
         return view('operator.finance.payouts', [
             'from' => $from, 'to' => $to,
             'rows' => Driver::query()->orderBy('name')->get()->map(fn (Driver $d) => (object) (['driver' => $d] + $this->earnings->compute($d, $from, $to))),
+            'holders' => $this->cash->holders(),
             'recent' => DriverSettlement::query()->with(['driver:id,name', 'recorder:id,name'])->latest('id')->limit(15)->get(),
         ]);
     }
@@ -32,9 +35,19 @@ class DriverPayoutController extends Controller
         [$from, $to] = DriverEarningsService::parseRange($range['from'] ?? null, $range['to'] ?? null);
 
         return view('operator.finance.payout-driver', [
-            'driver' => $driver, 'from' => $from, 'to' => $to, 'calc' => $this->earnings->compute($driver, $from, $to),
+            'cash' => $this->cash->inHand($driver), 'driver' => $driver, 'from' => $from, 'to' => $to, 'calc' => $this->earnings->compute($driver, $from, $to),
             'history' => DriverSettlement::query()->with('recorder:id,name')->where('driver_id', $driver->id)->latest('id')->get(),
         ]);
+    }
+
+    /** The driver handed over customers' cash. */
+    public function deposit(Request $request, int $driver): RedirectResponse
+    {
+        $driver = Driver::withTrashed()->findOrFail($driver);
+        $data = $request->validate(['amount' => ['nullable', 'numeric', 'min:1', 'max:9999999']]);
+        $deposit = $this->cash->deposit($driver, $data['amount'] ?? null, $request->user());
+
+        return back()->with('success', __(':a taken from :name.', ['a' => Money::format($deposit->amount, 0), 'name' => $driver->name]));
     }
 
     public function store(Request $request, Driver $driver): RedirectResponse

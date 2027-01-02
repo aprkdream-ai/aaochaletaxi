@@ -125,7 +125,7 @@ class BookingService
         $this->notifier->notify($booking, 'confirmed');
     }
 
-    public function recordPayment(Booking $booking, string $kind, string|float $amount, string $method, ?string $reference, ?User $user, ?string $notes = null): Payment
+    public function recordPayment(Booking $booking, string $kind, string|float $amount, string $method, ?string $reference, ?User $user, ?string $notes = null, ?Driver $driver = null): Payment
     {
         $amount = number_format((float) $amount, 2, '.', '');
         if ((float) $amount <= 0) {
@@ -135,13 +135,17 @@ class BookingService
             throw ValidationException::withMessages(['amount' => __('Refund cannot exceed the amount received (:a).', ['a' => Money::format($booking->amount_paid)])]);
         }
 
-        return DB::transaction(function () use ($booking, $kind, $amount, $method, $reference, $user, $notes) {
+        return DB::transaction(function () use ($booking, $kind, $amount, $method, $reference, $user, $notes, $driver) {
             $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
             $p = new Payment(['booking_id' => $locked->id, 'kind' => $kind, 'amount' => $kind === 'refund' ? '-'.$amount : $amount, 'method' => $method, 'reference' => $reference, 'paid_at' => now(), 'notes' => $notes]);
             $p->recorded_by = $user?->id;
+            $p->collected_by_driver_id = $driver?->id;
             $p->save();
 
             $locked->amount_paid = Money::add((string) $locked->amount_paid, (string) $p->amount);
+            if ($kind !== 'refund') {
+                $locked->forceFill(['payment_claimed_at' => null, 'payment_claim_amount' => null]);
+            }
             $locked->save();
             $this->refreshPaymentStatus($locked);
             $booking->setRawAttributes($locked->getAttributes(), true);
@@ -149,6 +153,22 @@ class BookingService
 
             return $p;
         });
+    }
+
+    /** Counter-entry for a wrong payment; the original row stays. */
+    public function reversePayment(Booking $booking, Payment $payment, User $user): Payment
+    {
+        $p = new Payment(['booking_id' => $booking->id, 'kind' => 'reversal', 'amount' => '-'.$payment->amount, 'method' => $payment->method, 'paid_at' => now()]);
+        $p->reversal_of = $payment->id;
+        $p->recorded_by = $user->id;
+        $p->collected_by_driver_id = $payment->collected_by_driver_id;
+        $p->save();
+        $booking->amount_paid = Money::add((string) $booking->amount_paid, (string) $p->amount);
+        $booking->save();
+        $this->refreshPaymentStatus($booking);
+        $this->audit->log('booking.payment_undone', $booking, [], ['amount' => $p->amount, 'method' => $p->method]);
+
+        return $p;
     }
 
     /**
@@ -201,7 +221,7 @@ class BookingService
 
         DB::transaction(function () use ($booking, $trip, $startKm, $user) {
             $trip->forceFill(['status' => 'started', 'started_at' => now(), 'start_km' => $startKm, 'start_otp' => null])->save();
-            $this->transition($booking, BookingStatus::Started, $user, __('Trip started (OTP verified)'));
+            $this->transition($booking, BookingStatus::Started, $user, 'Trip started (OTP verified)');
         });
     }
 
@@ -234,7 +254,7 @@ class BookingService
                 // Marketplace commission on the taxable fare (excl. GST and pass-through tolls/parking).
                 'commission_amount' => $booking->commission_percent !== null ? Money::percent((string) ($final['taxable'] ?? '0'), (string) $booking->commission_percent) : null,
             ])->save();
-            $this->transition($booking, BookingStatus::Completed, $user, __('Final fare :amt', ['amt' => Money::format($final['total'])]));
+            $this->transition($booking, BookingStatus::Completed, $user, __('Final fare :amt', ['amt' => Money::format($final['total'])], 'en'));
             $this->refreshPaymentStatus($booking);
         });
         $this->notifier->notify($booking, 'completed');

@@ -23,6 +23,8 @@
             <x-brand />
         @endif
         <span class="ms-auto d-flex align-items-center gap-2">
+            @php $other = app()->getLocale() === 'hi' ? 'en' : 'hi'; @endphp
+            <a href="{{ route('locale', $other) }}" class="btn btn-sm btn-glass fw-bold" hreflang="{{ $other }}" lang="{{ $other }}" data-turbo="false">{{ $other === 'hi' ? 'हिंदी' : 'English' }}</a>
             <template x-if="offline"><span class="badge rounded-pill text-bg-danger"><x-icon name="wifi-off" /> {{ __('Offline') }}</span></template>
             <template x-if="installable"><button type="button" class="btn btn-sm btn-warning" @click="install()"><x-icon name="download" />{{ __('Install app') }}</button></template>
         </span>

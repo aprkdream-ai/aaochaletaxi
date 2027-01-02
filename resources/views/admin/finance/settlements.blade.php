@@ -1,6 +1,6 @@
 @php use App\Support\Money; @endphp
 <x-layouts.panel :title="__('Operator settlements')" panel="admin">
-    <x-page-header :title="__('Operator settlements')" :subtitle="__('Online advances collected on the platform Razorpay account minus fee (default :p%) and marketplace commission. A negative net means the operator owes the platform.', ['p' => $feePercent])" />
+    <x-page-header :title="__('Operator settlements')" :subtitle="__('Marketplace commission that taxi businesses owe you. Customers pay the taxi business directly, so no booking money comes to you.')" />
     @error('settlement')<div class="alert alert-danger small">{{ $message }}</div>@enderror
     @error('fee')<div class="alert alert-danger small">{{ $message }}</div>@enderror
     <div class="card panel-card mb-3"><div class="card-header">{{ __('Outstanding') }}</div><div class="table-responsive"><table class="table table-modern align-middle">
@@ -25,7 +25,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7"><x-empty-state icon="bank" :title="__('Nothing to settle')" :text="__('Online advances will appear here.')" /></td></tr>
+                <tr><td colspan="7"><x-empty-state icon="bank" :title="__('Nothing to settle')" :text="__('Marketplace commission will appear here.')" /></td></tr>
             @endforelse
         </tbody>
     </table></div></div>

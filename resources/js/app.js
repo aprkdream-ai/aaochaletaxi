@@ -167,24 +167,6 @@ Alpine.data('marketplaceQuote', (urls, verified) => ({
     },
 }));
 
-// One-click Razorpay payment for an amount fixed by the server (booking advance).
-Alpine.data('payNow', (url) => ({
-    busy: false, error: '',
-    async pay() {
-        this.busy = true; this.error = '';
-        try {
-            if (!window.Razorpay) await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => fail(new Error(t('Could not load payment window.'))); document.head.appendChild(s); });
-            const res = await fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content } });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || Object.values(data.errors || {})[0]?.[0] || t('Payment could not be started.'));
-            const form = this.$refs.verify; form.action = data.verify_url;
-            const rzp = new window.Razorpay({ ...data, handler: (r) => { form.razorpay_order_id.value = r.razorpay_order_id; form.razorpay_payment_id.value = r.razorpay_payment_id; form.razorpay_signature.value = r.razorpay_signature; form.submit(); }, modal: { ondismiss: () => { this.busy = false; } } });
-            rzp.on('payment.failed', (r) => { this.error = r.error?.description || t('Payment failed.'); this.busy = false; });
-            rzp.open();
-        } catch (e) { this.error = e.message; this.busy = false; }
-    },
-}));
-
 // Razorpay Checkout: create order on the server, open the modal, post the signed result back.
 Alpine.data('razorpayCheckout', (orderUrl) => ({
     cycle: 'monthly',
@@ -282,7 +264,8 @@ document.addEventListener('submit', (e) => {
     if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-loading') || e.defaultPrevented) return;
     const btn = e.submitter && e.submitter.form === form ? e.submitter : form.querySelector('[type="submit"]');
     if (btn && !btn.disabled) {
-        btn.disabled = true;
+        // After this event: a button that is already disabled would not send its own name/value (e.g. "cash" or "UPI").
+        setTimeout(() => form.querySelectorAll('button:not([type="button"])').forEach((b) => { b.disabled = true; }));
         btn.insertAdjacentHTML('afterbegin', '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>');
     }
 });

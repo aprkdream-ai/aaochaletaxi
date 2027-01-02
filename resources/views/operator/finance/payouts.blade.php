@@ -3,6 +3,18 @@
     <x-page-header :title="__('Driver payouts')" :subtitle="__('Earnings = pay (salary / per trip / commission) + driver allowances charged to customers')">
         <form method="GET" class="d-flex gap-2 align-items-center"><input type="date" name="from" value="{{ $from->toDateString() }}" class="form-control form-control-sm w-auto" aria-label="{{ __('From') }}"><span>–</span><input type="date" name="to" value="{{ $to->toDateString() }}" class="form-control form-control-sm w-auto" aria-label="{{ __('To') }}"><button class="btn btn-sm btn-ink">{{ __('Go') }}</button></form>
     </x-page-header>
+    @if ($holders->isNotEmpty())
+        <div class="card panel-card mb-3"><div class="card-header">{{ __('Customers’ cash with drivers') }}</div><div class="list-group list-group-flush list-modern">
+            @foreach ($holders as $h)
+                <form method="POST" action="{{ route('operator.payouts.cash', $h->driver->id) }}" class="list-group-item d-flex flex-wrap align-items-center gap-2" data-loading>@csrf
+                    <span class="me-auto"><b>{{ $h->driver->name }}</b><span class="d-block small text-muted-2">{{ __('Has :a cash', ['a' => Money::format($h->amount, 0)]) }}</span></span>
+                    <input type="number" name="amount" value="{{ (float) $h->amount }}" min="1" max="{{ (float) $h->amount }}" step="0.01" class="form-control form-control-sm" style="width:120px" aria-label="{{ __('Amount') }}" required>
+                    <button class="btn btn-sm btn-success">{{ __('I got it') }}</button>
+                </form>
+            @endforeach
+        </div></div>
+        @error('cash')<div class="alert alert-danger small">{{ $message }}</div>@enderror
+    @endif
     <div class="card panel-card mb-3"><div class="table-responsive"><table class="table table-modern align-middle">
         <thead><tr><th>{{ __('Driver') }}</th><th>{{ __('Pay type') }}</th><th class="text-end">{{ __('Trips') }}</th><th class="text-end">{{ __('Pay') }}</th><th class="text-end">{{ __('Allowances') }}</th><th class="text-end">{{ __('Earned') }}</th><th class="text-end">{{ __('Paid') }}</th><th class="text-end">{{ __('Due') }}</th><th></th></tr></thead>
         <tbody>

@@ -155,4 +155,102 @@ class DriverAppTest extends TestCase
         [, , $u] = $this->fleet();
         $this->actingAs($u)->get(route('driver.home'))->assertSee(route('driver.manifest'), false);
     }
+
+    /** Runs a booking up to the end of the trip: 270 km → ₹3,999 to take. */
+    private function finished(Vehicle $v, Driver $d, User $u): array
+    {
+        [$trip, $otp] = $this->assigned($v, $d);
+        $this->actingAs($u)->post(route('driver.trips.start', $trip), ['otp' => $otp, 'start_km' => 10000]);
+        $this->actingAs($u)->post(route('driver.trips.complete', $trip), ['end_km' => 10270])->assertRedirect(route('driver.trips.show', $trip));
+
+        return [$trip, Booking::withoutGlobalScopes()->findOrFail($trip->booking_id)];
+    }
+
+    public function test_driver_takes_cash_with_one_tap_and_hands_it_over(): void
+    {
+        $this->tenant->forceFill(['settings' => ['upi_id' => 'shiv.travels@okaxis']])->save();
+        [$v, $d, $u] = $this->fleet();
+        [$trip, $b] = $this->finished($v, $d, $u);
+        $total = $b->final_total;
+
+        $this->actingAs($u)->get(route('driver.home'))->assertSee('Tap when you get it');
+        $this->actingAs($u)->get(route('driver.trips.show', $trip))->assertSee('Take from customer')->assertSee('data:image/svg+xml;base64,', false)->assertSee('Got cash');
+        $this->actingAs($u)->post(route('driver.trips.collect', $trip), ['method' => 'cash', 'amount' => (float) $total + 1])->assertSessionHasErrors('amount');
+        $this->actingAs($u)->post(route('driver.trips.collect', $trip), ['method' => 'cash'])->assertSessionHas('success');
+        $this->actingAs($u)->post(route('driver.trips.collect', $trip), ['method' => 'cash'])->assertSessionHasErrors('payment'); // double tap
+        $b->refresh();
+        $this->assertSame($total, $b->amount_paid);
+        $this->assertSame('paid', $b->payment_status->value);
+        $this->actingAs($u)->get(route('driver.trips.show', $trip))->assertSee('Trip finished')->assertSee('Tapped by mistake');
+        $this->actingAs($u)->get(route('driver.home'))->assertSee('cash with you')->assertDontSee('Tap when you get it');
+
+        $this->actingAs($this->owner)->get(route('operator.dashboard'))->assertSee('I got it');
+        $this->actingAs($this->owner)->get(route('operator.payouts.index'))->assertSee('cash with drivers');
+        $this->actingAs($this->owner)->post(route('operator.payouts.cash', $d->id), ['amount' => (float) $total + 1])->assertSessionHasErrors('cash');
+        $this->actingAs($this->owner)->post(route('operator.payouts.cash', $d->id), ['amount' => $total])->assertSessionHas('success');
+        $this->actingAs($this->owner)->post(route('operator.payouts.cash', $d->id))->assertSessionHasErrors('cash');
+        $this->actingAs($u)->post(route('driver.trips.collect.undo', $trip))->assertSessionHasErrors('payment'); // cash is already in the office
+        $this->assertSame($total, $b->fresh()->amount_paid);
+    }
+
+    public function test_driver_corrects_a_wrong_tap_and_takes_a_part_payment(): void
+    {
+        [$v, $d, $u] = $this->fleet();
+        [$trip, $b] = $this->finished($v, $d, $u);
+        $this->actingAs($u)->post(route('driver.trips.collect', $trip), ['method' => 'cash']);
+        $this->actingAs($u)->post(route('driver.trips.collect.undo', $trip))->assertSessionHas('info');
+        $this->assertSame('0.00', $b->fresh()->amount_paid);
+        $this->assertSame('unpaid', $b->fresh()->payment_status->value);
+        $this->actingAs($u)->post(route('driver.trips.collect.undo', $trip))->assertSessionHasErrors('payment');
+
+        $this->actingAs($u)->post(route('driver.trips.collect', $trip), ['method' => 'upi', 'amount' => 1000])->assertSessionHas('success');
+        $this->assertSame('1000.00', $b->fresh()->amount_paid);
+        $this->actingAs($u)->post(route('driver.trips.collect', $trip), ['method' => 'none'])->assertSessionHas('info');
+        $this->actingAs($u)->get(route('driver.home'))->assertDontSee('Tap when you get it');
+        $this->actingAs($this->owner)->get(route('operator.bookings.index', ['view' => 'unpaid']))->assertSee($b->booking_number);
+        $this->actingAs($this->owner)->get(route('operator.bookings.show', $b))->assertSee('did not get the money');
+        $this->actingAs($this->owner)->post(route('operator.bookings.payments.received', $b), ['method' => 'bank_transfer'])->assertSessionHas('success');
+        $this->assertSame('paid', $b->fresh()->payment_status->value);
+
+        $wrong = $b->payments()->withoutGlobalScopes()->where('method', 'bank_transfer')->sole();
+        $this->actingAs($this->owner)->post(route('operator.bookings.payments.undo', [$b, $wrong]))->assertSessionHas('success');
+        $this->assertSame('1000.00', $b->fresh()->amount_paid);
+        $this->assertSame(5, $b->payments()->withoutGlobalScopes()->count(), 'nothing is deleted');
+    }
+
+    public function test_only_the_trips_own_driver_can_record_money(): void
+    {
+        [$v, $d, $u] = $this->fleet();
+        [, , $u2] = $this->fleet('GJ01AB9999', '9811100000');
+        [$trip, $b] = $this->finished($v, $d, $u);
+        $this->actingAs($u2)->post(route('driver.trips.collect', $trip), ['method' => 'cash'])->assertNotFound();
+        $this->actingAs($u2)->post(route('driver.trips.collect.undo', $trip))->assertNotFound();
+        $this->assertSame('0.00', $b->fresh()->amount_paid);
+
+        $stranger = $this->owner(Tenant::factory()->create());
+        $this->actingAs($stranger)->post(route('operator.bookings.payments.received', $b), ['method' => 'cash'])->assertNotFound();
+        $this->actingAs($stranger)->post(route('operator.payouts.cash', $d->id), ['amount' => 1])->assertNotFound();
+    }
+
+    public function test_without_meter_the_driver_only_enters_the_otp(): void
+    {
+        $this->tenant->forceFill(['settings' => ['driver_meter' => false]])->save();
+        [$v, $d, $u] = $this->fleet();
+        [$trip, $otp] = $this->assigned($v, $d);
+        $quoted = Booking::withoutGlobalScopes()->findOrFail($trip->booking_id)->quoted_total;
+        $this->actingAs($u)->get(route('driver.trips.show', $trip))->assertDontSee('start_km', false);
+        $this->actingAs($u)->post(route('driver.trips.start', $trip), ['otp' => $otp])->assertSessionHasNoErrors();
+        $this->actingAs($u)->get(route('driver.trips.show', $trip))->assertOk()->assertDontSee('end_km', false);
+        $this->actingAs($u)->post(route('driver.trips.complete', $trip))->assertSessionHasNoErrors();
+        $this->assertSame($quoted, Booking::withoutGlobalScopes()->findOrFail($trip->booking_id)->final_total);
+        $this->actingAs($u)->get(route('driver.trips.show', $trip))->assertOk();
+    }
+
+    public function test_drivers_start_in_hindi_unless_they_chose_english(): void
+    {
+        [, , $u] = $this->fleet();
+        $this->post('/login', ['login' => $u->phone, 'password' => 'drive1234'])->assertSessionHas('locale', 'hi');
+        $this->post('/logout');
+        $this->withSession(['locale' => 'en'])->post('/login', ['login' => $u->phone, 'password' => 'drive1234'])->assertSessionHas('locale', 'en');
+    }
 }

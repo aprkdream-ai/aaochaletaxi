@@ -14,6 +14,7 @@
             <div class="list-group-item d-flex align-items-center gap-3"><span class="stat-ico tone-info" style="width:2.2rem;height:2.2rem"><x-icon name="calendar-check" /></span><span class="me-auto">{{ __('Last month') }} <span class="small text-muted-2">· {{ trans_choice('{1} 1 trip|[0,*] :n trips', $last['trips'], ['n' => $last['trips']]) }}</span></span><b>{{ Money::format($last['earned'], 0) }}</b></div>
         </div>
     </div>
+    @if ((float) $cash > 0)<div class="alert alert-warning d-flex justify-content-between"><span>{{ __('Customers’ cash with you') }} · {{ __('Give it to your office') }}</span><b>{{ Money::format($cash, 0) }}</b></div>@endif
     <div class="card panel-card mb-3">
         <div class="card-header">{{ __('This month’s trips') }}</div>
         <div class="list-group list-group-flush list-modern small">

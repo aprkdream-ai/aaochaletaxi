@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SetLocale;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
@@ -47,6 +49,11 @@ class LoginController extends Controller
 
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
         $audit->log('auth.login', $user, [], [], $user->tenant_id);
+
+        // Many drivers read Hindi more easily; an explicit language choice always wins.
+        if ($user->type === UserType::Driver && ! SetLocale::supported($request->session()->get('locale') ?? $request->cookie(SetLocale::COOKIE))) {
+            SetLocale::remember($request, 'hi');
+        }
 
         return redirect()->intended(route($user->homeRoute()));
     }

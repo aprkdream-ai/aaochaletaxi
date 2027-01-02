@@ -9,7 +9,7 @@
     $waText = rawurlencode(__("Hello :name,\nYour AaoChaleTaxi quote :no\n:from → :to\n:date\nVehicle: :cat\nTotal: :amt (incl. GST)\nReply YES to confirm.", [
         'name' => $booking->customer_name, 'no' => $booking->booking_number, 'from' => $booking->pickup_address, 'to' => $booking->drop_address ?? $booking->type->label(),
         'date' => $booking->pickup_at->translatedFormat('d M Y, h:i A'), 'cat' => __($booking->category->name), 'amt' => Money::format($booking->quoted_total ?? 0, 0),
-    ]).($trackUrl ? "\n\n".__('View, track or pay online: :url', ['url' => $trackUrl]) : ''));
+    ]).($trackUrl ? "\n\n".__('See your booking and pay here: :url', ['url' => $trackUrl]) : ''));
 @endphp
 <x-layouts.panel :title="$booking->booking_number" panel="operator">
     <x-page-header :title="$booking->booking_number" :subtitle="$booking->type->label().' · '.$booking->pickup_at->translatedFormat('D, d M Y · h:i A')">
@@ -33,6 +33,8 @@
 
     <div class="row g-3">
         <div class="col-xl-8">
+            @include('operator.bookings._next-step')
+
             {{-- Next action --}}
             @if ($s === BookingStatus::Enquiry && $u->hasPermission('bookings.manage'))
                 <div class="card panel-card mb-3 border-warning"><div class="card-body">
@@ -73,17 +75,16 @@
             @endif
 
             @if ($s === BookingStatus::Assigned && $u->hasPermission('bookings.assign'))
-                <div class="card panel-card mb-3"><div class="card-body">
-                    <div class="fw-bold mb-2">{{ __('Start trip') }}</div>
+                <details class="card panel-card mb-3" @if (! $trip?->driver?->user_id) open @endif><summary class="card-body fw-semibold">{{ __('Driver not using the app? Start the trip here') }}</summary><div class="card-body pt-0">
                     <form method="POST" action="{{ route('operator.bookings.start', $booking) }}" class="d-flex flex-wrap gap-2">@csrf
                         <input type="text" name="otp" inputmode="numeric" maxlength="4" class="form-control" style="max-width:150px" placeholder="{{ __('Customer OTP') }}" required aria-label="{{ __('Customer OTP') }}">
                         <input type="number" name="start_km" min="0" class="form-control" style="max-width:180px" placeholder="{{ __('Odometer km') }}" aria-label="{{ __('Odometer km') }}">
                         <button class="btn btn-primary"><x-icon name="play-circle" />{{ __('Start') }}</button>
                     </form>
-                </div></div>
+                </div></details>
             @elseif ($s === BookingStatus::Started && $u->hasPermission('bookings.assign'))
-                <div class="card panel-card mb-3"><div class="card-body">
-                    <div class="fw-bold mb-2">{{ __('Complete trip') }} <span class="small fw-normal text-muted-2">{{ __('Final fare uses the quoted rates with actual km and charges.') }}</span></div>
+                <details class="card panel-card mb-3" @if (! $trip?->driver?->user_id) open @endif><summary class="card-body fw-semibold">{{ __('Driver not using the app? Complete the trip here') }}</summary><div class="card-body pt-0">
+                    <div class="small text-muted-2 mb-2">{{ __('Final fare uses the quoted rates with actual km and charges.') }}</div>
                     <form method="POST" action="{{ route('operator.bookings.complete', $booking) }}" class="row g-2">@csrf
                         <div class="col-6 col-md-2"><input type="number" name="end_km" min="0" class="form-control" placeholder="{{ __('End km') }}" aria-label="{{ __('End km') }}"></div>
                         <div class="col-6 col-md-2"><input type="number" name="waiting_min" min="0" class="form-control" placeholder="{{ __('Waiting min') }}" aria-label="{{ __('Waiting min') }}"></div>
@@ -93,7 +94,7 @@
                         <div class="col-12 col-md-2"><button class="btn btn-primary w-100"><x-icon name="flag" />{{ __('Complete') }}</button></div>
                     </form>
                     @if ($trip?->start_km)<div class="small text-muted-2 mt-1">{{ __('Start km: :n', ['n' => number_format($trip->start_km)]) }}</div>@endif
-                </div></div>
+                </div></details>
             @endif
 
             {{-- Fare --}}
@@ -169,21 +170,21 @@
             <div class="card panel-card mb-3">
                 <div class="card-header">{{ __('Payments') }} <span class="small fw-normal">{{ __('Received :p · Balance :b', ['p' => Money::format($booking->amount_paid), 'b' => Money::format($booking->balance())]) }}</span></div>
                 @if ($u->hasPermission('payments.manage') && $s !== BookingStatus::Enquiry)
-                    <div class="card-body border-bottom">
-                        <form method="POST" action="{{ route('operator.bookings.payments.store', $booking) }}" class="row g-2" data-loading>@csrf
+                    <details class="card-body border-bottom" @if ($errors->hasAny(['kind', 'amount', 'method', 'reference'])) open @endif><summary class="small fw-semibold">{{ __('Write another entry (advance, part payment, refund)') }}</summary>
+                        <form method="POST" action="{{ route('operator.bookings.payments.store', $booking) }}" class="row g-2 mt-1" data-loading>@csrf
                             <div class="col-6 col-md-2"><select name="kind" class="form-select form-select-sm" aria-label="{{ __('Type') }}"><option value="advance">{{ __('Advance') }}</option><option value="balance" @selected($s === BookingStatus::Completed)>{{ __('Balance') }}</option><option value="refund">{{ __('Refund') }}</option></select></div>
                             <div class="col-6 col-md-2"><input type="number" step="0.01" min="1" name="amount" class="form-control form-control-sm" placeholder="₹" required aria-label="{{ __('Amount') }}" value="{{ (float) $booking->balance() > 0 ? (float) $booking->balance() : '' }}"></div>
                             <div class="col-6 col-md-2"><select name="method" class="form-select form-select-sm" aria-label="{{ __('Method') }}"><option value="upi">UPI</option><option value="cash">{{ __('Cash') }}</option><option value="card">{{ __('Card') }}</option><option value="bank_transfer">{{ __('Bank') }}</option><option value="other">{{ __('Other') }}</option></select></div>
                             <div class="col-6 col-md-4"><input type="text" name="reference" class="form-control form-control-sm" placeholder="{{ __('Reference / UTR') }}" maxlength="100" aria-label="{{ __('Reference') }}"></div>
                             <div class="col-12 col-md-2"><button class="btn btn-sm btn-primary w-100">{{ __('Record') }}</button></div>
                         </form>
-                    </div>
+                    </details>
                 @endif
                 <div class="table-responsive"><table class="table table-modern align-middle small">
                     <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Type') }}</th><th>{{ __('Method') }}</th><th class="d-none d-md-table-cell">{{ __('By') }}</th><th class="text-end">{{ __('Amount') }}</th></tr></thead>
                     <tbody>
                         @forelse ($booking->payments as $p)
-                            <tr><td class="text-nowrap">{{ $p->paid_at->translatedFormat('d M') }}<div class="text-muted-2">{{ $p->paid_at->translatedFormat('h:i A') }}</div></td><td class="text-capitalize">{{ __(ucfirst($p->kind)) }}</td><td class="text-uppercase">{{ $p->method }}@if ($p->reference)<div class="text-muted-2 text-none text-break" style="max-width:9rem">{{ $p->reference }}</div>@endif</td><td class="d-none d-md-table-cell">{{ $p->recorder?->name }}</td><td class="text-end fw-semibold {{ (float) $p->amount < 0 ? 'text-danger' : '' }}">{{ Money::format($p->amount) }}</td></tr>
+                            <tr><td class="text-nowrap">{{ $p->paid_at->translatedFormat('d M') }}<div class="text-muted-2">{{ $p->paid_at->translatedFormat('h:i A') }}</div></td><td class="text-capitalize">{{ __(ucfirst($p->kind)) }}@if ($p->collector)<div class="text-muted-2 text-none">{{ __('Driver') }}: {{ $p->collector->name }}</div>@endif</td><td class="text-uppercase">{{ $p->method }}@if ($p->reference)<div class="text-muted-2 text-none text-break" style="max-width:9rem">{{ $p->reference }}</div>@endif</td><td class="d-none d-md-table-cell">{{ $p->recorder?->name }}</td><td class="text-end fw-semibold {{ (float) $p->amount < 0 ? 'text-danger' : '' }}">{{ Money::format($p->amount) }}@if ($u->hasPermission('payments.manage') && $p->undoable())<form method="POST" action="{{ route('operator.bookings.payments.undo', [$booking, $p]) }}" data-confirm="{{ __('Remove this payment entry?') }}">@csrf<button class="btn btn-link btn-sm p-0 text-danger fw-normal">{{ __('Wrong? Undo') }}</button></form>@endif</td></tr>
                         @empty
                             <tr><td colspan="5"><x-empty-state icon="wallet2" :title="__('No payments yet')" /></td></tr>
                         @endforelse
@@ -216,7 +217,7 @@
                 <div class="d-flex gap-2"><a href="tel:+91{{ $booking->customer_phone }}" class="btn btn-sm btn-light border"><x-icon name="telephone" />{{ __('Call') }}</a><a href="https://wa.me/91{{ $booking->customer_phone }}" target="_blank" rel="noopener" class="btn btn-sm btn-light border"><x-icon name="whatsapp" />WhatsApp</a></div>
                 @if ($trackUrl)
                     <div class="mt-3 pt-3 border-top" x-data="{ copied: false }">
-                        <div class="small fw-semibold mb-1">{{ __('Customer link') }} <span class="text-muted-2 fw-normal">· {{ __('track, OTP, pay advance, invoice') }}</span></div>
+                        <div class="small fw-semibold mb-1">{{ __('Customer link') }} <span class="text-muted-2 fw-normal">· {{ __('track, OTP, pay, invoice') }}</span></div>
                         <div class="input-group input-group-sm">
                             <input type="text" class="form-control" readonly value="{{ $trackUrl }}" x-ref="link" aria-label="{{ __('Customer link') }}">
                             <button class="btn btn-ink" type="button" @click="navigator.clipboard?.writeText($refs.link.value); copied = true; setTimeout(() => copied = false, 2000)" aria-label="{{ __('Copy link') }}"><span x-show="!copied"><x-icon name="clipboard" /></span><span x-show="copied" x-cloak><x-icon name="check2" /></span></button>

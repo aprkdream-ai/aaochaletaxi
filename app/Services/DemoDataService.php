@@ -96,7 +96,7 @@ class DemoDataService
             $tenant = $owner->tenant;
             $tenant->forceFill(['address_line' => 'CG Road, Navrangpura', 'pincode' => '380009', 'legal_name' => 'Shiv Travels'.$suffix, 'gstin' => '24ABCDE1234F1Z5', 'pan' => 'ABCDE1234F', 'business_type' => BusinessType::Both, 'marketplace_enabled' => true,
                 // Sample phone numbers may belong to real people: trying out a booking must never message them.
-                'settings' => ['notify_customers' => false] + ($tenant->settings ?? [])])->save();
+                'settings' => ['notify_customers' => false, 'upi_id' => 'shivtravels@demo', 'online_advance_percent' => 20] + ($tenant->settings ?? [])])->save();
             foreach (['Ahmedabad', 'Gandhinagar', 'Vadodara'] as $city) {
                 $row = new TenantServiceCity(['city' => $city]);
                 $row->tenant_id = $tenant->id;
@@ -222,7 +222,7 @@ class DemoDataService
                 DB::table('payment_orders')->whereIn('tenant_id', $tenantIds)->delete();
                 DB::table('invoice_items')->whereIn('tenant_id', $tenantIds)->delete();
                 DB::table('invoices')->whereIn('tenant_id', $tenantIds)->update(['credit_note_for' => null]);
-                foreach (['invoices', 'expenses', 'driver_settlements', 'payments', 'trips', 'booking_status_logs', 'booking_quotations', 'booking_stops', 'bookings', 'fare_rules', 'departments', 'vehicle_loans'] as $table) {
+                foreach (['invoices', 'expenses', 'driver_settlements', 'driver_cash_deposits', 'payments', 'trips', 'booking_status_logs', 'booking_quotations', 'booking_stops', 'bookings', 'fare_rules', 'departments', 'vehicle_loans'] as $table) {
                     DB::table($table)->whereIn('tenant_id', $tenantIds)->delete();
                 }
                 Driver::withoutGlobalScopes()->withTrashed()->whereIn('tenant_id', $tenantIds)->forceDelete();

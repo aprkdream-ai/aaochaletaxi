@@ -7,6 +7,7 @@ use App\Enums\BookingType;
 use App\Enums\PaymentStatus;
 use App\Models\Concerns\BelongsToTenant;
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,7 +27,7 @@ class Booking extends Model
         return [
             'commission_percent' => 'decimal:2', 'commission_amount' => 'decimal:2',
             'type' => BookingType::class, 'status' => BookingStatus::class, 'payment_status' => PaymentStatus::class,
-            'pickup_at' => 'datetime', 'return_at' => 'datetime', 'cancelled_at' => 'datetime', 'phone_verified' => 'boolean',
+            'payment_claimed_at' => 'datetime', 'payment_claim_amount' => 'decimal:2', 'pickup_at' => 'datetime', 'return_at' => 'datetime', 'cancelled_at' => 'datetime', 'phone_verified' => 'boolean',
             'distance_km' => 'decimal:1', 'quoted_total' => 'decimal:2', 'final_total' => 'decimal:2', 'amount_paid' => 'decimal:2',
             'fare_snapshot' => 'array', 'final_snapshot' => 'array',
         ];
@@ -80,6 +81,12 @@ class Booking extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** Finished trips with money still to come. */
+    public function scopeUnpaid(Builder $query): void
+    {
+        $query->where('status', BookingStatus::Completed)->whereColumn('amount_paid', '<', 'final_total');
     }
 
     /** Amount the customer currently owes (final if completed, else quoted). */

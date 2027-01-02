@@ -145,6 +145,7 @@ Original release steps:
 3. Smoke test: /admin, /app (taxi + fleet tenant), /driver, /cabs, /o/{slug}.
 
 ## Growth release — 2027-01-01
+- [x] Direct booking payments: owner's UPI QR, one-tap driver collection, customer claim, driver cash hand-over (2027-01-02)
 - [x] Live demo, user guide (web + PDF), video (hi/en), Android app, full Hindi, SEO pages, speed, `docs/MARKETING_PLAN.md`
 - [x] 262 tests green on SQLite + MariaDB
 - [x] Owner decision (2027-01-01, later the same day): sample business IS on production for demos/testing (`demo:logins --force`); public demo pages show while it exists

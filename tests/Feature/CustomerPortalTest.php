@@ -172,37 +172,67 @@ class CustomerPortalTest extends TestCase
         $this->get('/b/short')->assertNotFound();
     }
 
-    public function test_online_advance_with_razorpay_callback_and_webhook(): void
+    public function test_customer_pays_the_advance_to_the_business_and_the_owner_confirms_it(): void
     {
         Notification::fake();
         $this->mapsOn(100);
-        PlatformSetting::setValue('razorpay_mode', 'test');
-        PlatformSetting::setValue('razorpay_key_id', 'rzp_test_X');
-        PlatformSetting::setValue('razorpay_key_secret', 'sec', true);
-        PlatformSetting::setValue('razorpay_webhook_secret', 'wh', true);
-        $this->tenant->forceFill(['settings' => ['online_advance_percent' => 20]])->save();
-
+        $this->tenant->forceFill(['settings' => ['online_advance_percent' => 20, 'upi_id' => 'shiv.travels@okaxis']])->save();
         $this->verifyPhone();
         $this->post(route('microsite.store', 'shiv-travels'), $this->trip());
         $b = Booking::withoutGlobalScopes()->sole(); // 100 km × 13 + 300 = 1600 + 80 = 1680
-        $this->assertSame('1680.00', $b->quoted_total);
-        $this->get(route('booking.track', $b->public_token))->assertSee('Pay advance ₹336');
 
-        Http::fake(['api.razorpay.com/v1/orders' => Http::response(['id' => 'order_B1', 'amount' => 33600, 'currency' => 'INR'])]);
-        $this->postJson(route('booking.track.pay', $b->public_token))->assertOk()->assertJson(['order_id' => 'order_B1', 'amount' => 33600]);
-        $this->assertSame('booking', PaymentOrder::withoutGlobalScopes()->sole()->purpose);
+        $this->get(route('booking.track', $b->public_token))->assertOk()->assertSee('₹336')
+            ->assertSee('upi://pay?pa=shiv.travels@okaxis', false)->assertSee('am=336.00')->assertDontSee('razorpay');
 
-        $sig = hash_hmac('sha256', 'order_B1|pay_B1', 'sec');
-        $this->post(route('booking.track.verify', $b->public_token), ['razorpay_order_id' => 'order_B1', 'razorpay_payment_id' => 'pay_B1', 'razorpay_signature' => $sig])->assertSessionHas('success');
+        $this->post(route('booking.track.claim', $b->public_token))->assertSessionHas('success');
+        $this->post(route('booking.track.claim', $b->public_token)); // second tap changes nothing
+        $b->refresh();
+        $this->assertSame('336.00', $b->payment_claim_amount);
+        $this->assertSame('0.00', $b->amount_paid, 'a claim is not money');
+        Notification::assertSentToTimes($this->owner, OperatorBookingAlert::class, 2); // new booking + claim
+        $this->get(route('booking.track', $b->public_token))->assertSee('You told')->assertDontSee('I have paid');
+
+        $this->actingAs($this->owner)->get(route('operator.bookings.show', $b))->assertSee('Customer says ₹336 is paid by UPI');
+        $this->actingAs($this->owner)->get(route('operator.dashboard'))->assertSee('Check your bank app');
+        $this->actingAs($this->owner)->post(route('operator.bookings.payments.claim', $b), ['received' => 1])->assertSessionHas('success');
         $b->refresh();
         $this->assertSame('confirmed', $b->status->value);
         $this->assertSame('336.00', $b->amount_paid);
         $this->assertSame('advance_paid', $b->payment_status->value);
+        $this->assertNull($b->payment_claimed_at);
+        $this->actingAs($this->owner)->post(route('operator.bookings.payments.claim', $b), ['received' => 1])->assertSessionHasErrors('payment');
+        $this->assertSame('336.00', $b->fresh()->amount_paid);
+    }
+
+    public function test_a_payment_that_did_not_arrive_can_be_claimed_again(): void
+    {
+        $this->mapsOn(100);
+        $this->tenant->forceFill(['settings' => ['online_advance_percent' => 20, 'upi_id' => 'shiv.travels@okaxis']])->save();
+        $this->verifyPhone();
+        $this->post(route('microsite.store', 'shiv-travels'), $this->trip());
+        $b = Booking::withoutGlobalScopes()->sole();
+        $this->post(route('booking.track.claim', $b->public_token));
+        $this->actingAs($this->owner)->post(route('operator.bookings.payments.claim', $b), ['received' => 0])->assertSessionHas('success');
+        $this->assertNull($b->fresh()->payment_claimed_at);
+        $this->assertSame('0.00', $b->fresh()->amount_paid);
+        $this->get(route('booking.track', $b->public_token))->assertSee('I have paid');
+    }
+
+    public function test_an_old_platform_order_is_still_recorded_by_the_webhook(): void
+    {
+        $this->mapsOn(100);
+        PlatformSetting::setValue('razorpay_webhook_secret', 'wh', true);
+        $this->verifyPhone();
+        $this->post(route('microsite.store', 'shiv-travels'), $this->trip());
+        $b = Booking::withoutGlobalScopes()->sole();
+        $order = new PaymentOrder(['purpose' => 'booking', 'amount' => 336, 'tax_amount' => 0, 'total' => 336, 'currency' => 'INR', 'gateway' => 'razorpay', 'gateway_mode' => 'test', 'gateway_order_id' => 'order_B1']);
+        $order->forceFill(['tenant_id' => $this->tenant->id, 'booking_id' => $b->id])->save();
 
         $body = json_encode(['event' => 'payment.captured', 'payload' => ['payment' => ['entity' => ['id' => 'pay_B1', 'order_id' => 'order_B1', 'amount' => 33600, 'status' => 'captured']]]]);
-        $this->call('POST', route('webhooks.razorpay'), [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_RAZORPAY_SIGNATURE' => hash_hmac('sha256', $body, 'wh')], $body)->assertOk();
-        $this->assertSame('336.00', $b->fresh()->amount_paid, 'webhook after callback is idempotent');
-        Notification::assertSentTo($this->owner, OperatorBookingAlert::class, fn ($n) => $n->kind === 'paid_online');
+        foreach ([1, 2] as $ignored) {
+            $this->call('POST', route('webhooks.razorpay'), [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_X_RAZORPAY_SIGNATURE' => hash_hmac('sha256', $body, 'wh')], $body)->assertOk();
+        }
+        $this->assertSame('336.00', $b->fresh()->amount_paid);
     }
 
     public function test_otp_login_for_customers(): void

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-02 — Customers pay the taxi owner directly; one-tap collection
+- Booking money no longer goes through the platform's Razorpay account. Owners add their UPI ID (Business profile → Get money from customers);
+  the driver's phone and the customer link show a QR with the exact amount.
+- Driver app: 3-step bar, "Now do this" line, action before details, and after the trip one tap for "Got cash" / "Got UPI" / "Did not get money";
+  wrong taps can be changed for 30 minutes. Language button on top, Hindi by default at login. Optional: no meter readings (`driver_meter` off).
+- Customer page: pay with UPI app or QR, then "I have paid"; the owner answers "Yes, money has come" / "No, not yet".
+- Owner: "What to do now" on every booking, "Money to collect" on the dashboard, "Payment left" list, cash held by each driver with "I got it".
+- New: `driver_cash_deposits`, `payments.collected_by_driver_id`, `trips.payment_skipped_at`, `bookings.payment_claimed_at/payment_claim_amount`.
+- Buttons inside forms with a loading state now send their own value.
+
 ## 2027-01-02 — Driver app access form
 - Password fields line up when there is an error, show the password rule up front, have a show/hide button, and name the field in plain words.
   Wrong fields get a red border in dark mode too. The error icon no longer sits under the show/hide button on any password field.

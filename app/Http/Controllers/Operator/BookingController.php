@@ -6,8 +6,10 @@ use App\Enums\BookingStatus;
 use App\Enums\BookingType;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Models\VehicleCategory;
 use App\Services\Booking\BookingService;
+use App\Services\Booking\CollectionService;
 use App\Services\Booking\FareCalculator;
 use App\Services\Maps\GoogleMapsService;
 use App\Support\Money;
@@ -29,7 +31,7 @@ class BookingController extends Controller
     public function index(Request $request): View
     {
         $filters = $request->validate([
-            'view' => ['nullable', 'in:active,today,upcoming,completed,cancelled,all'],
+            'view' => ['nullable', 'in:active,today,upcoming,unpaid,completed,cancelled,all'],
             'q' => ['nullable', 'string', 'max:50'],
             'date' => ['nullable', 'date'],
         ]);
@@ -40,6 +42,7 @@ class BookingController extends Controller
             ->when($view === 'active', fn ($q) => $q->whereIn('status', $open))
             ->when($view === 'today', fn ($q) => $q->whereDate('pickup_at', today())->where('status', '!=', 'cancelled'))
             ->when($view === 'upcoming', fn ($q) => $q->where('pickup_at', '>=', now())->whereIn('status', $open))
+            ->when($view === 'unpaid', fn ($q) => $q->unpaid())
             ->when($view === 'completed', fn ($q) => $q->where('status', 'completed'))
             ->when($view === 'cancelled', fn ($q) => $q->where('status', 'cancelled'))
             ->when($filters['date'] ?? null, fn ($q, $d) => $q->whereDate('pickup_at', $d))
@@ -49,13 +52,13 @@ class BookingController extends Controller
                 $q->where(fn ($w) => $w->where('booking_number', 'like', $like)->orWhere('customer_name', 'like', $like)
                     ->when(strlen($digits) >= 4, fn ($x) => $x->orWhere('customer_phone', 'like', '%'.$digits.'%')));
             })
-            ->orderBy($view === 'completed' || $view === 'cancelled' ? 'updated_at' : 'pickup_at', $view === 'completed' || $view === 'cancelled' ? 'desc' : 'asc')
+            ->orderBy(in_array($view, ['unpaid', 'completed', 'cancelled'], true) ? 'updated_at' : 'pickup_at', in_array($view, ['unpaid', 'completed', 'cancelled'], true) ? 'desc' : 'asc')
             ->paginate(25)->withQueryString();
 
         $counts = Booking::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return view('operator.bookings.index', [
-            'bookings' => $bookings, 'filters' => $filters, 'view' => $view, 'counts' => $counts,
+            'unpaid' => Booking::query()->unpaid()->count(), 'bookings' => $bookings, 'filters' => $filters, 'view' => $view, 'counts' => $counts,
             'today' => Booking::query()->whereDate('pickup_at', today())->where('status', '!=', 'cancelled')->count(),
         ]);
     }
@@ -108,7 +111,7 @@ class BookingController extends Controller
 
     public function show(Booking $booking): View
     {
-        $booking->load(['category', 'stops', 'quotations', 'statusLogs.user:id,name', 'trip.vehicle', 'trip.driver', 'payments.recorder:id,name', 'creator:id,name']);
+        $booking->load(['category', 'stops', 'quotations', 'statusLogs.user:id,name', 'trip.vehicle', 'trip.driver', 'payments.recorder:id,name', 'payments.reversal', 'payments.collector:id,name', 'creator:id,name']);
         $canAssign = request()->user()->hasPermission('bookings.assign') && $booking->status->canMoveTo(BookingStatus::Assigned);
 
         return view('operator.bookings.show', [
@@ -154,6 +157,32 @@ class BookingController extends Controller
         $this->service->recordPayment($booking, $data['kind'], $data['amount'], $data['method'], $data['reference'] ?? null, $request->user(), $data['notes'] ?? null);
 
         return back()->with('success', __('Payment recorded.'));
+    }
+
+    /** One tap: the rest of the fare has arrived. */
+    public function received(Request $request, Booking $booking, CollectionService $collections): RedirectResponse
+    {
+        $data = $request->validate(['method' => ['required', 'in:cash,upi,bank_transfer']]);
+        $payment = $collections->collect($booking, $data['method'], null, $request->user());
+
+        return back()->with('success', __(':a received. Saved.', ['a' => Money::format($payment->amount, 0)]));
+    }
+
+    /** Answer to the customer's "I have paid". */
+    public function claim(Request $request, Booking $booking, CollectionService $collections): RedirectResponse
+    {
+        $request->validate(['received' => ['required', 'boolean']]);
+        $collections->answerClaim($booking, $request->boolean('received'), $request->user());
+
+        return back()->with('success', $request->boolean('received') ? __('Payment recorded.') : __('OK. The customer can pay again.'));
+    }
+
+    public function undoPayment(Request $request, Booking $booking, Payment $payment, CollectionService $collections): RedirectResponse
+    {
+        abort_unless($payment->booking_id === $booking->id, 404);
+        $collections->undo($payment, $request->user());
+
+        return back()->with('success', __('Entry removed.'));
     }
 
     public function assign(Request $request, Booking $booking): RedirectResponse

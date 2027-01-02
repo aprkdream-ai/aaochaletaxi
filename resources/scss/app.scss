@@ -993,3 +993,23 @@ html[lang^="hi"] { --bs-font-sans-serif: "Plus Jakarta Sans", "ACT Hindi", syste
     &.above-cta { bottom: calc(5.5rem + env(safe-area-inset-bottom)); @include media-breakpoint-up(lg) { bottom: 1.25rem; } }
 }
 .demo-bar { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; justify-content: center; padding: .5rem 1rem; background: var(--brand); color: $ink; font-weight: 700; font-size: .88rem; text-align: center; }
+
+// ---------- Driver: one clear next step and one-tap payment ----------
+.trip-steps { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: .8rem; font-weight: 700; color: var(--muted);
+    div { position: relative; }
+    div + div::before { content: ''; position: absolute; top: 1.2rem; right: calc(50% + 1.6rem); left: calc(-50% + 1.6rem); height: 3px; border-radius: 3px; background: var(--line); }
+    span { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0 auto .3rem; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); font-size: 1.1rem; }
+    .done span { background: #198754; border-color: #198754; color: #fff; }
+    .done + div::before { background: #198754; }
+    .now { color: inherit; span { background: var(--brand); border-color: var(--brand); color: $ink; } }
+}
+.driver-next { display: block; padding: .9rem 1.1rem; border-radius: 1rem; background: var(--brand); color: $ink; }
+a.driver-next:hover { color: $ink; }
+.pay-amount { font-size: 3.2rem; font-weight: 800; line-height: 1.15; letter-spacing: -.03em; }
+.pay-qr { display: block; margin: .75rem auto .25rem; width: 220px; height: 220px; padding: .25rem; border-radius: 1rem; background: #fff; border: 1px solid var(--line); }
+.pay-choices { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem;
+    .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; min-height: 5.5rem; font-size: 1.15rem; font-weight: 800; }
+    svg { width: 1.8rem; height: 1.8rem; margin: 0; }
+}
+.paid-tick { display: inline-grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: #198754; color: #fff; font-size: 2.4rem; }
+.next-tip { display: flex; gap: .75rem; align-items: flex-start; padding: .9rem 1.1rem; border-radius: 1rem; background: var(--brand-soft); svg { flex: none; width: 1.3rem; height: 1.3rem; margin-top: .15rem; } }

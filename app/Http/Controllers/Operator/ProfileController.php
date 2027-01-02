@@ -11,6 +11,7 @@ use App\Support\India;
 use App\Support\Modules;
 use App\Support\Phone;
 use App\Support\Tenancy\TenantContext;
+use App\Support\Upi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -31,6 +32,7 @@ class ProfileController extends Controller
         $request->merge([
             'phone' => Phone::normalize($request->input('phone')),
             'gstin' => $request->filled('gstin') ? strtoupper(trim($request->input('gstin'))) : null,
+            'upi_id' => $request->filled('upi_id') ? trim($request->input('upi_id')) : null,
             'pan' => $request->filled('pan') ? strtoupper(trim($request->input('pan'))) : null,
         ]);
 
@@ -51,18 +53,22 @@ class ProfileController extends Controller
             'booking_page_enabled' => ['nullable', 'boolean'],
             'notify_customers' => ['nullable', 'boolean'],
             'online_advance_percent' => ['nullable', 'integer', 'in:0,10,20,25,30,50,100'],
+            'upi_id' => ['nullable', 'regex:'.Upi::PATTERN],
+            'driver_meter' => ['nullable', 'boolean'],
             'about' => ['nullable', 'string', 'max:600'],
             'marketplace_enabled' => ['nullable', 'boolean'],
             'service_cities' => ['nullable', 'string', 'max:2000'],
         ], [
             'phone.regex' => __('Enter a valid 10-digit Indian mobile number.'),
             'gstin.regex' => __('Enter a valid 15-character GSTIN.'),
+            'upi_id.regex' => __('Enter a correct UPI ID, for example 9876543210@ybl. You can find it in GPay, PhonePe or Paytm under your profile.'),
             'pan.regex' => __('Enter a valid PAN (e.g. ABCDE1234F).'),
         ]);
 
         $data['state'] = India::normalizeState($data['state'] ?? null);
         $old = $tenant->only(['name', 'legal_name', 'email', 'phone', 'gstin', 'pan', 'city', 'state']);
-        $settingKeys = ['booking_page_enabled', 'notify_customers', 'online_advance_percent', 'about', 'marketplace_enabled', 'service_cities'];
+        $oldUpi = $tenant->settings['upi_id'] ?? null;
+        $settingKeys = ['booking_page_enabled', 'notify_customers', 'online_advance_percent', 'upi_id', 'driver_meter', 'about', 'marketplace_enabled', 'service_cities'];
         $tenant->fill(collect($data)->except(array_merge(['logo', 'remove_logo'], $settingKeys))->all());
         if ($tenant->hasModule(Modules::TAXI)) {
             $cities = $this->cities($data['service_cities'] ?? '');
@@ -77,7 +83,7 @@ class ProfileController extends Controller
             'notify_customers' => $request->boolean('notify_customers'),
             'online_advance_percent' => (int) ($data['online_advance_percent'] ?? 0),
             'about' => $data['about'] ?? null,
-        ]);
+        ] + ($tenant->hasModule(Modules::TAXI) ? ['upi_id' => $data['upi_id'] ?? null, 'driver_meter' => $request->boolean('driver_meter')] : []));
 
         if ($request->hasFile('logo')) {
             $previous = $tenant->logo_path;
@@ -91,7 +97,7 @@ class ProfileController extends Controller
         }
 
         $tenant->save();
-        $audit->log('tenant.profile_updated', $tenant, $old, $tenant->only(array_keys($old)));
+        $audit->log('tenant.profile_updated', $tenant, $old + ['upi_id' => $oldUpi], $tenant->only(array_keys($old)) + ['upi_id' => $tenant->settings['upi_id'] ?? null]);
 
         return back()->with('success', __('Business profile saved.'));
     }

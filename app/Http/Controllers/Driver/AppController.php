@@ -6,12 +6,16 @@ use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Driver;
 use App\Models\DriverSettlement;
+use App\Models\Payment;
 use App\Models\Trip;
 use App\Services\Booking\BookingService;
+use App\Services\Booking\CollectionService;
+use App\Services\Finance\DriverCashService;
 use App\Services\Finance\DriverEarningsService;
 use App\Services\FleetTripService;
 use App\Support\FleetOptions;
 use App\Support\Money;
+use App\Support\Upi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +44,10 @@ class AppController extends Controller
             'today' => $base()->where('status', 'assigned')->whereDate('start_at', today())->orderBy('start_at')->get(),
             'upcoming' => $base()->where('status', 'assigned')->whereDate('start_at', '>', today())->orderBy('start_at')->limit(20)->get(),
             'overdue' => $base()->where('status', 'assigned')->whereDate('start_at', '<', today())->orderBy('start_at')->get(),
+            // Money the driver has not answered about yet (older trips are left to the office).
+            'toCollect' => $base()->where('status', 'completed')->whereNull('payment_skipped_at')->where('completed_at', '>=', now()->subDays(3))
+                ->whereHas('booking', fn ($q) => $q->unpaid())->latest('completed_at')->get(),
+            'cash' => app(DriverCashService::class)->inHand($driver),
             'completedToday' => $base()->where('status', 'completed')->whereDate('completed_at', today())->count(),
         ]);
     }
@@ -61,8 +69,16 @@ class AppController extends Controller
             return view('driver.fleet-trip', ['trip' => $trip, 'mapsUrl' => $this->mapsUrl($trip)]);
         }
         $trip->load(['booking.stops', 'booking.category', 'vehicle']);
+        $booking = $trip->booking;
+        $tenant = $request->user()->tenant;
+        $balance = $booking->status === BookingStatus::Completed ? CollectionService::due($booking, $tenant) : null;
+        $upi = $balance ? Upi::link($tenant, $balance, $booking) : null;
 
-        return view('driver.trip', ['trip' => $trip, 'booking' => $trip->booking, 'mapsUrl' => $this->mapsUrl($trip)]);
+        return view('driver.trip', [
+            'trip' => $trip, 'booking' => $booking, 'mapsUrl' => $this->mapsUrl($trip), 'meter' => $this->usesMeter($request),
+            'balance' => $balance, 'qr' => $upi ? Upi::qr($upi) : null,
+            'last' => $booking->status === BookingStatus::Completed ? $this->undoablePayment($trip) : null,
+        ]);
     }
 
     public function start(Request $request, Trip $trip, FleetTripService $fleet): RedirectResponse
@@ -75,9 +91,9 @@ class AppController extends Controller
 
             return redirect()->route('driver.trips.show', $trip)->with('success', __('Trip started. Drive safe!'));
         }
-        $data = $request->validate(['otp' => ['required', 'digits:4'], 'start_km' => ['required', 'integer', 'min:0', 'max:5000000']], ['otp.digits' => __('Enter the 4-digit OTP from the customer.')]);
+        $data = $request->validate(['otp' => ['required', 'digits:4'], 'start_km' => [$this->usesMeter($request) ? 'required' : 'nullable', 'integer', 'min:0', 'max:5000000']], ['otp.digits' => __('Enter the 4-digit OTP from the customer.')]);
         $this->assertNotTooEarly($trip, 'otp');
-        $this->bookings->start($trip->booking, $data['otp'], (int) $data['start_km'], $request->user());
+        $this->bookings->start($trip->booking, $data['otp'], isset($data['start_km']) ? (int) $data['start_km'] : null, $request->user());
 
         return redirect()->route('driver.trips.show', $trip)->with('success', __('Trip started. Drive safe!'));
     }
@@ -92,14 +108,53 @@ class AppController extends Controller
             return redirect()->route('driver.trips.show', $trip)->with('success', __('Trip completed. Thank you!'));
         }
         $data = $request->validate([
-            'end_km' => ['required', 'integer', 'min:0', 'max:5000000'],
+            'end_km' => [$this->usesMeter($request) && $trip->start_km !== null ? 'required' : 'nullable', 'integer', 'min:0', 'max:5000000'],
             'waiting_min' => ['nullable', 'integer', 'min:0', 'max:1440'],
             'tolls' => ['nullable', 'numeric', 'min:0', 'max:100000'], 'parking' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'state_tax' => ['nullable', 'numeric', 'min:0', 'max:100000'],
         ]);
-        $this->bookings->complete($trip->booking, (int) $data['end_km'], $data, $request->user());
+        $this->bookings->complete($trip->booking, isset($data['end_km']) ? (int) $data['end_km'] : null, $data, $request->user());
 
-        return redirect()->route('driver.trips.show', $trip)->with('success', __('Trip completed. Collect :amt from the customer (less any advance).', ['amt' => Money::format($trip->booking->fresh()->balance(), 0)]));
+        return redirect()->route('driver.trips.show', $trip)->with('success', __('Trip completed.'));
+    }
+
+    /** One tap after the trip: cash received, UPI received, or not received (the office follows up). */
+    public function collect(Request $request, Trip $trip, CollectionService $collections): RedirectResponse
+    {
+        $this->own($request, $trip);
+        abort_if($trip->isFleet(), 404);
+        $data = $request->validate(['method' => ['required', 'in:cash,upi,none'], 'amount' => ['nullable', 'numeric', 'min:1', 'max:10000000']]);
+        $back = redirect()->route('driver.trips.show', $trip);
+
+        if ($data['method'] === 'none') {
+            $trip->forceFill(['payment_skipped_at' => now()])->save();
+
+            return $back->with('info', __('OK. Your office will take this payment.'));
+        }
+        $payment = $collections->collect($trip->booking, $data['method'], $data['amount'] ?? null, $request->user(), $this->driver($request));
+
+        return $back->with('success', __(':a received. Saved.', ['a' => Money::format($payment->amount, 0)]));
+    }
+
+    public function undoCollect(Request $request, Trip $trip, CollectionService $collections): RedirectResponse
+    {
+        $this->own($request, $trip);
+        $payment = $this->undoablePayment($trip) ?? throw ValidationException::withMessages(['payment' => __('This entry cannot be undone.')]);
+        $collections->undo($payment, $request->user());
+
+        return redirect()->route('driver.trips.show', $trip)->with('info', __('Entry removed. Please choose again.'));
+    }
+
+    private function undoablePayment(Trip $trip): ?Payment
+    {
+        return Payment::query()->where('booking_id', $trip->booking_id)->where('collected_by_driver_id', $trip->driver_id)->where('amount', '>', 0)
+            ->where('created_at', '>=', now()->subMinutes(CollectionService::UNDO_MINUTES))->whereDoesntHave('reversal')->latest('id')->first();
+    }
+
+    /** Off = the quoted fare is final and drivers never type meter readings. */
+    private function usesMeter(Request $request): bool
+    {
+        return (bool) ($request->user()->tenant->settings['driver_meter'] ?? true);
     }
 
     public function availability(Request $request): RedirectResponse
@@ -119,7 +174,7 @@ class AppController extends Controller
         $month = $earnings->compute($driver, now()->startOfMonth(), now());
         $last = $earnings->compute($driver, now()->subMonthNoOverflow()->startOfMonth(), now()->subMonthNoOverflow()->endOfMonth());
 
-        return view('driver.earnings', ['driver' => $driver, 'month' => $month, 'last' => $last, 'payTypes' => FleetOptions::payTypes(),
+        return view('driver.earnings', ['driver' => $driver, 'month' => $month, 'last' => $last, 'payTypes' => FleetOptions::payTypes(), 'cash' => app(DriverCashService::class)->inHand($driver),
             'payouts' => DriverSettlement::query()->where('driver_id', $driver->id)->latest('id')->limit(10)->get()]);
     }
 

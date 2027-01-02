@@ -61,8 +61,7 @@ Route::prefix('b/{token}')->name('booking.track')->where(['token' => '[A-Za-z0-9
     Route::get('/', 'show')->name('');
     Route::post('/cancel', 'cancel')->middleware('throttle:track-actions')->name('.cancel');
     Route::post('/review', 'review')->middleware('throttle:track-actions')->name('.review');
-    Route::post('/pay', 'checkout')->middleware('throttle:track-actions')->name('.pay');
-    Route::post('/pay/verify', 'verify')->middleware('throttle:track-actions')->name('.verify');
+    Route::post('/paid', 'claim')->middleware('throttle:track-actions')->name('.claim');
     Route::get('/invoice', 'invoice')->middleware('throttle:track-actions')->name('.invoice');
 });
 // ---------- Marketplace (Taxi module operators) ----------
@@ -288,7 +287,12 @@ Route::prefix('app')->name('operator.')->middleware(['auth', 'type:operator,vend
             Route::post('/bookings/{booking}/start', [Operator\BookingController::class, 'start'])->name('bookings.start');
             Route::post('/bookings/{booking}/complete', [Operator\BookingController::class, 'complete'])->name('bookings.complete');
         });
-        Route::post('/bookings/{booking}/payments', [Operator\BookingController::class, 'payment'])->middleware('permission:payments.manage')->name('bookings.payments.store');
+        Route::middleware('permission:payments.manage')->group(function () {
+            Route::post('/bookings/{booking}/payments', [Operator\BookingController::class, 'payment'])->name('bookings.payments.store');
+            Route::post('/bookings/{booking}/payments/received', [Operator\BookingController::class, 'received'])->name('bookings.payments.received');
+            Route::post('/bookings/{booking}/payments/claim', [Operator\BookingController::class, 'claim'])->name('bookings.payments.claim');
+            Route::post('/bookings/{booking}/payments/{payment}/undo', [Operator\BookingController::class, 'undoPayment'])->name('bookings.payments.undo');
+        });
         Route::middleware('permission:fares.manage')->group(function () {
             Route::get('/fare-rules', [Operator\FareRuleController::class, 'index'])->name('fares.index');
             Route::get('/fare-rules/{fareRule}/edit', [Operator\FareRuleController::class, 'edit'])->name('fares.edit');
@@ -339,6 +343,7 @@ Route::prefix('app')->name('operator.')->middleware(['auth', 'type:operator,vend
             Route::get('/driver-payouts', [Operator\DriverPayoutController::class, 'index'])->name('payouts.index');
             Route::get('/driver-payouts/{driver}', [Operator\DriverPayoutController::class, 'show'])->name('payouts.show');
             Route::post('/driver-payouts/{driver}', [Operator\DriverPayoutController::class, 'store'])->name('payouts.store');
+            Route::post('/driver-payouts/{driver}/cash', [Operator\DriverPayoutController::class, 'deposit'])->name('payouts.cash');
             Route::get('/owner-payouts', [Operator\OwnerPayoutController::class, 'index'])->name('owner-payouts.index');
             Route::get('/owner-payouts/{vehicle}', [Operator\OwnerPayoutController::class, 'show'])->name('owner-payouts.show');
             Route::post('/owner-payouts/{vehicle}', [Operator\OwnerPayoutController::class, 'store'])->name('owner-payouts.store');
@@ -373,6 +378,8 @@ Route::prefix('driver')->name('driver.')->middleware(['auth', 'type:driver', 'te
     Route::get('/trips/{trip}', 'show')->name('trips.show');
     Route::post('/trips/{trip}/start', 'start')->middleware('throttle:otp-verify')->name('trips.start');
     Route::post('/trips/{trip}/complete', 'complete')->name('trips.complete');
+    Route::post('/trips/{trip}/collect', 'collect')->name('trips.collect');
+    Route::post('/trips/{trip}/collect/undo', 'undoCollect')->name('trips.collect.undo');
     Route::post('/trips/{trip}/location', 'location')->middleware('throttle:driver-location')->name('trips.location');
 });
 

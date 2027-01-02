@@ -7,6 +7,9 @@
         ['person-badge', __('Add your first driver'), $usage['drivers'] > 0, route('operator.drivers.create'), 'drivers.manage'],
         ['people', __('Invite your team'), $usage['users'] > 1, route('operator.staff.create'), 'staff.manage'],
     ];
+    if ($taxi) {
+        $steps[] = ['phone', __('Add your UPI ID to get money directly'), filled($tenant->settings['upi_id'] ?? null), route('operator.profile.edit').'#money', 'settings.manage'];
+    }
     $done = collect($steps)->where(2, true)->count();
     $kpis = $taxi ? [
         ['label' => __('Pickups today'), 'value' => $today['pickups'], 'icon' => 'calendar-event', 'href' => auth()->user()->hasPermission('bookings.view') ? route('operator.bookings.index', ['view' => 'today']) : null],
@@ -50,6 +53,9 @@
 
     <div class="row g-3">
         <div class="col-lg-7">
+            @if ($holders->isNotEmpty() || ($money && ($money['claims']->isNotEmpty() || $money['unpaid']->isNotEmpty())))
+                @include('operator._money')
+            @endif
             @can('fleet_trips.view')
             <div class="card panel-card mb-3">
                 <div class="card-header"><span class="d-flex align-items-center gap-2"><x-icon name="signpost-split" class="text-warning" />{{ __('Fleet trips today') }}</span><a href="{{ route('operator.fleet-trips.index', ['status' => 'open']) }}" class="small fw-semibold">{{ __('View all') }}</a></div>

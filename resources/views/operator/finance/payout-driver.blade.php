@@ -21,6 +21,7 @@
             <div class="card-body border-top small text-muted-2">{{ __('Pay :p (:t) + allowances :a = earned :e', ['p' => Money::format($calc['pay']), 't' => \App\Support\FleetOptions::payTypes()[$driver->pay_type] ?? '', 'a' => Money::format($calc['allowances']), 'e' => Money::format($calc['earned'])]) }}</div></div>
         </div>
         <div class="col-lg-5">
+            @if ((float) $cash > 0)<div class="alert alert-warning">{{ __(':name has :a cash with them.', ['name' => $driver->name, 'a' => Money::format($cash, 0)]) }}</div>@endif
             <form method="POST" action="{{ route('operator.payouts.store', $driver) }}" class="card panel-card mb-3" data-loading>@csrf
                 <div class="card-header">{{ __('Record payout') }}</div>
                 <div class="card-body">

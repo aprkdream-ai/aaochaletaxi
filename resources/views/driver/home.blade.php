@@ -9,6 +9,13 @@
         </form>
     </div>
 
+    @foreach ($toCollect as $trip)
+        <a href="{{ route('driver.trips.show', $trip) }}" class="driver-next d-flex align-items-center gap-3 mb-3 text-decoration-none">
+            <x-icon name="cash-stack" class="fs-3" />
+            <span class="me-auto min-w-0"><span class="d-block fs-5 fw-bold">{{ __('Take :a', ['a' => \App\Support\Money::format($trip->booking->balance(), 0)]) }}</span><span class="d-block small text-truncate">{{ $trip->booking->customer_name }} · {{ __('Tap when you get it') }}</span></span>
+            <x-icon name="chevron-right" />
+        </a>
+    @endforeach
     @if ($active)
         <div class="small fw-bold text-uppercase text-muted-2 mb-2">{{ __('Current trip') }}</div>
         @include('driver._trip-card', ['trip' => $active])
@@ -19,6 +26,9 @@
         <div class="col-6"><x-stat-card :label="__('Completed today')" :value="$completedToday" icon="check2-circle" color="success" /></div>
     </div>
 
+    @if ((float) $cash > 0)
+        <div class="card panel-card mb-3"><div class="card-body py-3 d-flex align-items-center gap-3"><span class="stat-ico tone-warning"><x-icon name="wallet2" /></span><span class="me-auto">{{ __('Customers’ cash with you') }}<span class="d-block small text-muted-2">{{ __('Give it to your office') }}</span></span><b class="fs-5">{{ \App\Support\Money::format($cash, 0) }}</b></div></div>
+    @endif
     @if ($overdue->isNotEmpty())
         <div class="small fw-bold text-uppercase text-danger mb-2">{{ __('Pending (past pickup time)') }}</div>
         @foreach ($overdue as $trip) @include('driver._trip-card') @endforeach

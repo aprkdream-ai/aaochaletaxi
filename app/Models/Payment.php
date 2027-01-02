@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Append-only. Corrections are recorded as a new row with reversal_of set. */
 class Payment extends Model
@@ -27,6 +28,22 @@ class Payment extends Model
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    public function reversal(): HasOne
+    {
+        return $this->hasOne(self::class, 'reversal_of');
+    }
+
+    public function collector(): BelongsTo
+    {
+        return $this->belongsTo(Driver::class, 'collected_by_driver_id')->withTrashed();
+    }
+
+    /** Can be taken back with a counter-entry (see CollectionService::undo). */
+    public function undoable(): bool
+    {
+        return (float) $this->amount > 0 && $this->method !== 'razorpay' && ! $this->reversal;
     }
 
     public function recorder(): BelongsTo

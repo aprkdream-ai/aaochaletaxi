@@ -10,12 +10,12 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** Alerts the operator owner about customer actions: new online booking, online payment, cancellation. */
+/** Alerts the operator owner about customer actions: new online booking, payment claim, cancellation. */
 class OperatorBookingAlert extends Notification implements ShouldQueue
 {
     use Queueable, UsesConfiguredChannels;
 
-    /** @param 'new_online'|'paid_online'|'cancelled_by_customer' $kind */
+    /** @param 'new_online'|'payment_claimed'|'cancelled_by_customer' $kind */
     public function __construct(public string $kind, public Booking $booking) {}
 
     public function toMail(object $notifiable): MailMessage
@@ -33,7 +33,7 @@ class OperatorBookingAlert extends Notification implements ShouldQueue
 
         return match ($this->kind) {
             'new_online' => __('New online booking :no for :at (:amt)', ['no' => $b->booking_number, 'at' => $b->pickup_at->translatedFormat('d M h:i A'), 'amt' => $b->quoted_total ? Money::format($b->quoted_total, 0) : __('quote needed')]),
-            'paid_online' => __('Advance received online for :no', ['no' => $b->booking_number]),
+            'payment_claimed' => __('Customer says :a is paid for :no. Check your bank app.', ['a' => Money::format($b->payment_claim_amount ?? 0, 0), 'no' => $b->booking_number]),
             default => __('Customer cancelled booking :no', ['no' => $b->booking_number]),
         };
     }

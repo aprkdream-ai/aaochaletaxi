@@ -35,10 +35,20 @@
                     <input type="color" name="primary_color" id="primary_color" value="{{ old('primary_color', $tenant->primary_color ?: '#ffb703') }}" class="form-control form-control-color w-100">
                 </div></div>
                 @php $st = $tenant->settings ?? []; @endphp
+                @if ($tenant->hasModule(\App\Support\Modules::TAXI))
+                <div class="card panel-card mb-3" id="money"><div class="card-header">{{ __('Get money from customers') }}</div><div class="card-body">
+                    <x-input name="upi_id" icon="phone" :label="__('Your UPI ID')" :value="$st['upi_id'] ?? null" maxlength="160" placeholder="9876543210@ybl" autocapitalize="none" spellcheck="false" :help="__('Customers pay straight into your bank account. AaoChaleTaxi never holds this money.')" />
+                    @if ($link = \App\Support\Upi::link($tenant))
+                        <div class="text-center mb-3"><img src="{{ \App\Support\Upi::qr($link) }}" alt="{{ __('UPI QR code') }}" class="pay-qr" width="160" height="160" style="width:160px;height:160px"><div class="small text-muted-2">{{ __('Scan it once with another phone and check that your name appears.') }}</div></div>
+                    @endif
+                    <x-select name="online_advance_percent" :label="__('Ask for advance before the trip')" :options="['0' => __('No advance'), '10' => '10%', '20' => '20%', '25' => '25%', '30' => '30%', '50' => '50%', '100' => __('Full amount')]" :value="(string) ($st['online_advance_percent'] ?? 0)" :help="__('The customer sees it on the booking page with your QR.')" />
+                    <x-switch name="driver_meter" :label="__('Driver writes the car meter reading')" :checked="$st['driver_meter'] ?? true" />
+                    <div class="form-text">{{ __('On: extra km are charged. Off: the quoted fare is final and the driver writes nothing.') }}</div>
+                </div></div>
+                @endif
                 <div class="card panel-card mb-3"><div class="card-header">{{ __('Online booking page') }}</div><div class="card-body">
                     <x-switch name="booking_page_enabled" :label="__('Accept bookings on my page')" :checked="$st['booking_page_enabled'] ?? true" />
                     <x-switch name="notify_customers" :label="__('Send SMS / WhatsApp updates to customers')" :checked="$st['notify_customers'] ?? true" />
-                    <x-select name="online_advance_percent" :label="__('Online advance (Razorpay)')" :options="['0' => __('Off'), '10' => '10%', '20' => '20%', '25' => '25%', '30' => '30%', '50' => '50%', '100' => __('Full amount')]" :value="(string) ($st['online_advance_percent'] ?? 0)" :help="__('Collected by AaoChaleTaxi and settled to you. Works when online payments are enabled by the platform.')" />
                     <x-textarea name="about" :label="__('About your service (shown on your page)')" :value="$st['about'] ?? null" rows="3" maxlength="600" />
                 </div></div>
                 @if ($tenant->hasModule(\App\Support\Modules::TAXI))

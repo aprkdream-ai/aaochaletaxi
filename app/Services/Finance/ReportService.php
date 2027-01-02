@@ -40,6 +40,7 @@ class ReportService
         $sum = fn (Collection $c, string $key) => Money::add('0', ...$c->map(fn ($b) => (string) ($b->final_snapshot[$key] ?? 0))->all());
 
         $payments = Payment::query()->whereBetween('paid_at', [$this->from, $this->to])->get(['amount', 'method', 'kind']);
+        $received = $payments->filter(fn ($p) => (float) $p->amount > 0 || $p->kind === 'reversal'); // an undone entry cancels out
         $vehicleExp = (string) $this->inRange(VehicleExpense::query(), 'expense_date')->sum('amount');
         $maintenance = (string) $this->inRange(VehicleMaintenance::query(), 'service_date')->sum('cost');
         $general = (string) $this->inRange(Expense::query(), 'expense_date')->sum('amount');
@@ -57,9 +58,9 @@ class ReportService
             'gst' => $sum($completed, 'gst'),
             'reimbursements' => $sum($completed, 'passthrough_total'),
             'billed' => $sum($completed, 'total'),
-            'collections' => Money::add('0', ...$payments->where('amount', '>', 0)->pluck('amount')->map(fn ($a) => (string) $a)->all()),
-            'refunds' => Money::add('0', ...$payments->where('amount', '<', 0)->pluck('amount')->map(fn ($a) => (string) abs((float) $a))->all()),
-            'by_method' => $payments->where('amount', '>', 0)->groupBy('method')->map(fn ($g) => Money::add('0', ...$g->pluck('amount')->map(fn ($a) => (string) $a)->all()))->all(),
+            'collections' => Money::add('0', ...$received->pluck('amount')->map(fn ($a) => (string) $a)->all()),
+            'refunds' => Money::add('0', ...$payments->where('amount', '<', 0)->where('kind', '!=', 'reversal')->pluck('amount')->map(fn ($a) => (string) abs((float) $a))->all()),
+            'by_method' => $received->groupBy('method')->map(fn ($g) => Money::add('0', ...$g->pluck('amount')->map(fn ($a) => (string) $a)->all()))->all(),
             'vehicle_expenses' => number_format((float) $vehicleExp, 2, '.', ''),
             'maintenance' => number_format((float) $maintenance, 2, '.', ''),
             'general_expenses' => number_format((float) $general, 2, '.', ''),

@@ -10,6 +10,7 @@ use App\Models\Trip;
 use App\Models\Vehicle;
 use App\Models\VehicleExpense;
 use App\Models\VehicleInspection;
+use App\Services\Finance\DriverCashService;
 use App\Services\FleetExpiryService;
 use App\Services\PlanLimitService;
 use App\Support\Modules;
@@ -22,6 +23,7 @@ class DashboardController extends Controller
     {
         $tenant = $context->get();
         $taxi = $tenant->hasModule(Modules::TAXI);
+        $user = auth()->user();
 
         return view('operator.dashboard', [
             'tenant' => $tenant,
@@ -45,7 +47,19 @@ class DashboardController extends Controller
                     ->where(fn ($q) => $q->where('status', 'started')->orWhere(fn ($w) => $w->where('status', 'assigned')->where('start_at', '<=', today()->endOfDay())))
                     ->orderByRaw("case when status = 'started' then 0 else 1 end")->orderBy('start_at')->limit(8)->get()
                 : collect(),
+            'holders' => $taxi && $user->hasPermission('settlements.manage') ? app(DriverCashService::class)->holders()->take(5) : collect(),
+            'money' => $taxi && $user->hasPermission('payments.manage') ? $this->money() : null,
         ] + ($taxi ? $this->bookingStats() : ['today' => null, 'upcoming' => collect(), 'chart' => []]));
+    }
+
+    /** Payments that need a tap: customers who say they paid, and finished trips with a balance. */
+    private function money(): array
+    {
+        return [
+            'claims' => Booking::query()->whereNotNull('payment_claimed_at')->orderBy('payment_claimed_at')->limit(5)->get(),
+            'unpaid' => Booking::query()->unpaid()->whereNull('payment_claimed_at')->latest('pickup_at')->limit(5)->get(),
+            'unpaid_count' => Booking::query()->unpaid()->count(),
+        ];
     }
 
     /** Booking widgets (Taxi module only). */

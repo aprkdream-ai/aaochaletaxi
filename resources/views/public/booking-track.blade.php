@@ -36,6 +36,26 @@
                 </div></div>
             @endif
 
+            @if ($due)
+                <div class="card panel-card pay-card mb-3 border-warning" id="pay"><div class="card-body text-center">
+                    <div class="fw-semibold text-muted-2">{{ $s === BookingStatus::Completed ? __('Please pay') : __('Advance to pay') }}</div>
+                    <div class="pay-amount">{{ Money::format($due, 0) }}</div>
+                    @if ($booking->payment_claimed_at)
+                        <div class="alert alert-success mt-3 mb-0"><x-icon name="check-circle-fill" /> {{ __('You told :op that you have paid. They will confirm it soon.', ['op' => $tenant->name]) }}</div>
+                    @elseif ($upiLink)
+                        <div class="small text-muted-2">{{ __('Goes straight to :op', ['op' => $tenant->name]) }}</div>
+                        <a href="{{ $upiLink }}" class="btn btn-primary btn-lg w-100 mt-3 d-md-none"><x-icon name="phone" />{{ __('Pay with UPI app') }}</a>
+                        <img src="{{ $qr }}" alt="{{ __('UPI QR code') }}" class="pay-qr" width="220" height="220">
+                        <div class="small text-muted-2">{{ __('Scan with GPay, PhonePe or Paytm') }}</div>
+                        <div class="mt-1" x-data="{ copied: false }"><span class="small">UPI ID: <b class="text-break">{{ $upiId }}</b></span> <button type="button" class="btn btn-sm btn-light border" @click="navigator.clipboard?.writeText(@js($upiId)); copied = true; setTimeout(() => copied = false, 2000)"><span x-text="copied ? @js(__('Copied')) : @js(__('Copy'))">{{ __('Copy') }}</span></button></div>
+                        <form method="POST" action="{{ route('booking.track.claim', $booking->public_token) }}" class="mt-3" data-loading>@csrf<button class="btn btn-success btn-lg w-100"><x-icon name="check2-circle" />{{ __('I have paid') }}</button></form>
+                        @if ($s === BookingStatus::Completed)<div class="small text-muted-2 mt-2">{{ __('Or give cash to the driver.') }}</div>@endif
+                    @else
+                        <div class="text-muted-2 mt-1">{{ $s === BookingStatus::Completed ? __('Please pay the driver by cash or UPI.') : __('Please call :op to pay the advance.', ['op' => $tenant->name]) }}</div>
+                    @endif
+                </div></div>
+            @endif
+
             <div class="row g-3">
                 <div class="col-md-7">
                     @if ($booking->trip && in_array($s, [BookingStatus::Assigned, BookingStatus::Started], true))
@@ -84,14 +104,6 @@
                             <div class="text-muted-2">{{ __(':op will call you shortly with the fare.', ['op' => $tenant->name]) }}</div>
                         @endif
                     </div>
-                    @if ($advance)
-                        <div class="card-body border-top" x-data="payNow(@js(route('booking.track.pay', $booking->public_token)))">
-                            <button class="btn btn-primary w-100" @click="pay()" :disabled="busy"><x-icon name="lock-fill" />{{ __('Pay advance :amt securely', ['amt' => Money::format($advance, 0)]) }}</button>
-                            <div class="small text-danger mt-1" x-show="error" x-text="error" x-cloak></div>
-                            <div class="small text-muted-2 mt-1 text-center">UPI · {{ __('Cards') }} · {{ __('Net banking') }}</div>
-                            <form method="POST" x-ref="verify" class="d-none">@csrf<input type="hidden" name="razorpay_order_id"><input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature"></form>
-                        </div>
-                    @endif
                     </div>
                     @if ($invoice)
                         <a href="{{ route('booking.track.invoice', $booking->public_token) }}" class="btn btn-ink w-100 mb-3"><x-icon name="download" />{{ __('Download invoice :no', ['no' => $invoice->number]) }}</a>
