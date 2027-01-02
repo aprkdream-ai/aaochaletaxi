@@ -44,7 +44,7 @@
 @unless ($pdf)
     <div class="actions">
         @if ($backUrl)<a class="btn light" href="{{ $backUrl }}">← {{ __('Back', [], $ui) }}</a>@endif
-        <a class="btn light" href="{{ route('operator.invoices.pdf', $invoice) }}">{{ __('Download PDF', [], $ui) }}</a>
+        <a class="btn light" href="{{ $invoice->contract_id ? route('operator.contracts.bills.pdf', $invoice) : route('operator.invoices.pdf', $invoice) }}">{{ __('Download PDF', [], $ui) }}</a>
         <button class="btn" onclick="window.print()">{{ __('Print', [], $ui) }}</button>
     </div>
 @endunless
@@ -63,7 +63,13 @@
             <h1>{{ $invoice->title() }}</h1>
             <div><span class="muted">{{ __('No.') }}</span> <span class="b">{{ $invoice->number }}</span></div>
             <div><span class="muted">{{ __('Date') }}</span> {{ $invoice->invoice_date->translatedFormat('d M Y') }}</div>
+            @if ($invoice->contract_id)
+                <div><span class="muted">Period</span> {{ $invoice->period_from->format('d M Y') }} to {{ $invoice->period_to->format('d M Y') }}</div>
+                @if (! empty($b['work_order_no']))<div><span class="muted">Work order</span> {{ $b['work_order_no'] }}</div>@endif
+                @if ($invoice->due_on)<div><span class="muted">Pay by</span> {{ $invoice->due_on->format('d M Y') }}</div>@endif
+            @else
             <div><span class="muted">{{ __('Booking') }}</span> {{ $invoice->booking->booking_number }}</div>
+            @endif
             @if ($invoice->isCreditNote() && $invoice->original)<div><span class="muted">{{ __('Against invoice') }}</span> {{ $invoice->original->number }}</div>@endif
             @if ($invoice->status === 'credited')<div style="margin-top:6px"><span class="stamp" style="background:#fde4e5;color:#b4232a">{{ __('CANCELLED BY CREDIT NOTE') }}</span></div>@endif
         </td>
@@ -81,13 +87,14 @@
             <div class="label">{{ __('Supply') }}</div>
             <div>{{ __('Place of supply') }}: {{ $invoice->place_of_supply ?: '—' }}</div>
             <div class="muted">{{ $invoice->notes }}</div>
+            @if ($invoice->contract_id)<div>Tax payable on reverse charge: <span class="b">{{ $invoice->reverse_charge ? 'Yes' : 'No' }}</span></div>@endif
         </div></td>
     </tr></table>
     <table class="items" style="margin-top:16px">
         <thead><tr><th style="width:5%">#</th><th>{{ __('Description') }}</th><th style="width:12%">SAC</th><th class="r" style="width:20%">{{ __('Amount (₹)') }}</th></tr></thead>
         <tbody>
             @foreach ($invoice->items as $i => $item)
-                <tr><td>{{ $i + 1 }}</td><td>{{ $item->description }}@unless ($item->taxable)<div class="muted" style="font-size:10px">{{ __('Not part of taxable value') }}</div>@endunless</td><td>{{ $item->sac ?? '—' }}</td><td class="r">{{ number_format((float) $item->amount, 2) }}</td></tr>
+                <tr><td>{{ $i + 1 }}</td><td>{{ $item->description }}@unless ($item->taxable)<div class="muted" style="font-size:10px">{{ __('Not part of taxable value') }}</div>@endunless</td><td>{{ $item->sac ?? '—' }}</td><td class="r">{{ str_replace('₹', '', Money::format($item->amount)) }}</td></tr>
             @endforeach
         </tbody>
     </table>
@@ -95,7 +102,11 @@
         <td style="width:55%;vertical-align:bottom" class="muted"><div class="label">{{ __('Amount in words') }}</div>{{ $words }}</td>
         <td><table class="tot">
             <tr><td class="muted">{{ __('Taxable value') }}</td><td class="r">{{ Money::format($invoice->taxable) }}</td></tr>
-            @if ($invoice->inter_state)
+            @if ($invoice->contract_id && $invoice->reverse_charge)
+                <tr><td class="muted">GST @ {{ $pct }}% payable by recipient</td><td class="r">{{ Money::format(Money::percent((string) $invoice->taxable, (string) $invoice->gst_percent)) }}</td></tr>
+                <tr><td class="muted">GST charged on this bill</td><td class="r">{{ Money::format(0) }}</td></tr>
+            @elseif ($invoice->contract_id && ! (float) $invoice->gst_percent)
+            @elseif ($invoice->inter_state)
                 <tr><td class="muted">IGST @ {{ $pct }}%</td><td class="r">{{ Money::format($invoice->igst) }}</td></tr>
             @else
                 <tr><td class="muted">CGST @ {{ $half }}%</td><td class="r">{{ Money::format($invoice->cgst) }}</td></tr>
@@ -106,10 +117,19 @@
             <tr class="grand"><td>{{ __('Total') }}</td><td class="r">{{ Money::format($invoice->total) }}</td></tr>
         </table></td>
     </tr></table>
+    @if ($invoice->contract_id)
+        <table class="top" style="margin-top:18px"><tr>
+            <td style="width:58%;padding-right:10px">@if (! empty($s['bank']['account']) && ! $invoice->isCreditNote())<div class="box"><div class="label">Pay to this bank account</div>
+                <div class="b">{{ $s['bank']['holder'] }}</div><div>{{ $s['bank']['bank_name'] }}</div><div>A/c no. <span class="b">{{ $s['bank']['account'] }}</span></div><div>IFSC <span class="b">{{ $s['bank']['ifsc'] }}</span></div></div>@endif</td>
+            <td class="r" style="vertical-align:bottom">For <span class="b">{{ $s['name'] }}</span><div style="height:52px"></div><span class="muted">Authorised signatory</span></td>
+        </tr></table>
+        <div class="muted" style="margin-top:16px;font-size:10px">The vehicle log sheet for this period is attached separately. Generated via AaoChaleTaxi.</div>
+    @else
     <div class="muted" style="margin-top:22px;font-size:10px;line-height:1.5">
         @if (! empty($s['gstin']))GST is charged at {{ $pct }}% on passenger transport / rent-a-cab services. @endif Tolls, parking and state taxes are reimbursements collected at actuals and do not form part of the taxable value.
         This is a computer-generated document and does not require a signature. Generated via AaoChaleTaxi.
     </div>
+    @endif
 </div>
 </body>
 </html>

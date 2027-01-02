@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Driver;
 
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
+use App\Models\ContractVehicle;
 use App\Models\Driver;
 use App\Models\DriverSettlement;
 use App\Models\Payment;
 use App\Models\Trip;
 use App\Services\Booking\BookingService;
 use App\Services\Booking\CollectionService;
+use App\Services\Contracts\DayLogService;
 use App\Services\Finance\DriverCashService;
 use App\Services\Finance\DriverEarningsService;
 use App\Services\FleetTripService;
@@ -48,8 +50,32 @@ class AppController extends Controller
             'toCollect' => $base()->where('status', 'completed')->whereNull('payment_skipped_at')->where('completed_at', '>=', now()->subDays(3))
                 ->whereHas('booking', fn ($q) => $q->unpaid())->latest('completed_at')->get(),
             'cash' => app(DriverCashService::class)->inHand($driver),
+            'dayLogs' => $this->dayLogs($driver),
             'completedToday' => $base()->where('status', 'completed')->whereDate('completed_at', today())->count(),
         ]);
+    }
+
+    /** Contract vehicles of this driver: today's card, and missed days of the last week (oldest first). @return list<array<string, mixed>> */
+    private function dayLogs(Driver $driver): array
+    {
+        $service = app(DayLogService::class);
+        $from = today()->subDays(DayLogService::DRIVER_DAYS);
+        $rows = ContractVehicle::query()->with(['vehicle:id,registration_number', 'contract.company:id,name'])->where('driver_id', $driver->id)
+            ->whereHas('contract', fn ($q) => $q->active())->orderBy('id')->get();
+        $items = [];
+        foreach ($rows as $row) {
+            $logs = $row->logs()->whereDate('log_date', '>=', $from->toDateString())->get();
+            $days = $service->missingDays($row, $from, today(), $logs);
+            $log = $logs->first(fn ($l) => $l->log_date->isToday());
+            if ($log && $row->worksOn(today()) && ! DayLogService::billedOn(today()->toDateString(), $row->contract_id)->exists()) {
+                $days[] = today();
+            }
+            foreach ($days as $day) {
+                $items[] = ['row' => $row, 'day' => $day, 'log' => $day->isToday() ? $log : null, 'last' => $row->needs() === 'meter' ? $service->lastMeter($row, $day->toDateString()) : null];
+            }
+        }
+
+        return $items;
     }
 
     public function history(Request $request): View

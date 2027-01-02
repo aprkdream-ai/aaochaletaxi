@@ -25,6 +25,8 @@ class PermissionCatalog
             'fleet_trips.view' => ['Fleet trips', 'View fleet trips'],
             'fleet_trips.manage' => ['Fleet trips', 'Create, assign & close fleet trips'],
             'departments.manage' => ['Fleet trips', 'Manage departments / cost centres'],
+            'contracts.view' => ['Company contracts', 'View contracts, attendance & bills'],
+            'contracts.manage' => ['Company contracts', 'Manage contracts, attendance, bills & payments'],
             'customers.view' => ['Customers', 'View customers'],
             'invoices.view' => ['Finance', 'View invoices'],
             'invoices.manage' => ['Finance', 'Create / issue invoices'],
@@ -90,7 +92,7 @@ class PermissionCatalog
             'accountant' => [
                 'name' => 'Accountant',
                 'description' => 'Finance, invoices and settlements',
-                'permissions' => ['dashboard.view', 'bookings.view', 'customers.view', 'invoices.view', 'invoices.manage', 'payments.manage', 'expenses.manage', 'settlements.manage', 'reports.view'],
+                'permissions' => ['dashboard.view', 'bookings.view', 'customers.view', 'invoices.view', 'invoices.manage', 'payments.manage', 'expenses.manage', 'settlements.manage', 'reports.view', 'contracts.view', 'contracts.manage'],
             ],
         ];
     }

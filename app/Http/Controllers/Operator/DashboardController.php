@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Operator;
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\ContractVehicle;
 use App\Models\Driver;
 use App\Models\Trip;
 use App\Models\Vehicle;
+use App\Models\VehicleDayLog;
 use App\Models\VehicleExpense;
 use App\Models\VehicleInspection;
+use App\Services\Contracts\ContractBillingService;
 use App\Services\Finance\DriverCashService;
 use App\Services\FleetExpiryService;
 use App\Services\PlanLimitService;
@@ -48,8 +51,22 @@ class DashboardController extends Controller
                     ->orderByRaw("case when status = 'started' then 0 else 1 end")->orderBy('start_at')->limit(8)->get()
                 : collect(),
             'holders' => $taxi && $user->hasPermission('settlements.manage') ? app(DriverCashService::class)->holders()->take(5) : collect(),
+            'contracts' => $user->hasPermission('contracts.view') || $user->hasPermission('contracts.manage') ? $this->contracts() : null,
             'money' => $taxi && $user->hasPermission('payments.manage') ? $this->money() : null,
         ] + ($taxi ? $this->bookingStats() : ['today' => null, 'upcoming' => collect(), 'chart' => []]));
+    }
+
+    /** Contract vehicles: today's attendance and bills the companies have not paid. Null when the business has no running contract. */
+    private function contracts(): ?array
+    {
+        $rows = ContractVehicle::query()->workingOn(today()->toDateString())->pluck('id');
+        $due = app(ContractBillingService::class)->dueBills()->take(4);
+        if ($rows->isEmpty() && $due->isEmpty()) {
+            return null;
+        }
+
+        return ['vehicles' => $rows->count(), 'due' => $due,
+            'missing' => $rows->count() - VehicleDayLog::query()->whereIn('contract_vehicle_id', $rows)->whereDate('log_date', today())->count()];
     }
 
     /** Payments that need a tap: customers who say they paid, and finished trips with a balance. */

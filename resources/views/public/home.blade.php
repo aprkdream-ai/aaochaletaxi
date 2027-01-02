@@ -137,8 +137,8 @@
                 </div>
             @endforeach
             <div class="row g-3 mt-4">
-                @foreach ([['solutions.taxi', 'journal-bookmark', __('Taxi booking software')], ['solutions.fleet', 'truck-front', __('Company fleet software')], ['solutions.driver', 'phone', __('Driver app')]] as [$r, $ico, $t])
-                    <div class="col-md-4"><a class="route-chip" href="{{ route($r) }}"><span class="d-flex align-items-center gap-2"><x-icon :name="$ico" class="text-brand" />{{ $t }}</span><x-icon name="chevron-right" class="arrow" /></a></div>
+                @foreach ([['solutions.taxi', 'journal-bookmark', __('Taxi booking software')], ['solutions.fleet', 'truck-front', __('Company fleet software')], ['solutions.contract', 'building-check', __('Vehicles on company contract')], ['solutions.driver', 'phone', __('Driver app')]] as [$r, $ico, $t])
+                    <div class="col-md-6 col-xl-3"><a class="route-chip" href="{{ route($r) }}"><span class="d-flex align-items-center gap-2"><x-icon :name="$ico" class="text-brand" />{{ $t }}</span><x-icon name="chevron-right" class="arrow" /></a></div>
                 @endforeach
             </div>
         </div>

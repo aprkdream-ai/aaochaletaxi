@@ -1,10 +1,13 @@
 # Progress
 
-**Last updated:** 2026-11-23 (Phase 8E)
+**Last updated:** 2027-01-02 (company contracts)
 **Current phase:** All roadmap phases complete; Phase 8 + 10 released to production 2026-11-23 (release 20261123045529-838022c)
 **Production:** live at https://aaochaletaxi.com (release-based deploy, MySQL)
 **Completed phases:** 0, 1 (foundation + UI v2), 2 (SaaS admin), 3 (operator fleet & team), 4 (booking engine), 5 (customer portal), 6 (finance), 7 (driver PWA), integrations core
 **Tests:** 237 passing (SQLite + MariaDB locally; MySQL 8 in CI)
+
+## Company contracts (2027-01-02) — completed
+- [x] Contracts, daily attendance (driver + office), monthly GST bill, log sheet PDF, TDS/payments, per-vehicle profit, heavy vehicle types (see CHANGELOG, D81–D85)
 
 ## Phase 1 — completed
 - [x] Laravel 12 + Bootstrap/Alpine/Vite setup, IST timezone, en/hi locale switch

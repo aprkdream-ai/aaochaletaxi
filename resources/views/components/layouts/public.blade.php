@@ -115,6 +115,7 @@
                 <ul class="list-unstyled d-grid gap-2 mb-4">
                     <li><a href="{{ route('solutions.taxi') }}">{{ __('Taxi booking software') }}</a></li>
                     <li><a href="{{ route('solutions.fleet') }}">{{ __('Company fleet software') }}</a></li>
+                    <li><a href="{{ route('solutions.contract') }}">{{ __('Vehicles on company contract') }}</a></li>
                     <li><a href="{{ route('solutions.driver') }}">{{ __('Driver app') }}</a></li>
                     @if ($demo)<li><a href="{{ route('demo') }}">{{ __('Live demo') }}</a></li>@endif
                 </ul>

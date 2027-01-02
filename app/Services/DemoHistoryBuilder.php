@@ -17,6 +17,8 @@ use App\Models\VehicleCategory;
 use App\Models\VehicleExpense;
 use App\Models\VehicleMaintenance;
 use App\Services\Booking\BookingService;
+use App\Services\Contracts\ContractService;
+use App\Services\Contracts\DayLogService;
 use App\Support\FleetOptions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -66,6 +68,7 @@ class DemoHistoryBuilder
             Carbon::setTestNow($now);
             $this->upcoming($tenant, $owner);
             $this->extras($owner);
+            $this->companyContract($tenant, $owner);
         } finally {
             Carbon::setTestNow($frozen);
         }
@@ -194,6 +197,46 @@ class DemoHistoryBuilder
         $service->save();
 
         $this->marketplaceRequest($dzire->vehicle_category_id);
+    }
+
+    /** A jeep and a tipper with a (made-up) mine since last month; last month is ready to bill and today is left for the driver. */
+    public function companyContract(Tenant $tenant, User $owner): void
+    {
+        $branch = Branch::query()->where('code', 'AMD')->value('id');
+        $base = ['branch_id' => $branch, 'vehicle_category_id' => VehicleCategory::heavyFor($tenant->id)->id, 'is_ac' => false, 'status' => 'active', 'is_available' => true, 'fuel_type' => 'diesel', 'ownership' => 'owned', 'seats' => 2,
+            'insurance_expiry' => now()->addMonths(7), 'permit_expiry' => now()->addMonths(8), 'fitness_expiry' => now()->addMonths(10), 'puc_expiry' => now()->addMonths(4)];
+        $jeep = Vehicle::create(['registration_number' => 'GJ01ZC2020', 'vehicle_type' => 'suv', 'vehicle_category_id' => $this->category('suv'), 'seats' => 7, 'make' => 'Mahindra', 'model' => 'Bolero Camper', 'year' => 2024, 'odometer_km' => 24000] + $base);
+        $tipper = Vehicle::create(['registration_number' => 'GJ01ZT4545', 'vehicle_type' => 'tipper', 'make' => 'Tata', 'model' => 'Signa 2823', 'year' => 2023] + $base);
+        $suresh = Driver::query()->where('phone', '9811122233')->value('id');
+
+        $start = today()->subMonthNoOverflow()->startOfMonth();
+        $contract = app(ContractService::class)->create(
+            ['site' => 'Block 2 mine', 'work_order_no' => 'WO/DEMO/118', 'starts_on' => $start->toDateString(), 'ends_on' => $start->copy()->addMonths(11)->endOfMonth()->toDateString(), 'gst_mode' => filled($tenant->gstin) ? 'charge' : 'none', 'gst_percent' => filled($tenant->gstin) ? 18 : 0, 'tds_percent' => 2, 'payment_days' => 30],
+            ['name' => 'Sample Coal Mines Ltd', 'state' => 'Gujarat', 'contact_name' => 'Transport office', 'address' => 'Mine office, Block 2'],
+            [['vehicle_id' => $jeep->id, 'driver_id' => $suresh, 'rate_type' => 'monthly', 'rate' => 45000, 'meter_unit' => 'km', 'included_units' => 3000, 'extra_rate' => 9, 'idle_paid' => true, 'only_here' => true],
+                ['vehicle_id' => $tipper->id, 'driver_id' => Driver::query()->where('phone', '9811122255')->value('id'), 'rate_type' => 'hour', 'rate' => 1250, 'included_units' => 200, 'only_here' => true]],
+            $owner
+        );
+        foreach ([[$jeep, 9, 42, 3900], [$tipper, 8, 180, 16700], [$tipper, 20, 175, 16200], [$jeep, 22, 45, 4150]] as [$vehicle, $ago, $litres, $amount]) {
+            $fuel = new VehicleExpense(['vehicle_id' => $vehicle->id, 'expense_date' => today()->subDays($ago)->toDateString(), 'category' => 'fuel', 'amount' => $amount, 'litres' => $litres]);
+            $fuel->recorded_by = $owner->id;
+            $fuel->save();
+        }
+        $logs = app(DayLogService::class);
+        foreach ($contract->vehicles as $i => $row) {
+            $row->setRelation('contract', $contract);
+            $meter = $i === 0 ? 24000.0 : 3150.0;
+            for ($d = $start->copy(), $n = $i * 5; $d->lt(today()); $d->addDay(), $n++) {
+                $status = $n % 13 === 9 ? 'breakdown' : ($d->isSunday() ? 'idle' : 'worked');
+                $day = ['status' => $status, 'remarks' => $status === 'breakdown' ? 'Tyre work' : null];
+                if ($status === 'worked') {
+                    $end = $meter + ($i === 0 ? 105 + ($n * 7) % 30 : 8 + ($n % 5) / 2);
+                    $day += ['meter_start' => $meter, 'meter_end' => $end];
+                    $meter = $end;
+                }
+                $logs->save($row, $d, $day, $owner);
+            }
+        }
     }
 
     /** One open request, offered only to the demo operator (never sent to real operators). */

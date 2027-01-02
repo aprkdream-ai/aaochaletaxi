@@ -151,11 +151,15 @@ class VehicleController extends Controller
             'owner_pan' => $request->filled('owner_pan') ? strtoupper(trim((string) $request->input('owner_pan'))) : null,
         ]);
         $tenantId = $context->id();
+        $heavy = array_key_exists((string) $request->input('vehicle_type'), FleetOptions::heavyTypes());
+        if ($heavy) { // trucks and machines: no passenger category; seats are only driver + helper
+            $request->merge(['vehicle_category_id' => null, 'seats' => $request->input('seats') ?: 2]);
+        }
 
         $data = $request->validate([
-            'registration_number' => ['required', 'regex:/^([A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2})$/',
+            'registration_number' => ['required', $heavy ? 'regex:/^[A-Z0-9]{3,15}$/' : 'regex:/^([A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2})$/',
                 Rule::unique('vehicles', 'registration_number')->where('tenant_id', $tenantId)->whereNull('deleted_at')->ignore($vehicle)],
-            'vehicle_category_id' => ['required', 'integer', Rule::exists('vehicle_categories', 'id')->where(fn ($q) => $q->whereNull('tenant_id')->orWhere('tenant_id', $tenantId))],
+            'vehicle_category_id' => [$heavy ? 'nullable' : 'required', 'integer', Rule::exists('vehicle_categories', 'id')->where(fn ($q) => $q->whereNull('tenant_id')->orWhere('tenant_id', $tenantId))],
             'branch_id' => ['nullable', 'integer', Rule::exists('branches', 'id')->where('tenant_id', $tenantId)->whereNull('deleted_at')],
             'make' => ['required', 'string', 'max:60'],
             'model' => ['required', 'string', 'max:60'],
@@ -189,6 +193,9 @@ class VehicleController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], ['registration_number.regex' => __('Enter a valid Indian registration number, e.g. MH12AB1234 or 22BH1234AA.'), 'registration_number.unique' => __('This vehicle is already in your fleet.')]);
 
+        if ($heavy) {
+            $data['vehicle_category_id'] = VehicleCategory::heavyFor($tenantId)->id;
+        }
         $data['vehicle_type'] ??= 'car';
         $data['depreciation_method'] ??= 'wdv';
         if (! in_array($data['ownership'], ['attached', 'vendor'], true)) {

@@ -49,7 +49,7 @@
             </div>
             <div class="col-lg-4">
                 <div class="card panel-card mb-3"><div class="card-header">{{ __('Breakdown') }}</div><div class="list-group list-group-flush list-modern small">
-                    @foreach ([__('Billed to customers (incl. GST)') => $s['billed'], __('GST collected') => $s['gst'], __('Reimbursements (tolls, parking)') => $s['reimbursements'], __('Vehicle expenses') => $s['vehicle_expenses'], __('Maintenance') => $s['maintenance'], __('Business expenses') => $s['general_expenses'], __('Driver payouts') => $s['driver_payouts']] as $l => $v)
+                    @foreach (((float) $s['contracts'] ? [__('From company contracts') => $s['contracts']] : []) + [__('Billed to customers (incl. GST)') => $s['billed'], __('GST collected') => $s['gst'], __('Reimbursements (tolls, parking)') => $s['reimbursements'], __('Vehicle expenses') => $s['vehicle_expenses'], __('Maintenance') => $s['maintenance'], __('Business expenses') => $s['general_expenses'], __('Driver payouts') => $s['driver_payouts']] as $l => $v)
                         <div class="list-group-item d-flex justify-content-between"><span>{{ $l }}</span><b>{{ Money::format($v, 0) }}</b></div>
                     @endforeach
                     <div class="list-group-item d-flex justify-content-between text-danger"><span>{{ __('Outstanding (all time)') }} · {{ $s['outstanding_count'] }}</span><b>{{ Money::format($s['outstanding'], 0) }}</b></div>

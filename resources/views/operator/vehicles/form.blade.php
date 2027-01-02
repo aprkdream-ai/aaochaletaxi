@@ -8,18 +8,18 @@
         <a href="{{ $editing ? route('operator.vehicles.show', $vehicle) : route('operator.vehicles.index') }}" class="btn btn-light"><x-icon name="arrow-left" />{{ __('Back') }}</a>
     </x-page-header>
     <form method="POST" action="{{ $editing ? route('operator.vehicles.update', $vehicle) : route('operator.vehicles.store') }}" enctype="multipart/form-data" data-loading novalidate
-          x-data="{ seats: @js(old('seats', $vehicle->seats)), cats: @js($categories->pluck('seats', 'id')), ownership: @js(old('ownership', $vehicle->ownership)) }">
+          x-data="{ seats: @js(old('seats', $vehicle->seats)), cats: @js($categories->pluck('seats', 'id')), ownership: @js(old('ownership', $vehicle->ownership)), type: @js(old('vehicle_type', $vehicle->vehicle_type ?? 'car')), heavy: @js(array_keys(FleetOptions::heavyTypes())), get big() { return this.heavy.includes(this.type) } }">
         @csrf @if ($editing) @method('PUT') @endif
         <div class="row g-3">
             <div class="col-lg-8">
                 <div class="card panel-card mb-3"><div class="card-header">{{ __('Vehicle') }}</div><div class="card-body"><div class="row g-2">
                     <div class="col-md-6"><x-input name="registration_number" :label="__('Registration number')" :value="$editing ? $vehicle->displayRegistration() : null" required maxlength="15" placeholder="MH 12 AB 1234" style="text-transform:uppercase" autocomplete="off" /></div>
-                    <div class="col-md-3"><x-select name="vehicle_type" :label="__('Vehicle type')" :options="FleetOptions::vehicleTypes()" :value="$vehicle->vehicle_type" required /></div>
-                    <div class="col-md-3"><x-select name="vehicle_category_id" :label="__('Category')" :options="$catOptions" :value="$vehicle->vehicle_category_id" required :placeholder="__('Select…')" x-on:change="if (cats[$event.target.value] && !seats) seats = cats[$event.target.value]" /></div>
+                    <div class="col-md-3"><x-select name="vehicle_type" :label="__('Vehicle type')" :options="FleetOptions::vehicleTypes()" :value="$vehicle->vehicle_type" required x-model="type" /></div>
+                    <div class="col-md-3" x-show="! big"><x-select name="vehicle_category_id" :label="__('Category')" :options="$catOptions" :value="$vehicle->vehicle_category_id" required :placeholder="__('Select…')" x-on:change="if (cats[$event.target.value] && !seats) seats = cats[$event.target.value]" /></div>
                     <div class="col-md-4"><x-input name="make" :label="__('Make')" :value="$vehicle->make" required placeholder="Maruti Suzuki" maxlength="60" /></div>
                     <div class="col-md-4"><x-input name="model" :label="__('Model')" :value="$vehicle->model" required placeholder="Dzire" maxlength="60" /></div>
                     <div class="col-md-4"><x-input name="year" type="number" :label="__('Year')" :value="$vehicle->year" min="1990" :max="now()->year + 1" /></div>
-                    <div class="col-md-3"><div class="mb-3"><label class="form-label" for="f_seats">{{ __('Seats') }}<span class="text-danger"> *</span></label><input type="number" name="seats" id="f_seats" x-model="seats" min="1" max="60" class="form-control @error('seats') is-invalid @enderror" required>@error('seats')<div class="invalid-feedback">{{ $message }}</div>@enderror</div></div>
+                    <div class="col-md-3" x-show="! big"><div class="mb-3"><label class="form-label" for="f_seats">{{ __('Seats') }}<span class="text-danger"> *</span></label><input type="number" name="seats" id="f_seats" x-model="seats" min="1" max="60" class="form-control @error('seats') is-invalid @enderror" required>@error('seats')<div class="invalid-feedback">{{ $message }}</div>@enderror</div></div>
                     <div class="col-md-3"><x-select name="fuel_type" :label="__('Fuel')" :options="FleetOptions::fuelTypes()" :value="$vehicle->fuel_type" required /></div>
                     <div class="col-md-3"><x-input name="color" :label="__('Colour')" :value="$vehicle->color" maxlength="30" /></div>
                     <div class="col-md-3"><x-input name="odometer_km" type="number" :label="__('Odometer (km)')" :value="$vehicle->odometer_km" min="0" /></div>

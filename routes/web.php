@@ -34,6 +34,7 @@ Route::controller(PageController::class)->group(function () {
     Route::get('/open', 'open')->name('app.open'); // start URL of the Android app
     Route::get('/taxi-booking-software', 'solution')->defaults('page', 'taxi')->name('solutions.taxi');
     Route::get('/fleet-management-software', 'solution')->defaults('page', 'fleet')->name('solutions.fleet');
+    Route::get('/vehicle-contract-billing-software', 'solution')->defaults('page', 'contract')->name('solutions.contract');
     Route::get('/taxi-driver-app', 'solution')->defaults('page', 'driver')->name('solutions.driver');
     Route::get('/privacy-policy', 'legal')->defaults('page', 'privacy')->name('legal.privacy');
     Route::get('/terms-and-conditions', 'legal')->defaults('page', 'terms')->name('legal.terms');
@@ -324,6 +325,38 @@ Route::prefix('app')->name('operator.')->middleware(['auth', 'type:operator,vend
             Route::get('/fleet-report/export', [Operator\FleetReportController::class, 'export'])->name('fleet-report.export');
         });
 
+        // Company contracts
+        Route::middleware('permission:contracts.manage')->group(function () {
+            Route::controller(Operator\ContractController::class)->group(function () {
+                Route::get('/contracts/create', 'create')->name('contracts.create');
+                Route::post('/contracts', 'store')->name('contracts.store');
+                Route::get('/contracts/{contract}/edit', 'edit')->name('contracts.edit');
+                Route::put('/contracts/{contract}', 'update')->name('contracts.update');
+                Route::post('/contracts/{contract}/close', 'close')->name('contracts.close');
+                Route::post('/contracts/{contract}/vehicles', 'storeVehicle')->name('contracts.vehicles.store');
+                Route::put('/contract-vehicles/{row}', 'updateVehicle')->name('contracts.vehicles.update');
+                Route::delete('/contract-vehicles/{row}', 'destroyVehicle')->name('contracts.vehicles.destroy');
+                Route::post('/contract-bank', 'bank')->middleware('permission:settings.manage')->name('contracts.bank');
+            });
+            Route::controller(Operator\ContractBillController::class)->group(function () {
+                Route::get('/contracts/{contract}/bill', 'create')->name('contracts.bills.create');
+                Route::post('/contracts/{contract}/bill', 'store')->name('contracts.bills.store');
+                Route::post('/contract-bills/{invoice}/cancel', 'cancel')->name('contracts.bills.cancel');
+                Route::post('/contract-bills/{invoice}/payments', 'pay')->name('contracts.bills.pay');
+                Route::post('/contract-payments/{payment}/undo', 'undo')->name('contracts.payments.undo');
+            });
+            Route::get('/attendance', [Operator\AttendanceController::class, 'index'])->name('attendance.index');
+            Route::post('/attendance', [Operator\AttendanceController::class, 'store'])->name('attendance.store');
+        });
+        Route::middleware('permission:contracts.view,contracts.manage')->group(function () {
+            Route::get('/contracts', [Operator\ContractController::class, 'index'])->name('contracts.index');
+            Route::get('/contracts/{contract}', [Operator\ContractController::class, 'show'])->name('contracts.show');
+            Route::get('/contracts/{contract}/log-sheet', [Operator\ContractBillController::class, 'logSheet'])->name('contracts.log-sheet');
+            Route::get('/contract-bills/{invoice}', [Operator\ContractBillController::class, 'show'])->name('contracts.bills.show');
+            Route::get('/contract-bills/{invoice}/pdf', [Operator\ContractBillController::class, 'pdf'])->name('contracts.bills.pdf');
+            Route::get('/attendance/{log}/photo', [Operator\AttendanceController::class, 'photo'])->name('attendance.photo');
+        });
+
         // Finance
         Route::middleware('permission:invoices.view,invoices.manage')->group(function () {
             Route::get('/invoices', [Operator\InvoiceController::class, 'index'])->name('invoices.index');
@@ -366,6 +399,7 @@ Route::get('/driver/offline', [Driver\PwaController::class, 'offline'])->name('d
 Route::prefix('driver')->name('driver.')->middleware(['auth', 'type:driver', 'tenant', 'tenant.active', 'subscription'])->group(function () {
     Route::get('/check', [Driver\InspectionController::class, 'create'])->name('check');
     Route::post('/check', [Driver\InspectionController::class, 'store'])->middleware('throttle:driver-check')->name('check.store');
+    Route::post('/day/{row}', [Driver\DayLogController::class, 'store'])->whereNumber('row')->middleware('throttle:driver-check')->name('day.store');
 });
 Route::prefix('driver')->name('driver.')->middleware(['auth', 'type:driver', 'tenant', 'tenant.active', 'subscription'])->controller(Driver\AppController::class)->group(function () {
     Route::get('/', 'home')->name('home');

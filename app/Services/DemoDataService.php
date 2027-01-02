@@ -220,9 +220,12 @@ class DemoDataService
                     $model::withoutGlobalScopes()->whereIn('tenant_id', $tenantIds)->delete();
                 }
                 DB::table('payment_orders')->whereIn('tenant_id', $tenantIds)->delete();
+                DB::table('contract_payments')->whereIn('tenant_id', $tenantIds)->update(['reverses_id' => null]);
+                DB::table('contract_payments')->whereIn('tenant_id', $tenantIds)->delete();
+                DB::table('vehicle_day_logs')->whereIn('tenant_id', $tenantIds)->delete();
                 DB::table('invoice_items')->whereIn('tenant_id', $tenantIds)->delete();
                 DB::table('invoices')->whereIn('tenant_id', $tenantIds)->update(['credit_note_for' => null]);
-                foreach (['invoices', 'expenses', 'driver_settlements', 'driver_cash_deposits', 'payments', 'trips', 'booking_status_logs', 'booking_quotations', 'booking_stops', 'bookings', 'fare_rules', 'departments', 'vehicle_loans'] as $table) {
+                foreach (['invoices', 'contract_vehicles', 'contracts', 'client_companies', 'expenses', 'driver_settlements', 'driver_cash_deposits', 'payments', 'trips', 'booking_status_logs', 'booking_quotations', 'booking_stops', 'bookings', 'fare_rules', 'departments', 'vehicle_loans'] as $table) {
                     DB::table($table)->whereIn('tenant_id', $tenantIds)->delete();
                 }
                 Driver::withoutGlobalScopes()->withTrashed()->whereIn('tenant_id', $tenantIds)->forceDelete();

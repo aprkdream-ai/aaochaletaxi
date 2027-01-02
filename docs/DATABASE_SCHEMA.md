@@ -225,3 +225,12 @@ through scoped models only.
 - marketplace_lead_offers ✅ (T): marketplace_lead_id, status (pending|accepted|declined|lost|expired), estimate, responded_at; unique (lead, tenant).
 - bookings: marketplace_lead_id FK NULL, commission_percent, commission_amount, commission_settlement_id FK platform_settlements NULL.
 - platform_settlements: commission DECIMAL, commissions_count.
+
+## Company contracts (2027-01-02)
+- `client_companies` (T): name (unique per tenant), gstin, address, state, contact_name, phone, email
+- `contracts` (T): client_company_id, work_order_no, site, starts_on, ends_on, gst_mode charge|reverse|none, gst_percent, tds_percent, sac, payment_days, notes, status active|closed
+- `contract_vehicles` (T): contract_id, vehicle_id, driver_id, rate_type monthly|day|hour|km|ton|trip, rate, meter_unit hour|km|none, included_units (free units or minimum), extra_rate, idle_paid, starts_on, ends_on
+- `vehicle_day_logs` (T): contract_vehicle_id + log_date unique, driver_id, status worked|idle|breakdown, meter_start, meter_end, quantity, remarks, photo_path (private disk `log-sheets/`), recorded_by
+- `contract_payments` (T, append-only): contract_id, invoice_id, kind receipt|tds|deduction, amount (negative = undo, `reverses_id` unique), method, reference, paid_on
+- `invoices`: booking_id nullable; + contract_id, period_from, period_to, due_on, reverse_charge. `invoice_items`: + vehicle_id
+- Tenant setting `bank` {holder, bank_name, account, ifsc}: printed on contract bills (snapshot in `invoices.seller`)

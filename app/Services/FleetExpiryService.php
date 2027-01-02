@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Contract;
 use App\Models\Driver;
 use App\Models\FleetPart;
 use App\Models\Tenant;
@@ -51,6 +52,11 @@ class FleetExpiryService
             foreach (Driver::query()->where('status', '!=', 'inactive')->get() as $d) {
                 if (($days = $want($d->licence_expiry)) !== null) {
                     $items[] = ['kind' => 'driver', 'name' => $d->name, 'what' => __('Driving licence'), 'date' => $d->licence_expiry->translatedFormat('d M Y'), 'days' => $days, 'url' => route('operator.drivers.show', $d)];
+                }
+            }
+            foreach (Contract::query()->active()->with('company:id,name')->whereNotNull('ends_on')->get() as $c) {
+                if (($days = $want($c->ends_on)) !== null) {
+                    $items[] = ['kind' => 'contract', 'name' => $c->company->name, 'what' => __('Contract ends'), 'date' => $c->ends_on->translatedFormat('d M Y'), 'days' => $days, 'url' => route('operator.contracts.show', $c)];
                 }
             }
             // Next unpaid EMI of each active loan: 7 days ahead, or overdue.

@@ -108,6 +108,20 @@ return [
         ],
         'tips' => ['This part shows when your account type is Fleet or Both.'],
     ],
+    'company-contracts' => [
+        'icon' => 'building-check', 'title' => 'Vehicles given to a company', 'shot' => 'contracts',
+        'intro' => 'Your car, tipper or machine works at a mine, plant or office every month? Write the contract once. Attendance, GST bill and money due are then handled here.',
+        'steps' => [
+            ['Add the vehicle', 'Go to “Vehicles” → “Add vehicle”. Choose the type: car, truck, tipper, JCB, crane… A machine without a number plate can use its machine number.'],
+            ['Write the contract', 'Open “Contracts” → “New contract”. Write the company, work order, vehicle, driver and rate. Rate can be per month, day, hour, km, ton or trip.'],
+            ['Driver fills attendance', 'The driver opens the app and presses one button: Worked, Stood idle or Broken down. If your rate needs it, the evening meter reading is asked too.'],
+            ['Check “Daily attendance”', 'You see all vehicles of the day on one page. If a driver forgot, fill it yourself.'],
+            ['Press “Make bill”', 'After the last day of the month the bill is ready from attendance. Diesel given by the company or a penalty can be cut before the final bill.'],
+            ['Send bill and log sheet', 'Download both PDFs and give them to the company. Your bank account is printed on the bill.'],
+            ['Press “Money came”', 'Write how much came and how much TDS was cut. What is left shows on your dashboard until it is paid.'],
+        ],
+        'tips' => ['The money goes straight to your bank. AaoChaleTaxi never holds it.', 'Wrong bill? Press “Cancel bill”, correct the attendance and make it again.', 'GST and TDS rates depend on your work. Ask your accountant once and write them in the contract.'],
+    ],
     'expenses' => [
         'icon' => 'wallet2', 'title' => 'Fuel, service and other costs', 'shot' => 'expenses',
         'intro' => 'Write the cost when it happens. At month end you will know what each car really earned.',

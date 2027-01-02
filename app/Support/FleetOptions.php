@@ -14,7 +14,15 @@ class FleetOptions
     public static function vehicleTypes(): array
     {
         return ['car' => __('Car'), 'suv' => 'SUV / MUV', 'van' => __('Van'), 'tempo' => __('Tempo traveller'), 'bus' => __('Bus'),
-            'pickup' => __('Pickup / light truck'), 'auto' => __('Auto rickshaw'), 'bike' => __('Two-wheeler'), 'other' => __('Other')];
+            'pickup' => __('Pickup / light truck'), 'auto' => __('Auto rickshaw'), 'bike' => __('Two-wheeler')] + self::heavyTypes() + ['other' => __('Other')];
+    }
+
+    /** Trucks and machines: no passenger category or seats; machines may carry a machine number instead of a registration. */
+    public static function heavyTypes(): array
+    {
+        return ['truck' => __('Truck'), 'tipper' => __('Tipper / dumper'), 'trailer' => __('Trailer'), 'tanker' => __('Tanker'), 'tractor' => __('Tractor'),
+            'excavator' => __('Excavator / JCB'), 'loader' => __('Loader'), 'dozer' => __('Dozer / grader'), 'crane' => __('Crane / hydra'), 'roller' => __('Road roller'),
+            'ambulance' => __('Ambulance'), 'machine' => __('Other machine')];
     }
 
     public static function ownership(): array
@@ -24,7 +32,7 @@ class FleetOptions
 
     public static function vehicleDocuments(): array
     {
-        return ['rc' => __('Registration certificate (RC)'), 'insurance' => __('Insurance'), 'permit' => __('Permit'), 'fitness' => __('Fitness certificate'), 'puc' => 'PUC', 'road_tax' => __('Road tax'), 'other' => __('Other')];
+        return ['rc' => __('Registration certificate (RC)'), 'insurance' => __('Insurance'), 'permit' => __('Permit'), 'fitness' => __('Fitness certificate'), 'puc' => 'PUC', 'road_tax' => __('Road tax'), 'gate_pass' => __('Gate pass / site permit'), 'other' => __('Other')];
     }
 
     public static function driverDocuments(): array

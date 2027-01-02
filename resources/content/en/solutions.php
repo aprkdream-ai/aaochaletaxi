@@ -37,6 +37,25 @@ return [
             ['Can I download the data?', 'Yes. Reports can be downloaded in CSV and opened in Excel.'],
         ],
     ],
+    'contract' => [
+        'title' => 'Vehicle contract billing and log sheet software', 'eyebrow' => 'Vehicles on company contract',
+        'description' => 'For owners who give cars, tippers, trucks, JCB and machines to companies, mines and plants on contract. Daily attendance, log sheet PDF, monthly GST bill, TDS and pending payment in one place.',
+        'h1' => 'Your vehicles work in a company? The bill makes itself.', 'lead' => 'The driver presses one button every day. At month end your GST bill and log sheet are ready. Works for one car or a hundred dumpers.',
+        'shot' => 'contracts',
+        'pain' => [
+            ['Log sheet papers get lost or do not match', 'The driver fills attendance on the phone every day. The log sheet PDF is ready to sign and stamp.'],
+            ['Making the monthly bill takes two days', 'Breakdown days, extra km, hours and minimum guarantee are calculated for you. Just press “Make bill”.'],
+            ['You forget which bill is still unpaid', 'Every bill shows what came, how much TDS was cut and how many days late the rest is.'],
+            ['You don’t know if a vehicle earns or loses', 'See income, diesel, service cost and profit of each vehicle every month.'],
+        ],
+        'features' => ['Rate per month, day, hour, km, ton or trip', 'Cars, tippers, trailers, tankers, JCB, cranes and other machines', 'One-tap attendance from the driver’s phone, in Hindi or English', 'GST bill (CGST + SGST, IGST or reverse charge) with your bank account on it', 'Log sheet PDF with place for the company’s sign and stamp', 'TDS, penalty and diesel cuts', 'Reminder before a contract or a vehicle paper ends'],
+        'faqs' => [
+            ['Does the company also need this software?', 'No. Only you and your drivers use it. You give the company the bill and log sheet as PDF or print.'],
+            ['Does the money come through AaoChaleTaxi?', 'No. Your own bank account is printed on the bill, so the company pays you directly.'],
+            ['My driver is not good with phones. Will it work?', 'Yes. There are three big buttons: Worked, Stood idle and Broken down. You can also fill attendance for all vehicles yourself on one page.'],
+            ['My bill runs from 26th to 25th. Is that possible?', 'Yes. Choose any dates up to one month. The next bill follows the same dates.'],
+        ],
+    ],
     'driver' => [
         'title' => 'Taxi driver app for your drivers', 'eyebrow' => 'Driver app',
         'description' => 'Free taxi driver app with every AaoChaleTaxi plan. Trips, map, OTP start, daily car check and earnings in Hindi and English.',

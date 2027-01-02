@@ -11,7 +11,7 @@ class InvoiceItem extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['invoice_id', 'description', 'sac', 'taxable', 'amount'];
+    protected $fillable = ['invoice_id', 'description', 'sac', 'taxable', 'amount', 'vehicle_id'];
 
     protected function casts(): array
     {

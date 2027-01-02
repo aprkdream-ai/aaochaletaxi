@@ -14,11 +14,11 @@ class Invoice extends Model
 
     protected $table = 'invoices';
 
-    protected $fillable = ['booking_id', 'type', 'number', 'credit_note_for', 'status', 'invoice_date', 'seller', 'buyer', 'place_of_supply', 'inter_state', 'taxable', 'gst_percent', 'cgst', 'sgst', 'igst', 'reimbursements', 'round_off', 'total', 'notes'];
+    protected $fillable = ['booking_id', 'contract_id', 'period_from', 'period_to', 'due_on', 'reverse_charge', 'type', 'number', 'credit_note_for', 'status', 'invoice_date', 'seller', 'buyer', 'place_of_supply', 'inter_state', 'taxable', 'gst_percent', 'cgst', 'sgst', 'igst', 'reimbursements', 'round_off', 'total', 'notes'];
 
     protected function casts(): array
     {
-        return ['invoice_date' => 'date', 'seller' => 'array', 'buyer' => 'array', 'inter_state' => 'boolean', 'taxable' => 'decimal:2', 'gst_percent' => 'decimal:2', 'cgst' => 'decimal:2', 'sgst' => 'decimal:2', 'igst' => 'decimal:2', 'reimbursements' => 'decimal:2', 'round_off' => 'decimal:2', 'total' => 'decimal:2'];
+        return ['invoice_date' => 'date', 'period_from' => 'date', 'period_to' => 'date', 'due_on' => 'date', 'reverse_charge' => 'boolean', 'seller' => 'array', 'buyer' => 'array', 'inter_state' => 'boolean', 'taxable' => 'decimal:2', 'gst_percent' => 'decimal:2', 'cgst' => 'decimal:2', 'sgst' => 'decimal:2', 'igst' => 'decimal:2', 'reimbursements' => 'decimal:2', 'round_off' => 'decimal:2', 'total' => 'decimal:2'];
     }
 
     protected static function booted(): void
@@ -40,6 +40,29 @@ class Invoice extends Model
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(Contract::class);
+    }
+
+    public function contractPayments(): HasMany
+    {
+        return $this->hasMany(ContractPayment::class)->orderBy('id');
+    }
+
+    /** Contract bills: what the company still has to settle. Needs the contract_payments_sum_amount aggregate or the loaded rows. */
+    public function due(): string
+    {
+        if ($this->status !== 'issued') {
+            return '0.00';
+        }
+        $settled = array_key_exists('contract_payments_sum_amount', $this->attributes)
+            ? (float) $this->attributes['contract_payments_sum_amount']
+            : (float) $this->contractPayments()->sum('amount');
+
+        return Money::sub((string) $this->total, $settled);
     }
 
     public function original(): BelongsTo

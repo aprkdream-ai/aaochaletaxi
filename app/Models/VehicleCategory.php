@@ -22,6 +22,13 @@ class VehicleCategory extends Model
             ->orderBy('sort_order')->orderBy('name');
     }
 
+    /** Trucks and machines need a category row, but it is inactive: never offered in fares, bookings or the public page. */
+    public static function heavyFor(int $tenantId): self
+    {
+        return self::query()->where('tenant_id', $tenantId)->where('slug', 'heavy-vehicle')->first()
+            ?? tap((new self(['name' => 'Heavy vehicle', 'slug' => 'heavy-vehicle', 'seats' => 2, 'icon' => 'truck', 'sort_order' => 900]))->forceFill(['tenant_id' => $tenantId, 'is_active' => false]))->save();
+    }
+
     public function isPlatformDefault(): bool
     {
         return $this->tenant_id === null;

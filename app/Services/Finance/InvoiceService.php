@@ -35,6 +35,14 @@ class InvoiceService
         return substr($p, 0, 4);
     }
 
+    /** Next gap-free bill number (call inside the transaction that saves the bill). */
+    public function nextNumber(Tenant $tenant): string
+    {
+        $fy = SequenceService::financialYear(now());
+
+        return sprintf('%s/%s/%04d', self::prefix($tenant), substr($fy, 2), $this->sequences->next("invoice:{$tenant->id}:{$fy}")); // 2026-27 → 26-27
+    }
+
     public function activeInvoice(Booking $booking): ?Invoice
     {
         return Invoice::query()->where('booking_id', $booking->id)->where('type', 'invoice')->where('status', 'issued')->latest('id')->first();
@@ -55,9 +63,7 @@ class InvoiceService
                 throw ValidationException::withMessages(['invoice' => __('An invoice already exists. Issue a credit note first to correct it.')]);
             }
 
-            $fy = SequenceService::financialYear(now());
-            $shortFy = substr($fy, 2); // 2026-27 → 26-27
-            $number = sprintf('%s/%s/%04d', self::prefix($tenant), $shortFy, $this->sequences->next("invoice:{$tenant->id}:{$fy}"));
+            $number = $this->nextNumber($tenant);
 
             $interState = (bool) ($buyer['inter_state'] ?? false);
             $gst = (string) $snap['gst'];
@@ -109,14 +115,14 @@ class InvoiceService
             $fy = SequenceService::financialYear(now());
             $number = sprintf('%sC/%s/%04d', substr(self::prefix($tenant), 0, 3), substr($fy, 2), $this->sequences->next("credit_note:{$tenant->id}:{$fy}"));
 
-            $cn = new Invoice($locked->only(['booking_id', 'seller', 'buyer', 'place_of_supply', 'inter_state', 'taxable', 'gst_percent', 'cgst', 'sgst', 'igst', 'reimbursements', 'round_off', 'total']) + [
+            $cn = new Invoice($locked->only(['booking_id', 'contract_id', 'period_from', 'period_to', 'reverse_charge', 'seller', 'buyer', 'place_of_supply', 'inter_state', 'taxable', 'gst_percent', 'cgst', 'sgst', 'igst', 'reimbursements', 'round_off', 'total']) + [
                 'type' => 'credit_note', 'number' => $number, 'status' => 'issued', 'credit_note_for' => $locked->id,
                 'invoice_date' => now()->toDateString(), 'notes' => mb_substr('Against '.$locked->number.' — '.$reason, 0, 500),
             ]);
             $cn->created_by = $user->id;
             $cn->save();
             foreach ($locked->items as $item) {
-                InvoiceItem::create(['invoice_id' => $cn->id, 'description' => $item->description, 'sac' => $item->sac, 'taxable' => $item->taxable, 'amount' => $item->amount]);
+                InvoiceItem::create(['invoice_id' => $cn->id, 'description' => $item->description, 'sac' => $item->sac, 'taxable' => $item->taxable, 'amount' => $item->amount, 'vehicle_id' => $item->vehicle_id]);
             }
             $locked->status = 'credited';
             $locked->save();
@@ -126,7 +132,7 @@ class InvoiceService
         });
     }
 
-    private function seller(Tenant $tenant): array
+    public function seller(Tenant $tenant): array
     {
         return [
             'name' => $tenant->legal_name ?: $tenant->name, 'brand' => $tenant->name, 'gstin' => $tenant->gstin, 'pan' => $tenant->pan,

@@ -1013,3 +1013,24 @@ a.driver-next:hover { color: $ink; }
 }
 .paid-tick { display: inline-grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: #198754; color: #fff; font-size: 2.4rem; }
 .next-tip { display: flex; gap: .75rem; align-items: flex-start; padding: .9rem 1.1rem; border-radius: 1rem; background: var(--brand-soft); svg { flex: none; width: 1.3rem; height: 1.3rem; margin-top: .15rem; } }
+
+// Company contracts: daily attendance (worked / idle / breakdown)
+.day-pick { display: inline-flex; gap: .35rem;
+    label { padding: .45rem .8rem; border: 1px solid var(--line); border-radius: .7rem; font-size: .82rem; font-weight: 700; cursor: pointer; background: var(--surface); }
+    label:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 1px; }
+}
+.day-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem;
+    button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; min-height: 5.6rem; padding: .5rem .25rem; border: 2px solid var(--line); border-radius: 1rem; background: var(--surface); color: inherit; font-weight: 800; line-height: 1.2; }
+    .icon, svg { width: 1.7rem; height: 1.7rem; }
+    .day-worked svg { color: #198754; } .day-idle svg { color: #b45309; } .day-breakdown svg { color: #dc2626; }
+    .on svg { color: inherit; }
+}
+.day-pick .on, .day-choices .on { color: #fff; border-color: transparent;
+    &.day-worked { background: #157347; } &.day-idle { background: #b45309; } &.day-breakdown { background: #c81e1e; }
+}
+.day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(1.9rem, 1fr)); gap: .25rem;
+    a { display: grid; place-items: center; height: 1.9rem; border-radius: .45rem; font-size: .75rem; font-weight: 700; text-decoration: none; }
+}
+.day-grid, .day-key { .day-worked, &.day-worked { background: #157347; color: #fff; } .day-idle, &.day-idle { background: #b45309; color: #fff; } .day-breakdown, &.day-breakdown { background: #c81e1e; color: #fff; }
+    .day-missing, &.day-missing { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); } .day-off { background: transparent; color: var(--muted); opacity: .45; } }
+.day-key { padding: .15rem .55rem; border-radius: .4rem; font-size: .75rem; font-weight: 700; }

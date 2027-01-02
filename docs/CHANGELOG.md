@@ -1,5 +1,18 @@
 # Changelog
 
+## 2027-01-02 — Vehicles given to companies on contract
+- New "Company contracts" menu (every business type): company + work order + vehicles with a rate per month, day, hour, km, ton or trip;
+  free km/hours with an extra rate, or a minimum guarantee.
+- Driver app: one card per contract vehicle with "Worked / Stood idle / Broken down"; meter, tons or trips are asked only when the rate needs them;
+  optional photo of the signed sheet; missed days of the last week are asked again. The office can fill all vehicles on "Daily attendance".
+- "Make bill": preview from attendance, cuts/additions (diesel, penalty), then a GST bill (CGST+SGST, IGST, reverse charge or none) with the owner's
+  bank account, and a log sheet PDF per vehicle. A wrong bill is cancelled with a credit note; billed days are locked.
+- Money from companies: received, TDS, other cuts, undo, days late. On the contract list, the dashboard and in reports (income counts in the month of work).
+- Income, cost and profit per vehicle per month; reminder before a contract ends.
+- Vehicles: trucks, tippers, trailers, tankers, tractors, JCB, cranes and other machines, without passenger category; machines may use a machine number.
+- Public page `/vehicle-contract-billing-software`, guide topic and PDFs, sample contract in the demo data.
+- New permissions `contracts.view`, `contracts.manage`. Existing Owner roles get them on deploy; other existing roles are switched on in "Roles & access".
+
 ## 2027-01-02 — Customers pay the taxi owner directly; one-tap collection
 - Booking money no longer goes through the platform's Razorpay account. Owners add their UPI ID (Business profile → Get money from customers);
   the driver's phone and the customer link show a QR with the exact amount.

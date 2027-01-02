@@ -56,6 +56,23 @@
             @if ($holders->isNotEmpty() || ($money && ($money['claims']->isNotEmpty() || $money['unpaid']->isNotEmpty())))
                 @include('operator._money')
             @endif
+            @if ($contracts)
+            <div class="card panel-card mb-3">
+                <div class="card-header"><span class="d-flex align-items-center gap-2"><x-icon name="building-check" class="text-warning" />{{ __('Vehicles with companies') }}</span><a href="{{ route('operator.contracts.index') }}" class="small fw-semibold">{{ __('View all') }}</a></div>
+                <div class="list-group list-group-flush list-modern">
+                    @can('contracts.manage')
+                    <a href="{{ route('operator.attendance.index') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                        <span class="stat-ico tone-{{ $contracts['missing'] ? 'warning' : 'success' }}"><x-icon name="calendar-check" /></span>
+                        <span class="me-auto min-w-0"><b class="d-block">{{ __('Today’s attendance') }}</b><span class="small text-muted-2">{{ $contracts['missing'] ? trans_choice('{1} 1 vehicle is not filled|[2,*] :n vehicles are not filled', $contracts['missing'], ['n' => $contracts['missing']]) : __('All vehicles filled') }}</span></span><b>{{ $contracts['vehicles'] - $contracts['missing'] }} / {{ $contracts['vehicles'] }}</b></a>
+                    @endcan
+                    @foreach ($contracts['due'] as $i)
+                        <a href="{{ route('operator.contracts.show', $i->contract_id) }}#bills" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                            <span class="stat-ico tone-{{ $i->due_on?->lt(today()) ? 'danger' : 'info' }}"><x-icon name="hourglass-split" /></span>
+                            <span class="me-auto min-w-0"><b class="d-block text-truncate">{{ $i->contract->company->name }}</b><span class="small text-muted-2">{{ $i->due_on?->lt(today()) ? __('should have come by :d', ['d' => $i->due_on->translatedFormat('d M')]) : __('pay by :d', ['d' => $i->due_on?->translatedFormat('d M')]) }}</span></span><b>{{ Money::format($i->due(), 0) }}</b></a>
+                    @endforeach
+                </div>
+            </div>
+            @endif
             @can('fleet_trips.view')
             <div class="card panel-card mb-3">
                 <div class="card-header"><span class="d-flex align-items-center gap-2"><x-icon name="signpost-split" class="text-warning" />{{ __('Fleet trips today') }}</span><a href="{{ route('operator.fleet-trips.index', ['status' => 'open']) }}" class="small fw-semibold">{{ __('View all') }}</a></div>
@@ -118,7 +135,7 @@
                 <div class="list-group list-group-flush list-modern">
                     @forelse ($expiring as $item)
                         <a @if ($link = \App\Support\PanelLink::filter($item['url'])) href="{{ $link }}" @endif class="list-group-item list-group-item-action d-flex align-items-center gap-3">
-                            <span class="stat-ico tone-{{ $item['days'] < 0 ? 'danger' : 'warning' }}" style="width:2.2rem;height:2.2rem"><x-icon :name="['vehicle' => 'car-front', 'driver' => 'person-badge', 'emi' => 'cash-coin', 'part' => 'gear'][$item['kind']] ?? 'bell'" /></span>
+                            <span class="stat-ico tone-{{ $item['days'] < 0 ? 'danger' : 'warning' }}" style="width:2.2rem;height:2.2rem"><x-icon :name="['vehicle' => 'car-front', 'driver' => 'person-badge', 'emi' => 'cash-coin', 'part' => 'gear', 'contract' => 'building-check'][$item['kind']] ?? 'bell'" /></span>
                             <div class="me-auto min-w-0"><div class="fw-semibold text-truncate">{{ $item['name'] }}</div><div class="small text-muted-2">{{ $item['what'] }} · {{ $item['date'] }}</div></div>
                             <span class="badge-soft {{ $item['days'] < 0 ? 'danger' : ($item['days'] <= 7 ? 'danger' : 'warn') }}">{{ $item['days'] < 0 ? __('Expired') : trans_choice('{0} Today|{1} 1 day|[2,*] :n days', $item['days'], ['n' => $item['days']]) }}</span>
                         </a>

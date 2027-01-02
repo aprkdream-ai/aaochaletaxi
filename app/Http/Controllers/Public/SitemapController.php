@@ -13,7 +13,7 @@ class SitemapController extends Controller
 {
     public function __invoke(DemoDataService $demo): Response
     {
-        $routes = ['home' => '1.0', 'about' => '0.6', 'services' => '0.8', 'partner' => '0.8', 'contact' => '0.6', 'demo' => '0.9', 'solutions.taxi' => '0.9', 'solutions.fleet' => '0.9', 'solutions.driver' => '0.8', 'app.download' => '0.8', 'help' => '0.8',
+        $routes = ['home' => '1.0', 'about' => '0.6', 'services' => '0.8', 'partner' => '0.8', 'contact' => '0.6', 'demo' => '0.9', 'solutions.taxi' => '0.9', 'solutions.fleet' => '0.9', 'solutions.contract' => '0.9', 'solutions.driver' => '0.8', 'app.download' => '0.8', 'help' => '0.8',
             'legal.privacy' => '0.3', 'legal.terms' => '0.3', 'legal.refund' => '0.3', 'legal.shipping' => '0.3'];
 
         if (! $demo->available()) {

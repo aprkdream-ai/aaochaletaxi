@@ -23,7 +23,7 @@ class InvoiceController extends Controller
         $filters = $request->validate(['q' => ['nullable', 'string', 'max:40'], 'type' => ['nullable', 'in:invoice,credit_note']]);
 
         return view('operator.finance.invoices', [
-            'invoices' => Invoice::query()->with('booking:id,booking_number,public_token')
+            'invoices' => Invoice::query()->with(['booking:id,booking_number,public_token', 'contract.company:id,name'])
                 ->when($filters['type'] ?? null, fn ($q, $t) => $q->where('type', $t))
                 ->when($filters['q'] ?? null, fn ($q, $t) => $q->where(fn ($w) => $w->where('number', 'like', '%'.addcslashes($t, '%_\\').'%')->orWhereHas('booking', fn ($b) => $b->where('booking_number', 'like', '%'.addcslashes($t, '%_\\').'%'))))
                 ->latest('id')->paginate(30)->withQueryString(),
@@ -49,6 +49,10 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice): View
     {
+        if ($invoice->contract_id) {
+            return view('shared.booking-invoice', ['invoice' => $invoice->load(['items', 'original']), 'pdf' => false, 'backUrl' => route('operator.invoices.index')]);
+        }
+
         return view('shared.booking-invoice', ['invoice' => $invoice->load(['items', 'booking', 'original']), 'pdf' => false, 'backUrl' => route('operator.bookings.show', $invoice->booking)]);
     }
 
@@ -59,6 +63,7 @@ class InvoiceController extends Controller
 
     public function creditNote(Request $request, Invoice $invoice): RedirectResponse
     {
+        abort_if($invoice->contract_id !== null, 404); // contract bills are cancelled on the contract page
         $data = $request->validate(['reason' => ['required', 'string', 'max:200']]);
         $cn = $this->service->creditNote($invoice, $data['reason'], $request->user());
 

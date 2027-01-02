@@ -16,15 +16,18 @@
             <x-icon name="chevron-right" />
         </a>
     @endforeach
+    @foreach ($dayLogs as $item) @include('driver._day-log', $item) @endforeach
     @if ($active)
         <div class="small fw-bold text-uppercase text-muted-2 mb-2">{{ __('Current trip') }}</div>
         @include('driver._trip-card', ['trip' => $active])
     @endif
 
+    @if ($dayLogs === [] || $today->isNotEmpty() || $active || $completedToday)
     <div class="row g-2 mb-3">
         <div class="col-6"><x-stat-card :label="__('Today’s trips')" :value="$today->count() + ($active ? 1 : 0)" icon="sign-turn-right" color="primary" /></div>
         <div class="col-6"><x-stat-card :label="__('Completed today')" :value="$completedToday" icon="check2-circle" color="success" /></div>
     </div>
+    @endif
 
     @if ((float) $cash > 0)
         <div class="card panel-card mb-3"><div class="card-body py-3 d-flex align-items-center gap-3"><span class="stat-ico tone-warning"><x-icon name="wallet2" /></span><span class="me-auto">{{ __('Customers’ cash with you') }}<span class="d-block small text-muted-2">{{ __('Give it to your office') }}</span></span><b class="fs-5">{{ \App\Support\Money::format($cash, 0) }}</b></div></div>
@@ -34,11 +37,13 @@
         @foreach ($overdue as $trip) @include('driver._trip-card') @endforeach
     @endif
 
-    <div class="small fw-bold text-uppercase text-muted-2 mb-2">{{ __('Today') }}</div>
+    @if ($today->isNotEmpty() || $dayLogs === [])<div class="small fw-bold text-uppercase text-muted-2 mb-2">{{ __('Today') }}</div>@endif
     @forelse ($today as $trip)
         @include('driver._trip-card')
     @empty
+        @if ($dayLogs === [])
         <div class="card panel-card mb-3"><x-empty-state icon="sign-turn-right" :title="__('No trips today')" :text="__('New trips assigned by your operator will appear here automatically.')" /></div>
+        @endif
     @endforelse
 
     @if ($upcoming->isNotEmpty())
