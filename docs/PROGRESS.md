@@ -8,7 +8,7 @@
 
 ## www host and technical SEO (2027-01-02) — code complete, NOT deployed
 - [x] Redirects, landing pages, articles, structured data, sitemap, reports in project root (`SEO_*.md`, `GOOGLE_SEARCH_CONSOLE_CHECKLIST.md`)
-- [ ] Deploy needs `APP_URL=https://www.aaochaletaxi.com` in the server's shared `.env` **before** the release (see SEO_IMPLEMENTATION_REPORT.md)
+- [x] www release live on 2027-01-02 (`APP_URL=https://www.aaochaletaxi.com` in the shared `.env`)
 
 ## SEO and content (2027-01-02) — completed
 - [x] 8 articles (en/hi), free log sheet PDF, Google/Bing codes and social links in Admin → Settings, updated home/about/pricing text
