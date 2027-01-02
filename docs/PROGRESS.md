@@ -6,7 +6,7 @@
 **Completed phases:** 0, 1 (foundation + UI v2), 2 (SaaS admin), 3 (operator fleet & team), 4 (booking engine), 5 (customer portal), 6 (finance), 7 (driver PWA), integrations core
 **Tests:** 291 passing (SQLite + MariaDB locally; MySQL 8 in CI)
 
-## www host and technical SEO (2027-01-02) — code complete, NOT deployed
+## www host and technical SEO (2027-01-02) — completed and live
 - [x] Redirects, landing pages, articles, structured data, sitemap, reports in project root (`SEO_*.md`, `GOOGLE_SEARCH_CONSOLE_CHECKLIST.md`)
 - [x] www release live on 2027-01-02 (`APP_URL=https://www.aaochaletaxi.com` in the shared `.env`)
 
